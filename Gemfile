@@ -14,7 +14,7 @@ gem "stimulus-rails"
 # Fiber reactor. Falcon replaces Puma; async-http and async-redis keep every
 # outbound call non-blocking so one request never parks the reactor.
 gem "falcon", "~> 0.52"
-gem "async", "~> 2.42"
+gem "async", "~> 2.46"
 gem "async-http", "~> 0.92"
 gem "async-redis"
 
