@@ -1,0 +1,47 @@
+<div class="teacher-wishes">
+  <% if flash[:notice].present? %><p class="teacher-wishes__flash" role="status"><%= flash[:notice] %></p><% end %>
+  <% if flash[:alert].present? || @wish_error.present? %><p class="teacher-wishes__flash is-error" role="alert"><%= flash[:alert] || @wish_error %></p><% end %>
+
+  <section class="teacher-wishes__editor" aria-labelledby="teacher-wishes-editor-title">
+    <h3 id="teacher-wishes-editor-title">Новое пожелание</h3>
+    <p><%= t("teacher.wishes.help") %></p>
+    <p class="teacher-wishes__priority"><%= t("teacher.wishes.priority") %></p>
+    <%= form_with url: teacher_schedule_wishes_path, scope: :wish, class: "teacher-wishes__form" do |form| %>
+      <%= form.hidden_field :semester_id, value: @workspace.selected_semester_id %>
+      <%= form.label :text, t("teacher.wishes.text_label") %>
+      <%= form.text_area :text, value: @wish_draft&.dig(:text), rows: 4, maxlength: 2000, required: true, aria: { describedby: "teacher-wishes-counter" }, placeholder: t("teacher.wishes.text_placeholder") %>
+      <div class="teacher-wishes__form-footer"><small id="teacher-wishes-counter">До 2000 символов.</small><%= form.submit t("teacher.wishes.submit") %></div>
+    <% end %>
+  </section>
+
+  <section class="teacher-wishes__list" aria-labelledby="teacher-wishes-list-title">
+    <h3 id="teacher-wishes-list-title"><%= t("teacher.wishes.list") %></h3>
+    <% if @workspace.content_failed? %>
+      <p role="alert"><%= t("teacher.states.upstream_detail") %></p>
+    <% elsif @workspace.wishes.empty? %>
+      <p><%= t("teacher.wishes.empty") %></p>
+    <% else %>
+      <% @workspace.wishes.each do |wish| %>
+        <% issue_labels = { "PROFILE_TEXT_CONTRADICTION" => "Текст противоречит недоступному времени в вашем профиле; ограничение профиля сохранено.", "UNSUPPORTED_ROOM_CAPABILITY" => "Требование к программам или оборудованию аудитории пока нельзя проверить." } %>
+        <article class="teacher-wish">
+          <header><span><%= l(Time.iso8601(wish.submitted_at), format: :long) rescue wish.submitted_at %></span><strong><%= t("teacher.wishes.statuses.#{wish.status}", default: "На проверке") %></strong></header>
+          <% if wish.requirement_label %><p class="teacher-wish__scope"><%= wish.requirement_label %></p><% end %>
+          <p class="teacher-wish__text"><%= wish.text %></p>
+          <% if wish.proposals.any? %>
+            <ul class="teacher-wish__proposals">
+              <% wish.proposals.each do |proposal| %>
+                <% proposal = proposal.with_indifferent_access %>
+                <% preference_name = { "unavailable_slot" => "Предпочтительно не назначать занятия", "available_slot" => "Предпочтительные дни и пары", "consecutive_lessons" => "Предпочтение по парам подряд" }.fetch(proposal[:type].to_s, "Предлагаемое правило") %>
+                <% week_label = { "both" => "Каждую неделю", "even" => "Только чётные недели", "odd" => "Только нечётные недели" }.fetch(proposal[:week_type].presence || "both") %>
+                <li><strong><%= preference_name %></strong><span><%= [proposal[:display_label].presence, proposal[:weekday].presence && t("schedule.weekdays_full.#{proposal[:weekday]}", default: proposal[:weekday]), Array(proposal[:slots]).map { |slot| "№#{slot.to_s.delete_prefix('p')} пара" }.presence, week_label].compact.join(" · ") %></span></li>
+              <% end %>
+            </ul>
+          <% end %>
+          <% if wish.findings.any? %>
+            <ul class="teacher-wish__findings"><% wish.findings.each do |finding| %><% finding = finding.with_indifferent_access %><li><%= issue_labels.fetch(finding[:code].to_s, finding[:message].presence || "Пожелание требует проверки администратором.") %></li><% end %></ul>
+          <% end %>
+        </article>
+      <% end %>
+    <% end %>
+  </section>
+</div>

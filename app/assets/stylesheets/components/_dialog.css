@@ -1,0 +1,302 @@
+/*
+ * One shared modal shell (`.dialog` + BEM parts) reused by all four dialogs
+ * (auth/cookies/contacts/guide), which is how this app already
+ * distinguishes them: `data-dialog-name` on the same root class, not four
+ * separate root classes as the reference authors them (.auth-backdrop,
+ * .cookie-backdrop, .guide-backdrop, .contacts-backdrop). Per-dialog visual
+ * differences ported from the reference are expressed as
+ * `.dialog[data-dialog-name="…"] …` rules below rather than new root
+ * classes, so this file still only has one root class.
+ */
+.dialog {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--backdrop);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  opacity: 0;
+  visibility: hidden;
+  /* visibility is a discrete property, so `visibility 200ms` leaves it hidden
+     for the whole 200ms rather than easing. dialog_controller#show calls
+     .focus() synchronously right after adding .is-open, and a
+     visibility:hidden element cannot take focus -- so the focus silently went
+     nowhere and keyboard users were never moved into the dialog.
+     Asymmetric timing fixes it: flip to visible instantly on open, and defer
+     the flip back to hidden until the fade-out has finished on close. */
+  transition: opacity 200ms ease, visibility 0s linear 200ms;
+}
+
+.dialog.is-open {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 200ms ease, visibility 0s linear 0s;
+}
+
+/* `.dialog` owns placement (fixed, centred by the grid above); `.dialog__panel`
+   is only ever relatively positioned (a positioning context for the close
+   button, no offset of its own) so its entrance transform never competes
+   with anything that places the panel on the page. */
+.dialog__panel {
+  position: relative;
+  width: min(380px, 100%);
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  transform: translateY(8px);
+  transition: transform 220ms cubic-bezier(.2, .8, .2, 1);
+}
+
+.dialog.is-open .dialog__panel { transform: translateY(0); }
+
+.dialog[data-dialog-name="auth"] .dialog__panel { width: min(360px, 100%); padding: 48px 28px 28px; }
+.dialog[data-dialog-name="cookies"] .dialog__panel { width: min(470px, 100%); padding-top: 42px; }
+.dialog[data-dialog-name="contacts"] .dialog__panel,
+.dialog[data-dialog-name="guide"] .dialog__panel { width: min(430px, 100%); padding-top: 42px; }
+
+.dialog__close {
+  position: absolute;
+  top: 8px; right: 8px;
+  z-index: 4;
+  width: 44px; height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 25px;
+  font-weight: 300;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.dialog__close:hover,
+.dialog__close:focus-visible { color: var(--velvet); outline: none; }
+
+/* Auth form */
+.dialog__field { display: block; margin-bottom: 18px; }
+
+.dialog__input {
+  width: 100%;
+  height: 46px;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 1px solid var(--ink);
+  outline: none;
+  color: var(--ink);
+  background: transparent;
+  font-family: var(--font-ui);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.dialog__input::placeholder { color: var(--ink-placeholder); }
+.dialog__input:focus { border-bottom-color: var(--velvet); }
+
+.dialog__submit {
+  width: 100%;
+  height: 42px;
+  margin-top: 8px;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  text-transform: uppercase;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  cursor: pointer;
+  transition: color 170ms ease, background 170ms ease, border-color 170ms ease;
+}
+
+.dialog__submit:hover,
+.dialog__submit:focus-visible {
+  color: var(--almond);
+  background: var(--velvet);
+  border-color: var(--velvet);
+  outline: none;
+}
+
+.dialog__error { margin: 0 0 12px; color: var(--danger); font-family: var(--font-ui); font-size: 12px; font-weight: 600; }
+.dialog__account { margin: 0 0 12px; color: var(--ink-faint); font-family: var(--font-ui); font-size: 12px; font-weight: 600; }
+
+/* Rows: shared skeleton (spacing, divider), per-dialog visual language below */
+.dialog__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+/* Cookie preference rows */
+.dialog[data-dialog-name="cookies"] .dialog__row {
+  min-height: 76px;
+  padding: 14px 20px;
+  gap: 24px;
+}
+
+.dialog[data-dialog-name="cookies"] .dialog__row strong {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .02em;
+}
+
+.dialog__badge {
+  min-width: 36px;
+  color: var(--ink-faint);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-align: center;
+}
+
+/* Pill toggle for functional/analytics cookies. `.dialog__switch-track` owns
+   the absolute placement (inset:0 inside the fixed-size `.dialog__switch`);
+   the knob (`> span`) is anchored at top:0/left:0 -- an inert origin, not a
+   placement -- and `transform: translate()` alone does the sliding, so it is
+   never fighting a second positioning mechanism for the same job. */
+.dialog__switch { position: relative; flex: 0 0 auto; width: 42px; height: 22px; }
+
+.dialog__switch input {
+  position: absolute;
+  width: 1px; height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dialog__switch-track {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+
+.dialog__switch-track > span {
+  position: absolute;
+  top: 0; left: 0;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--ink);
+  transform: translate(3px, 3px);
+  transition: transform 180ms ease, background 160ms ease;
+}
+
+.dialog__switch input:checked + .dialog__switch-track { background: var(--velvet); border-color: var(--velvet); }
+.dialog__switch input:checked + .dialog__switch-track > span { transform: translate(23px, 3px); background: var(--almond); }
+.dialog__switch input:focus-visible + .dialog__switch-track { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* Contacts + guide rows: whole row is a link, hover fills velvet/almond */
+.dialog[data-dialog-name="contacts"] .dialog__row,
+.dialog[data-dialog-name="guide"] .dialog__row {
+  min-height: 68px;
+  padding: 0 16px;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  transition: color 160ms ease, background 160ms ease;
+}
+
+.dialog[data-dialog-name="contacts"] .dialog__close + .dialog__row,
+.dialog[data-dialog-name="guide"] .dialog__close + .dialog__row { border-top: 1px solid var(--ink); }
+
+.dialog[data-dialog-name="contacts"] .dialog__row:hover,
+.dialog[data-dialog-name="contacts"] .dialog__row:focus-visible,
+.dialog[data-dialog-name="guide"] .dialog__row:hover,
+.dialog[data-dialog-name="guide"] .dialog__row:focus-visible {
+  color: var(--almond);
+  background: var(--velvet);
+  outline: none;
+}
+
+.dialog[data-dialog-name="contacts"] .dialog__row > :last-child,
+.dialog[data-dialog-name="guide"] .dialog__row > :last-child {
+  justify-self: end;
+  font-size: 17px;
+  transition: transform 160ms ease;
+}
+
+.dialog[data-dialog-name="contacts"] .dialog__row:hover > :last-child,
+.dialog[data-dialog-name="contacts"] .dialog__row:focus-visible > :last-child,
+.dialog[data-dialog-name="guide"] .dialog__row:hover > :last-child,
+.dialog[data-dialog-name="guide"] .dialog__row:focus-visible > :last-child { transform: translate(3px, -3px); }
+
+.dialog[data-dialog-name="guide"] .dialog__row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 24px;
+  gap: 12px;
+}
+
+.dialog[data-dialog-name="guide"] .dialog__row > :first-child { font-size: 13px; }
+.dialog[data-dialog-name="guide"] .dialog__row > :nth-child(2) { font-size: 15px; letter-spacing: -.03em; }
+
+/* Action buttons: standalone (auth's admin-panel link) and grouped
+   (cookie preferences) */
+.dialog__action {
+  display: block;
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  text-align: center;
+  text-decoration: none;
+  text-transform: uppercase;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .07em;
+  cursor: pointer;
+  transition: color 160ms ease, background 160ms ease;
+}
+
+.dialog__action:hover,
+.dialog__action:focus-visible { color: var(--paper); background: var(--ink); outline: none; }
+
+.dialog__actions { display: flex; margin-top: 16px; border: 1px solid var(--ink); }
+
+.dialog__actions .dialog__action {
+  flex: 1;
+  min-height: 46px;
+  border: 0;
+  border-right: 1px solid var(--ink);
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.dialog__actions .dialog__action:last-child { border-right: 0; }
+
+.dialog__action--primary { color: var(--almond); background: var(--velvet); border-color: var(--velvet); }
+.dialog__action--primary:hover,
+.dialog__action--primary:focus-visible { color: var(--paper); background: var(--ink); border-color: var(--ink); }
+
+@media (max-width: 720px) {
+  .dialog { padding: 18px; }
+  .dialog[data-dialog-name="auth"] .dialog__panel { padding: 44px 22px 24px; }
+  .dialog[data-dialog-name="cookies"] .dialog__row { min-height: 70px; padding: 13px 16px; }
+  .dialog[data-dialog-name="cookies"] .dialog__actions { display: block; }
+  .dialog[data-dialog-name="cookies"] .dialog__actions .dialog__action { border-right: 0; border-bottom: 1px solid var(--ink); }
+  .dialog[data-dialog-name="cookies"] .dialog__actions .dialog__action:last-child { border-bottom: 0; }
+  .dialog[data-dialog-name="contacts"] .dialog__row,
+  .dialog[data-dialog-name="guide"] .dialog__row { min-height: 62px; padding: 0 13px; font-size: 13px; }
+}
+
+/*
+ * A dialog is modal, so it must outrank a page overlay (z-index 180) and the
+ * header lifted above it (260) when opened from such a page -- the profile
+ * control stays clickable over the faculty picker's panel, and the auth
+ * dialog it opens would otherwise render underneath that panel. Scoped to
+ * `body.overlay-open` so the ordinary stacking on every other page is
+ * untouched. See the layer table in application.css.
+ */
+body.overlay-open .dialog { z-index: 340; }

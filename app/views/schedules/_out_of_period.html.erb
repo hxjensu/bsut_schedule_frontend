@@ -1,0 +1,36 @@
+<%# A valid group-semester whose requested date falls outside every period it
+    has configured. Answered 200 with the shell intact, because the group is
+    real and reachable -- only this date is not. Every period the group does
+    have is offered as a link, so the page is a junction rather than a dead
+    end; if even that list is unavailable (the periods call failed) the picker
+    link still is. %>
+<% page = local_assigns.fetch(:page) %>
+<main class="schedule-main" aria-label="<%= t("schedule.page_aria") %>">
+  <section class="schedule-out-of-period" role="status">
+    <p class="schedule-out-of-period__title"><%= t("schedule.out_of_period.title") %></p>
+
+    <% if page.anchor_date %>
+      <p class="schedule-out-of-period__date">
+        <%= t("schedule.out_of_period.requested", date: l(page.anchor_date, format: :day_month_year)) %>
+      </p>
+    <% end %>
+
+    <% if page.available_periods.any? %>
+      <p class="schedule-out-of-period__intro"><%= t("schedule.out_of_period.periods_intro") %></p>
+      <ul class="schedule-out-of-period__periods">
+        <% page.available_periods.each do |period| %>
+          <li>
+            <a href="<%= period.path %>">
+              <span><%= t("group_picker.schedule_types.#{period.kind}", default: period.kind) %></span>
+              <strong><%= t("schedule.out_of_period.from", date: short_date(period.start_date)) %></strong>
+            </a>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <a class="schedule-out-of-period__picker" href="<%= group_path %>">
+      <%= t("schedule.out_of_period.pick_another") %>
+    </a>
+  </section>
+</main>

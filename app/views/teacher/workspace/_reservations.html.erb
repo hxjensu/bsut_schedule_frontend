@@ -1,0 +1,62 @@
+<% if @workspace.content_failed? %>
+  <%= render "teacher/workspace/state", title: t("teacher.states.reservations_unavailable"), detail: t("teacher.states.upstream_detail"), retry: true %>
+<% else %>
+  <div class="teacher-reservations">
+    <% if flash[:notice].present? %><p class="teacher-reservations__flash" role="status"><%= flash[:notice] %></p><% end %>
+    <% if flash[:alert].present? || @reservation_error.present? %><p class="teacher-reservations__flash is-error" role="alert"><%= flash[:alert] || @reservation_error %></p><% end %>
+
+    <section class="teacher-reservation-editor" aria-labelledby="new-reservation-heading">
+      <header><h3 id="new-reservation-heading"><%= t("teacher.reservations.new") %></h3><p><%= t("teacher.reservations.help") %></p></header>
+      <%= form_with url: teacher_workspace_path, method: :get, class: "teacher-reservation-search" do |form| %>
+        <%= hidden_field_tag :section, :reservations %>
+        <%= hidden_field_tag :semester_id, @workspace.selected_semester_id %>
+        <%= hidden_field_tag "reservation[room_id]", @reservation_draft[:room_id] %>
+        <%= hidden_field_tag "reservation[reserved_date]", @selected_date %>
+        <%= hidden_field_tag "reservation[time_slot_id]", @reservation_draft[:time_slot_id] %>
+        <%= hidden_field_tag "reservation[purpose]", @reservation_draft[:purpose] %>
+        <%= form.label :room_query, t("teacher.reservations.room_search") %>
+        <div><%= form.search_field :room_query, value: @room_query, minlength: 2, placeholder: t("teacher.reservations.room_placeholder") %><%= form.submit t("teacher.reservations.find_room") %></div>
+      <% end %>
+
+      <% if @room_search&.failure? %>
+        <p class="teacher-reservation-notice"><%= t("teacher.reservations.rooms_unavailable") %></p>
+      <% elsif @room_search&.success? %>
+        <div class="teacher-room-results" aria-label="<%= t("teacher.reservations.room_results") %>">
+          <% @room_search.value!.data.each do |room| %>
+            <% room = room.symbolize_keys %>
+            <%= link_to teacher_workspace_path(section: :reservations, semester_id: @workspace.selected_semester_id, room_query: @room_query, reservation: @reservation_draft.merge(room_id: room[:id], reserved_date: @selected_date)), class: ["teacher-room-choice", ("is-selected" if room[:id].to_i == @selected_room_id)] do %>
+              <strong><%= [room[:number], room[:name]].compact_blank.join(" · ") %></strong><small><%= [room[:building_name], room[:room_type_name]].compact_blank.join(" · ").presence || t("teacher.reservations.room_detail_missing") %></small>
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+
+      <%= form_with url: teacher_workspace_path, method: :get, class: "teacher-reservation-date" do |form| %>
+        <%= hidden_field_tag :section, :reservations %><%= hidden_field_tag :semester_id, @workspace.selected_semester_id %><%= hidden_field_tag :room_query, @room_query %><%= hidden_field_tag "reservation[room_id]", @reservation_draft[:room_id] %><%= hidden_field_tag "reservation[time_slot_id]", @reservation_draft[:time_slot_id] %><%= hidden_field_tag "reservation[purpose]", @reservation_draft[:purpose] %>
+        <%= form.label "reservation_reserved_date", t("teacher.reservations.date") %><%= form.date_field "reservation[reserved_date]", value: @selected_date, min: Date.current.iso8601 %><%= form.submit t("teacher.reservations.check_slots") %>
+      <% end %>
+
+      <%= form_with url: teacher_room_reservations_path, class: "teacher-reservation-form" do |form| %>
+        <%= hidden_field_tag :semester_id, @workspace.selected_semester_id %><%= hidden_field_tag :room_query, @room_query %><%= form.hidden_field :room_id, name: "reservation[room_id]", value: @reservation_draft[:room_id] %><%= form.hidden_field :reserved_date, name: "reservation[reserved_date]", value: @selected_date %>
+        <% if @occupancy&.success? %>
+          <% room = Array(@occupancy.value!.data[:data]).first || {} %><% slots = Array(room[:slots]) %>
+          <fieldset class="teacher-slot-choices"><legend><%= t("teacher.reservations.slot") %></legend>
+            <% slots.each do |slot| %><% time_slot = slot[:time_slot] || {} %><% selected = @reservation_draft[:time_slot_id].to_i == time_slot[:id].to_i %>
+              <label class="teacher-slot-choice<%= " is-selected" if selected %><%= " is-disabled" if slot[:occupied] %>"><%= radio_button_tag "reservation[time_slot_id]", time_slot[:id], selected, disabled: slot[:occupied] %><span><strong><%= [time_slot[:start_time], time_slot[:end_time]].compact.join("–") %></strong><small><%= slot[:occupied] ? t("teacher.reservations.occupied") : t("teacher.reservations.available") %></small></span></label>
+            <% end %>
+          </fieldset>
+        <% elsif @selected_room_id.positive? %>
+          <p class="teacher-reservation-notice"><%= t("teacher.reservations.slots_unavailable") %></p>
+        <% else %>
+          <p class="teacher-reservation-notice"><%= t("teacher.reservations.pick_room") %></p>
+        <% end %>
+        <%= form.label :purpose, t("teacher.reservations.purpose") %><%= form.text_area :purpose, name: "reservation[purpose]", value: @reservation_draft[:purpose], rows: 3, maxlength: 500, placeholder: t("teacher.reservations.purpose_placeholder") %>
+        <%= form.submit t("teacher.reservations.submit"), disabled: !(@selected_room_id.positive? && @occupancy&.success?) %>
+      <% end %>
+    </section>
+
+    <section class="teacher-reservation-list" aria-labelledby="reservations-heading"><header><h3 id="reservations-heading"><%= t("teacher.reservations.list") %></h3></header>
+      <% if @workspace.reservations.empty? %><p class="teacher-reservation-empty"><%= t("teacher.reservations.empty") %></p><% else %><div class="teacher-reservation-rows"><% @workspace.reservations.each do |reservation| %><article><div><strong><%= l(Date.iso8601(reservation.reserved_date), format: :long) rescue reservation.reserved_date %></strong><p><%= [reservation.room_label, reservation.time_slot_label].compact_blank.join(" · ").presence || "Аудитория и время уточняются" %></p><p><%= reservation.purpose.presence || t("teacher.reservations.no_purpose") %></p></div><%= button_to t("teacher.reservations.cancel"), teacher_room_reservation_path(reservation.id, semester_id: @workspace.selected_semester_id), method: :delete, form: { data: { turbo_confirm: t("teacher.reservations.cancel_confirm") } }, class: "teacher-reservation-cancel" %></article><% end %></div><% end %>
+    </section>
+  </div>
+<% end %>

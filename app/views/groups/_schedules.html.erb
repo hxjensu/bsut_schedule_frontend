@@ -1,0 +1,37 @@
+<%# Locals: periods (Presenters::GroupPeriods, or nil before a group is picked).
+
+    Each available type is a real link straight to its own /schedule URL, so the
+    step works with JavaScript off. With JavaScript the controller intercepts the
+    click, marks the type active and copies its href onto the confirm control --
+    which is why the type's whole destination is precomputed server-side rather
+    than assembled in the browser. A type the group-semester has no period for is
+    a plain span: no href, no hover, nothing to click. %>
+<%= turbo_frame_tag "faculty_schedules" do %>
+  <% if periods.nil? %>
+  <% elsif periods.failed? %>
+    <%= render "shared/region_error", retry_path: request.fullpath, compact: true %>
+  <% else %>
+    <% if periods.stale? %>
+      <%= render "shared/stale_banner", cached_at: periods.cached_at %>
+    <% end %>
+
+    <div class="faculty-detail-schedules" role="group" aria-label="<%= t("group_picker.schedule_type_aria") %>">
+      <% periods.types.each do |type| %>
+        <% label = t("group_picker.schedule_types.#{type.kind}") %>
+        <% if type.available? %>
+          <%= link_to label, type.confirm_path,
+                class: ("is-active" if type.selected?),
+                data: { turbo_frame: "_top", faculty_target: "scheduleType",
+                        confirm_path: type.confirm_path, action: "faculty#selectType" } %>
+        <% else %>
+          <span aria-disabled="true"><%= label %></span>
+        <% end %>
+      <% end %>
+    </div>
+
+    <%# Leaves the picker entirely, so it must escape both frames it sits in. %>
+    <%= link_to public_icon(:forward), periods.default_confirm_path, class: "faculty-detail-confirm",
+          aria: { label: t("group_picker.confirm") },
+          data: { turbo_frame: "_top", faculty_target: "confirm" } %>
+  <% end %>
+<% end %>

@@ -1,0 +1,29 @@
+<%# One occurrence in a desktop cell. Opens this event's detail dialog; the
+    dialog itself is rendered once per event through the layout's :dialogs
+    slot and addressed by the same key. Attributes are assembled first and
+    emitted with tag.attributes -- a `<button …>` built from inline
+    conditionals lost its closing bracket once and the parser swallowed the
+    following markup. %>
+<% page = local_assigns.fetch(:page) %>
+<% event = local_assigns.fetch(:event) %>
+<% visible_for = page.visibility_for(event) %>
+<% attrs = {
+     class: ["schedule-event", event.state_class].reject(&:blank?).join(" "),
+     type: "button",
+     "aria-label" => t("schedule.event.open", subject: event.subject_name.presence || event.label.to_s),
+     "data-action" => "dialog#open",
+     "data-dialog-name-param" => page.key_for(event),
+     "data-subgroup-visible" => visible_for
+   } %>
+<% attrs["hidden"] = "hidden" unless visible_for.split(" ").include?(page.subgroup) %>
+<button <%= tag.attributes(attrs) %>>
+  <span class="schedule-event-top">
+    <span class="schedule-event-type"><%= event.activity_type_name.presence || t("schedule.dash") %></span>
+    <span class="schedule-event-room"><%= event.rooms.join(", ").presence || t("schedule.dash") %></span>
+  </span>
+  <span class="schedule-event-name"><%= event.label.presence || t("schedule.dash") %></span>
+  <span class="schedule-event-foot">
+    <span><%= schedule_event_note(event) %></span>
+    <span aria-hidden="true"><%= public_icon(:arrow) %></span>
+  </span>
+</button>

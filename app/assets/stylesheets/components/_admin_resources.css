@@ -1,0 +1,604 @@
+/* Resource catalog surfaces: table-first browsing with a bounded editor area. */
+body.admin-body:has(.resources-page),
+body.admin-body:has(.operations-page) {
+  --admin-panel: #f3f5f6;
+  background: var(--admin-paper);
+}
+
+body.admin-body:has(.resources-page) .admin-kicker,
+body.admin-body:has(.operations-page) .admin-kicker,
+body.admin-body:has(.resources-page) .admin-monitoring > p,
+body.admin-body:has(.operations-page) .admin-monitoring > p,
+body.admin-body:has(.resources-page) .admin-account__copy small,
+body.admin-body:has(.operations-page) .admin-account__copy small {
+  font-size: 11px;
+  line-height: 16px;
+}
+
+/* The focused administrator workspaces use the entire area beside the sidebar. */
+@media (min-width: 981px) {
+  body.admin-body:has(.accounts-page) .admin-main,
+  body.admin-body:has(.operations-page) .admin-main,
+  body.admin-body:has(.resources-page) .admin-main,
+  body.admin-body:has(.accounts-page) .admin-main > turbo-frame,
+  body.admin-body:has(.operations-page) .admin-main > turbo-frame,
+  body.admin-body:has(.resources-page) .admin-main > turbo-frame,
+  body.admin-body:has(.accounts-page) .accounts-page,
+  body.admin-body:has(.operations-page) .operations-page,
+  body.admin-body:has(.resources-page) .resources-page {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  body.admin-body:has(.accounts-page) .admin-main > turbo-frame,
+  body.admin-body:has(.operations-page) .admin-main > turbo-frame,
+  body.admin-body:has(.resources-page) .admin-main > turbo-frame {
+    flex: 1 1 auto;
+  }
+}
+
+body.admin-body:has(.operations-page) .admin-page__action {
+  min-height: 40px;
+  align-items: center;
+  padding: 0 16px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.admin-body .resources-page {
+  padding: 24px;
+  background: var(--admin-paper);
+  gap: 16px;
+}
+
+.admin-body .resources-page .admin-page__header {
+  width: auto;
+  max-width: none;
+  margin-bottom: 0;
+}
+
+.admin-body .resources-page :where(input:not([type="hidden"]), select, textarea, button) {
+  min-height: 40px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.admin-body .resources-page .resources-page__create {
+  min-height: 44px;
+  width: fit-content;
+  justify-self: start;
+  padding-inline: 20px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.admin-body .resources-page .resource-form > label,
+.admin-body .resources-page .resource-form > fieldset,
+.admin-body .resources-page .resource-inline-form > label,
+.admin-body .resources-page .resource-inline-form > fieldset {
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.admin-body .resources-page .resource-form__error {
+  margin: 0;
+  color: var(--admin-danger);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.admin-body .resources-page .admin-choice-list__search {
+  display: grid;
+  gap: 5px;
+  margin: 0 0 7px;
+  color: var(--admin-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.admin-body .resources-page .admin-choice-list__search input {
+  width: 100%;
+  min-height: 40px;
+  box-sizing: border-box;
+  padding-inline: 10px;
+  border: 1px solid var(--admin-line);
+  background: var(--admin-paper);
+}
+
+.admin-body .resources-page .admin-choice-list__empty {
+  margin: 7px 0 0;
+  color: var(--admin-muted);
+  font-size: 12px;
+}
+
+.admin-body .resources-page .resource-editor-card,
+.admin-body .resources-page .resource-table-card {
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+.admin-body .resources-page .resource-table-card {
+  overflow-x: auto;
+}
+
+.admin-body :where(.accounts-page, .operations-page, .resources-page) .resource-table-card:focus-visible {
+  outline: 2px solid var(--velvet);
+  outline-offset: 3px;
+}
+
+.admin-body .resources-page .resource-editor-disclosure {
+  overflow: clip;
+  padding: 0;
+}
+
+.admin-body .resources-page .resource-editor-disclosure > summary {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 20px;
+  color: var(--admin-ink);
+  cursor: pointer;
+  font-family: var(--admin-display);
+  font-size: 15px;
+  font-weight: 600;
+  list-style: none;
+}
+
+.admin-body .resources-page .resource-editor-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.admin-body .resources-page .resource-editor-disclosure > summary::after {
+  content: "+";
+  color: var(--admin-velvet);
+  font-family: var(--admin-ui);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.admin-body .resources-page .resource-editor-disclosure[open] > summary {
+  border-bottom: 1px solid var(--admin-line);
+}
+
+.admin-body .resources-page .resource-editor-disclosure[open] > summary::after {
+  content: "−";
+}
+
+.admin-body .resources-page .resource-editor-disclosure__body {
+  padding: 18px 20px 20px;
+}
+
+.admin-body .resources-page .resource-table {
+  min-width: 680px;
+}
+
+.admin-body .resources-page .resource-table__row {
+  min-width: 680px;
+}
+
+/* Inline forms participate in the same tracks as their report row. The
+   actions stay in the existing final column, so fields cannot collapse into
+   an unrelated nested grid. */
+.admin-body .resources-page--posts .resource-table__row:not(.resource-table__row--head) > .resource-inline-form,
+.admin-body .resources-page--buildings .resource-table__row:not(.resource-table__row--head) > .resource-inline-form,
+.admin-body .resources-page--room-types .resource-table__row:not(.resource-table__row--head) > .resource-inline-form {
+  display: contents;
+}
+
+.admin-body .resources-page--posts .resource-table__row:not(.resource-table__row--head) > .resource-inline-form > input[type="submit"],
+.admin-body .resources-page--buildings .resource-table__row:not(.resource-table__row--head) > .resource-inline-form > input[type="submit"],
+.admin-body .resources-page--room-types .resource-table__row:not(.resource-table__row--head) > .resource-inline-form > input[type="submit"] {
+  grid-column: 3;
+  justify-self: start;
+}
+
+.admin-body .resources-page--posts .resource-table__row:not(.resource-table__row--head) > .resource-delete-form,
+.admin-body .resources-page--buildings .resource-table__row:not(.resource-table__row--head) > .resource-delete-form,
+.admin-body .resources-page--room-types .resource-table__row:not(.resource-table__row--head) > .resource-delete-form {
+  grid-column: 3;
+  justify-self: end;
+}
+
+.admin-body .resources-page .resource-row-actions {
+  grid-column: 3;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-left: 12px;
+}
+
+/* Secondary row actions should support scanning the data first. They remain
+   fully reachable by keyboard and reappear whenever a row receives focus. */
+.admin-body .resources-page .resource-row-actions .resource-edit-trigger,
+.admin-body .resources-page .resource-row-actions .resource-delete-form,
+.admin-body .resources-page .resource-table__row > .resource-delete-form,
+.admin-body .accounts-page .resource-table__row > .account-editor__trigger {
+  opacity: 0;
+  transform: translateY(2px);
+  pointer-events: none;
+  transition: opacity 150ms ease, transform 150ms ease, border-color 150ms ease, background 150ms ease;
+}
+
+.admin-body .resources-page .resource-table__row:hover .resource-edit-trigger,
+.admin-body .resources-page .resource-table__row:focus-within .resource-edit-trigger,
+.admin-body .resources-page .resource-table__row:hover .resource-delete-form,
+.admin-body .resources-page .resource-table__row:focus-within .resource-delete-form,
+.admin-body .accounts-page .resource-table__row:hover .account-editor__trigger,
+.admin-body .accounts-page .resource-table__row:focus-within .account-editor__trigger {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* Row actions must remain reachable without a hover hit area. Hover still
+   provides surrounding row feedback, while these controls stay usable by
+   pointer, keyboard and touch input. */
+.admin-body .resources-page .resource-row-actions .resource-edit-trigger,
+.admin-body .resources-page .resource-row-actions .resource-delete-form,
+.admin-body .resources-page .resource-table__row > .resource-delete-form {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+@media (hover: none) {
+  .admin-body .resources-page .resource-row-actions .resource-edit-trigger,
+  .admin-body .resources-page .resource-row-actions .resource-delete-form,
+  .admin-body .resources-page .resource-table__row > .resource-delete-form,
+  .admin-body .accounts-page .resource-table__row > .account-editor__trigger {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+}
+
+.admin-body .resources-page .resource-row-actions :where(button, a),
+.admin-body .resources-page .reservation-row-actions :where(button, a),
+.admin-body .accounts-page .resource-table__row > .account-editor__trigger {
+  min-height: 36px;
+  padding-inline: 12px;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* Once revealed, keep secondary actions compact and recognisable. The source
+   text remains in the accessibility tree and supplies the accessible name. */
+.admin-body .resources-page .resource-row-actions .resource-edit-trigger,
+.admin-body .accounts-page .resource-table__row > .account-editor__trigger,
+.admin-body .resources-page .resource-row-actions .resource-delete-form button,
+.admin-body .resources-page .resource-table__row > .resource-delete-form button {
+  width: 40px;
+  padding-inline: 0;
+  overflow: hidden;
+  font-size: 0 !important;
+  white-space: nowrap;
+}
+
+.admin-body .resources-page .resource-row-actions .resource-edit-trigger::before,
+.admin-body .accounts-page .resource-table__row > .account-editor__trigger::before {
+  content: "✎";
+  font-size: 17px;
+  line-height: 1;
+}
+
+.admin-body .resources-page .resource-row-actions .resource-delete-form button::before,
+.admin-body .resources-page .resource-table__row > .resource-delete-form button::before {
+  content: "×";
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.admin-body .resources-page--rooms .resource-table__row:not(.resource-table__row--head) > .resource-inline-form {
+  display: contents;
+}
+
+.admin-body .resources-page--rooms .resource-table__row {
+  grid-template-columns: minmax(180px, 1fr) minmax(180px, 1fr) minmax(180px, 1fr) minmax(220px, auto);
+  min-width: 980px;
+}
+
+.admin-body .resources-page--rooms .resource-table__row:not(.resource-table__row--head) > .resource-inline-form > input[type="submit"] {
+  grid-column: 4;
+  justify-self: start;
+}
+
+.admin-body .resources-page--rooms .resource-table__row:not(.resource-table__row--head) > .resource-delete-form {
+  grid-column: 4;
+  justify-self: end;
+}
+
+.admin-body .resources-page--rooms .resource-row-actions {
+  grid-column: 4;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.admin-body .resources-page .resource-catalog-navigation {
+  display: grid;
+  gap: 6px;
+  margin-top: 18px;
+}
+
+.admin-body .resources-page .resource-catalog-navigation .resource-catalog-navigation__areas {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 0;
+}
+
+.admin-body .resources-page .resource-catalog-navigation__areas a {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 10px;
+  border-radius: 4px;
+  border-color: var(--admin-line);
+  color: var(--admin-muted);
+  font-size: 13px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.admin-body .resources-page .resource-catalog-navigation__areas a:hover,
+.admin-body .resources-page .resource-catalog-navigation__areas a:focus-visible {
+  color: var(--admin-velvet);
+  border-color: var(--admin-velvet);
+}
+
+.admin-body .resources-page .resource-catalog-navigation__areas a.is-active {
+  color: var(--admin-paper);
+  border-color: var(--admin-ink);
+  background: var(--admin-ink);
+}
+
+.admin-body .resources-page .resource-catalog-navigation__items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.admin-body .resources-page .resource-catalog-navigation__items a {
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  border-bottom: 2px solid transparent;
+  color: var(--admin-muted);
+  font-size: 13px;
+  line-height: 18px;
+  text-decoration: none;
+}
+
+.admin-body .resources-page .resource-catalog-navigation__items a:hover,
+.admin-body .resources-page .resource-catalog-navigation__items a:focus-visible {
+  color: var(--admin-velvet);
+  border-bottom-color: var(--admin-velvet);
+}
+
+.admin-body .resources-page .resource-catalog-navigation__items a.is-active {
+  color: var(--admin-velvet);
+  border-bottom-color: var(--admin-velvet);
+  font-weight: 700;
+}
+
+.admin-body .resources-page .resource-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: end;
+  gap: 10px;
+  max-width: 760px;
+  padding: 14px 16px;
+  border: 1px solid var(--admin-line);
+  background: var(--admin-surface-soft);
+}
+
+.admin-body .resources-page .resource-search label {
+  display: grid;
+  gap: 6px;
+  color: var(--admin-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.admin-body .resources-page .resource-search input,
+.admin-body .resources-page .resource-search button,
+.admin-body .resources-page .resource-search a {
+  min-height: 40px;
+  box-sizing: border-box;
+}
+
+.admin-body .resources-page .resource-search input {
+  width: 100%;
+  padding-inline: 10px;
+  border: 1px solid var(--admin-line-strong);
+  background: var(--admin-paper);
+}
+
+.admin-body .resources-page .resource-search button {
+  padding-inline: 16px;
+  color: var(--admin-paper);
+  border: 1px solid var(--admin-velvet);
+  background: var(--admin-velvet);
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.admin-body .resources-page .resource-search a {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: 12px;
+}
+
+.admin-body .resources-page .resource-table-card > h2 {
+  font-family: var(--admin-display);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.admin-body .resources-page .resource-table {
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.admin-body .resources-page dialog.admin-sheet .resource-form {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 16px;
+}
+
+.admin-body .resources-page dialog.admin-sheet .resource-form > input[type="submit"] {
+  width: fit-content;
+  min-height: 44px;
+  padding-inline: 18px;
+}
+
+/* The group filters share the available width and stack on smaller screens. */
+.admin-body .resources-page--student-groups .group-filters {
+  display: grid;
+  grid-template-columns: minmax(180px, 1.5fr) repeat(2, minmax(150px, 1fr)) auto auto;
+  align-items: end;
+  gap: 12px;
+  min-width: 0;
+}
+.admin-body .resources-page--student-groups .group-filters > label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.admin-body .resources-page--student-groups .group-filters :is(input, select, a) {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 40px;
+}
+.admin-body .resources-page--student-groups .group-filters :is(input[type="search"], select) {
+  width: 100%;
+}
+@media (max-width: 1100px) {
+  .admin-body .resources-page--student-groups .group-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .admin-body .resources-page--student-groups .group-filters { grid-template-columns: minmax(0, 1fr); }
+  .admin-body .resources-page--student-groups .group-filters :is(input[type="submit"], a) { width: 100%; }
+  .admin-body .resources-page--student-groups .resource-table-card { max-width: 100%; min-width: 0; }
+}
+
+.admin-body .resources-page--student-groups .resource-table {
+  min-width: 920px;
+}
+
+.admin-body .resources-page--student-groups .resource-table__row {
+  grid-template-columns: minmax(300px, 1fr) minmax(160px, .55fr) minmax(360px, auto);
+  min-height: 64px;
+}
+
+.admin-body .resources-page--academic-catalog .resource-table__row {
+  grid-template-columns: minmax(280px, 1.2fr) minmax(220px, .9fr) minmax(240px, auto);
+  min-height: 64px;
+}
+
+.admin-body .resources-page--specialities .resource-table {
+  min-width: 980px;
+}
+
+.admin-body .resources-page--specialities .resource-table__row {
+  grid-template-columns: minmax(280px, 1.15fr) minmax(240px, 1fr) minmax(140px, .45fr) minmax(240px, auto);
+}
+
+.admin-body .resources-page--academic-catalog .admin-choice-list__options {
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.admin-body .resources-page--group-semesters .resource-table {
+  min-width: 1040px;
+}
+
+.admin-body .resources-page--group-semesters .resource-table__row {
+  grid-template-columns: minmax(230px, 1.1fr) minmax(150px, .7fr) minmax(140px, .6fr) minmax(160px, .7fr) minmax(280px, auto);
+  min-height: 64px;
+}
+
+.admin-body .resources-page .resource-switcher a {
+  min-height: 44px;
+  padding-inline: 16px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+@media (max-width: 680px) {
+  .admin-body .resources-page {
+    padding: 16px;
+  }
+
+  .admin-body .resources-page .admin-page__header h1 {
+    font-size: 20px;
+    line-height: 28px;
+  }
+
+  .admin-body .resources-page .resource-catalog-navigation .resource-catalog-navigation__areas,
+  .admin-body .resources-page .resource-catalog-navigation__items {
+    overflow: visible;
+  }
+
+  .admin-body .resources-page .resource-catalog-navigation .resource-catalog-navigation__areas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-body .resources-page .resource-catalog-navigation__items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+
+  .admin-body .resources-page .resource-catalog-navigation__areas a {
+    min-width: 0;
+    padding-inline: 6px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .admin-body .resources-page .resource-catalog-navigation__items a {
+    min-height: 36px;
+    padding-inline: 6px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .admin-body .resources-page .resource-search {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .admin-body .resources-page .resource-search label {
+    grid-column: 1 / -1;
+  }
+
+  .admin-body .resources-page .resource-search a {
+    justify-content: center;
+  }
+
+  .admin-body .resources-page .resource-table-card {
+    margin-inline: 0;
+  }
+
+  .admin-body .resources-page .resource-editor-disclosure > summary {
+    min-height: 48px;
+    padding-inline: 14px;
+    font-size: 14px;
+  }
+
+  .admin-body .resources-page .resource-editor-disclosure__body {
+    padding: 14px;
+  }
+}

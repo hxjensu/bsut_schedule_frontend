@@ -1,0 +1,45 @@
+<%# Leaflet 05 -- the timetable itself. The mini-table is a static illustrative
+    mockup: invented subject abbreviations, room numbers and lesson kinds in
+    ru.yml, deliberately NOT a live /public/groups/:id/schedule call. Wiring a
+    real request in here would give a decoration its own upstream dependency
+    and a degraded state on a page that otherwise cannot fail.
+
+    A cell is an event when it has a subject; blank cells are present in the
+    locale data as empty pairs so each row keeps its five columns.
+
+    The first week control is the active one -- positional, like leaflet 02's
+    highlights, so the list in ru.yml stays pure copy. %>
+<article class="leaflet-page leaflet-page--schedule">
+  <header class="leaflet-page-head">
+    <span><%= page.number %></span>
+    <span><%= t(page.key(:section)) %></span>
+  </header>
+
+  <h1><%= t(page.key(:heading_1)) %></h1>
+
+  <div class="leaflet-week-controls">
+    <% t(page.key(:week_controls)).each_with_index do |label, index| %>
+      <% control_attrs = index.zero? ? { class: "is-active" } : {} %>
+      <span <%= tag.attributes(control_attrs) %>><%= label %></span>
+    <% end %>
+  </div>
+
+  <div class="leaflet-table">
+    <div class="lt-head">
+      <span></span>
+      <% t(page.key(:days)).each do |day| %><span><%= day %></span><% end %>
+    </div>
+
+    <% t(page.key(:rows)).each do |row| %>
+      <div class="lt-row">
+        <b><%= row[:time] %></b>
+        <% row[:cells].each do |cell| %>
+          <% cell_attrs = cell[:subject].present? ? { class: "event" } : {} %>
+          <i <%= tag.attributes(cell_attrs) %>><% if cell[:subject].present? %><strong><%= cell[:subject] %></strong><small><%= cell[:detail] %></small><% end %></i>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <p class="leaflet-caption"><%= t(page.key(:caption)) %></p>
+</article>

@@ -1,0 +1,42 @@
+<%# Desktop grid: one CSS-grid element whose styling assumes a fixed DOM order
+    -- header row (week number + one cell per weekday) followed by one time
+    cell + six day cells per time slot -- which this loop order preserves.
+    Rows are the time slots this week actually uses, not a hardcoded bell
+    schedule, which this app has no source for. %>
+<% page = local_assigns.fetch(:page) %>
+<% schedule = page.schedule %>
+<p class="public-table-hint"><%= public_icon(:forward) %><%= t("schedule.scroll_hint") %></p>
+<section class="schedule-table-wrap" tabindex="0" role="region" aria-label="<%= t("schedule.table_aria") %>">
+  <div class="schedule-table<%= " schedule-table--day" if schedule.day_mode? %>">
+    <div class="schedule-head schedule-head--time"><%= t("schedule.time_header") %></div>
+    <% schedule.days.each do |date| %>
+      <div class="schedule-head<%= " is-today" if date == page.today %>">
+        <span><%= t("schedule.weekdays_short.#{Policies::WeekWindow.weekday_index(date)}") %></span>
+        <time datetime="<%= date.iso8601 %>"><%= date.strftime("%d") %></time>
+        <% if date == page.today %><small><%= t("schedule.today") %></small><% end %>
+      </div>
+    <% end %>
+
+    <% schedule.time_slots.each do |time_start, time_end| %>
+      <div class="schedule-time"><div><%= time_start %><span><%= time_end %></span></div></div>
+      <% schedule.days.each do |date| %>
+        <div class="schedule-slot<%= " is-today" if date == page.today %>">
+          <% schedule.cell(date, time_start).each do |event| %>
+            <%= render "schedules/event_button", page: page, event: event %>
+          <% end %>
+          <%# The dot is itself subgroup-dependent: a cell can be empty under
+              one filter and full under another, so the server states for
+              which filters it applies and the browser only matches. %>
+          <% empty_for = page.cell_empty_for(date, time_start) %>
+          <% if empty_for.present? %>
+            <%= tag.span "",
+                  class: "schedule-empty-mark",
+                  aria: { hidden: true },
+                  hidden: !empty_for.split(" ").include?(page.subgroup),
+                  data: { subgroup_visible: empty_for } %>
+          <% end %>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+</section>

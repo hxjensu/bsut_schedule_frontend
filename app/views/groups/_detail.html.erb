@@ -1,0 +1,89 @@
+<%# Locals: detail (Presenters::FacultyDetail), periods (Presenters::GroupPeriods
+    or nil), selected_group_id (String or nil).
+
+    This whole fragment is the `faculty_detail` frame, so every faculty-dependent
+    control -- close, carousel, monogram, dots, courses, groups -- is replaced in
+    one swap when another faculty is opened. %>
+<%= turbo_frame_tag "faculty_detail" do %>
+  <%# turbo_frame: "_top" on every control here that leaves the picker rather
+      than swapping a frame. A bare link inside a turbo-frame is captured by
+      that frame, so without it the close control would try to load the whole
+      /group page into the panel's own frame -- verified in the browser, the
+      control did nothing at all. %>
+  <%= link_to public_icon(:back), group_path, class: "faculty-detail-close",
+        aria: { label: t("group_picker.close") },
+        data: { turbo_frame: "_top", faculty_target: "close", action: "faculty#close" } %>
+
+  <div class="faculty-detail-stage">
+  <% if detail.previous_faculty %>
+    <%= link_to public_icon(:back), group_faculty_path(detail.previous_faculty.id),
+          class: "faculty-detail-nav faculty-detail-prev",
+          aria: { label: t("group_picker.previous_faculty") },
+          data: { turbo_frame: "faculty_detail", faculty_target: "previous",
+                  action: "faculty#refocus", faculty_focus_param: "previous" } %>
+  <% end %>
+  <% if detail.next_faculty %>
+    <%= link_to public_icon(:next), group_faculty_path(detail.next_faculty.id),
+          class: "faculty-detail-nav faculty-detail-next",
+          aria: { label: t("group_picker.next_faculty") },
+          data: { turbo_frame: "faculty_detail", faculty_target: "next",
+                  action: "faculty#refocus", faculty_focus_param: "next" } %>
+  <% end %>
+
+  <div class="faculty-detail-product">
+    <span class="faculty-monogram" aria-hidden="true"><%= detail.faculty&.monogram %></span>
+    <%# The monogram is an abbreviation; the full name is what a screen reader
+        should announce for the panel that just opened. %>
+    <span class="sr-only"><%= detail.faculty&.label %></span>
+  </div>
+
+    <span class="faculty-detail-name"><%= detail.faculty&.name %></span>
+  </div>
+
+  <div class="faculty-detail-options">
+    <div class="faculty-detail-dots" aria-hidden="true">
+      <% detail.faculties.each_with_index do |_faculty, index| %>
+        <span class="<%= "is-active" if index == detail.active_index %>"></span>
+      <% end %>
+    </div>
+
+    <% if detail.groups_region.stale? %>
+      <%= render "shared/stale_banner", cached_at: detail.groups_region.cached_at %>
+    <% end %>
+
+    <div class="faculty-detail-courses" role="group" aria-label="<%= t("group_picker.course_group_aria") %>">
+      <% if detail.groups_region.failed? %>
+        <%= render "shared/region_error", retry_path: group_faculty_path(detail.faculty_id), compact: true %>
+      <% elsif detail.empty? %>
+        <span class="lookup-status" role="status"><%= t("group_picker.groups_empty") %></span>
+      <% else %>
+        <% detail.courses.each do |course| %>
+          <%= link_to course, group_faculty_path(detail.faculty_id, course: course),
+                class: ("is-active" if course == detail.active_course),
+                aria: { label: t("group_picker.course_aria_label", number: course) },
+                data: { turbo_frame: "faculty_detail", faculty_target: "course", course: course,
+                        action: "faculty#selectCourse" } %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <%# Every group of every course is in the DOM; only the active course's are
+        visible. Without JavaScript the course links above re-render this list
+        server-side, with it the Stimulus controller flips the hidden attribute
+        and no request is made. %>
+    <div class="faculty-detail-groups" role="group" aria-label="<%= t("group_picker.group_aria") %>">
+      <% detail.groups_by_course.each do |course, rows| %>
+        <% rows.each do |row| %>
+          <%= link_to detail.group_label(row),
+                group_periods_path(detail.faculty_id, detail.group_id(row), course: course),
+                class: ("is-active" if detail.group_id(row) == selected_group_id),
+                hidden: course != detail.active_course,
+                data: { turbo_frame: "faculty_schedules", faculty_target: "group", course: course,
+                        action: "faculty#selectGroup" } %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <%= render "groups/schedules", periods: periods %>
+  </div>
+<% end %>

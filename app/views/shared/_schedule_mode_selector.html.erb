@@ -1,0 +1,18 @@
+<%# The API accepts an anchor date for the same occurrence window. This
+    control makes the view mode explicit in the URL: week mode keeps the
+    existing grid, day mode narrows it to the requested date. %>
+<% schedule_mode = local_assigns.fetch(:mode).to_sym %>
+<% selected_date = local_assigns.fetch(:date) %>
+<% week_params = request.query_parameters.merge("mode" => "week").except("day") %>
+<% day_params = request.query_parameters.merge("mode" => "day", "date" => selected_date.iso8601).except("week", "day") %>
+<div class="schedule-mode-selector" role="group" aria-label="<%= t("schedule.mode_aria") %>">
+  <%= link_to t("schedule.mode.week"), url_for(week_params),
+        class: ("is-active" if schedule_mode == :week), aria: { current: ("page" if schedule_mode == :week) } %>
+  <%= form_with url: request.path, method: :get, html: { class: "schedule-mode-date-form" } do %>
+    <% day_params.each do |name, value| %>
+      <%= hidden_field_tag name, value, id: nil unless name.to_s == "date" %>
+    <% end %>
+    <%= date_field_tag :date, selected_date.iso8601, aria: { label: t("schedule.mode.date_label") } %>
+    <button type="submit" class="<%= "is-active" if schedule_mode == :day %>"><%= t("schedule.mode.day") %></button>
+  <% end %>
+</div>

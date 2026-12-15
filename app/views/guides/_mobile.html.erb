@@ -1,0 +1,31 @@
+<section class="guide-reader" aria-label="Как пользоваться расписанием">
+  <%= public_icon(:book) %>
+  <h1>Как найти расписание</h1>
+  <p class="guide-reader-intro">Группа, преподаватель или аудитория. Выберите, чьё расписание хотите посмотреть.</p>
+  <nav class="guide-reader-routes" aria-label="Выбор расписания">
+    <%= link_to group_path do %><span>Группа</span><%= public_icon(:arrow) %><% end %>
+    <%= link_to teacher_path do %><span>Преподаватель</span><%= public_icon(:arrow) %><% end %>
+    <%= link_to room_path do %><span>Аудитория</span><%= public_icon(:arrow) %><% end %>
+  </nav>
+  <details open>
+    <summary>Расписание группы <%= public_icon(:next) %></summary>
+    <p>Выберите факультет, курс и группу. Затем выберите вид расписания и нажмите на стрелку, чтобы открыть его.</p>
+  </details>
+  <details>
+    <summary>Поиск преподавателя <%= public_icon(:next) %></summary>
+    <p>Введите фамилию или имя в поиске. Нажмите на имя преподавателя, чтобы открыть его профиль и расписание.</p>
+  </details>
+  <details>
+    <summary>Поиск аудитории <%= public_icon(:next) %></summary>
+    <p>Найдите аудиторию по номеру. В её профиле указаны тип, корпус и расписание. Для просмотра может потребоваться вход.</p>
+  </details>
+  <details>
+    <summary>Неделя и дата <%= public_icon(:next) %></summary>
+    <p>Переключайте чётную и нечётную недели или выберите дату. В расписании группы доступны все занятия и отдельные подгруппы.</p>
+    <p>Таблицу можно прокручивать вбок: дни, время и занятия сохраняют свои места.</p>
+  </details>
+  <details>
+    <summary>Занятия и переносы <%= public_icon(:next) %></summary>
+    <p>Нажмите на занятие в расписании группы, чтобы увидеть подробности. Кнопка «Переносы» открывает изменения, если они есть.</p>
+  </details>
+</section>

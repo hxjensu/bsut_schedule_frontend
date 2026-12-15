@@ -1,0 +1,54 @@
+<%# Leaflet 02 -- the group lookup. Every value below is a drawing of a
+    control, not a control: the selector row is three static readouts and the
+    faculty stack is three static cards.
+
+    Which item in each row is highlighted is positional (the reference
+    highlights the second course and the even week), so it is expressed here as
+    an index rather than by repeating the highlighted string in ru.yml, where
+    it could silently stop matching the list beside it.
+
+    NBSP is the literal U+00A0 character rather than the reference's `&nbsp;`
+    entity, so the separators can be built with safe_join and never need
+    html_safe. `white-space: nowrap` on the row is what makes them matter.
+%>
+<% nbsp2 = "  " %>
+<% slash = "#{nbsp2}/#{nbsp2}" %>
+<% selected_course = 1 %>
+<% selected_week = 0 %>
+
+<article class="leaflet-page">
+  <header class="leaflet-page-head">
+    <span><%= page.number %></span>
+    <span><%= t(page.key(:section)) %></span>
+  </header>
+
+  <h1><%= t(page.key(:heading_1)) %><br><%= t(page.key(:heading_2)) %><br><%= t(page.key(:heading_3)) %></h1>
+
+  <div class="leaflet-selector-row">
+    <div>
+      <small><%= t(page.key(:course_label)) %></small>
+      <b><%= safe_join(t(page.key(:courses)).each_with_index.map { |c, i| i == selected_course ? tag.em(c) : c }, nbsp2) %></b>
+    </div>
+    <div>
+      <small><%= t(page.key(:subgroup_label)) %></small>
+      <b><%= safe_join(t(page.key(:subgroups)), slash) %></b>
+    </div>
+    <div>
+      <small><%= t(page.key(:week_label)) %></small>
+      <b><%= safe_join(t(page.key(:weeks)).each_with_index.map { |w, i| i == selected_week ? tag.em(w) : w }, slash) %></b>
+    </div>
+  </div>
+
+  <div class="leaflet-faculty-stack" aria-hidden="true">
+    <% 3.times do |index| %>
+      <% mini_attrs = { class: ["faculty-mini", ("is-selected" if index.zero?)].compact } %>
+      <div <%= tag.attributes(mini_attrs) %>>
+        <b><%= t(page.key(:faculty_name)) %></b>
+        <span><%= t(page.key(:faculty_action)) %></span>
+        <i><%= public_icon(:forward) %></i>
+      </div>
+    <% end %>
+  </div>
+
+  <p class="leaflet-caption"><%= t(page.key(:caption)) %></p>
+</article>

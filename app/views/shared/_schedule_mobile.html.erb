@@ -1,0 +1,42 @@
+<%# Query-param day switcher (?day=mon..sat) -- works with no JavaScript;
+    each day is a real link, not a client-side toggle. %>
+<% schedule = local_assigns.fetch(:schedule) %>
+<% exclude_teacher_id = local_assigns[:exclude_teacher_id] %>
+<div class="teacher-mobile-schedule">
+  <% unless schedule.day_mode? %>
+    <div class="teacher-mobile-days">
+      <% schedule.days.each do |date| %>
+        <% index = Policies::WeekWindow.weekday_index(date) %>
+        <% classes = ["teacher-mobile-day"] %>
+        <% classes << "is-active" if date == schedule.mobile_day %>
+        <% classes << "is-today" if date == Date.today %>
+        <%= link_to t("schedule.weekdays_short.#{index}"),
+              url_for(request.query_parameters.merge(day: Policies::WeekWindow::WEEKDAY_CODES[index - 1])),
+              class: classes.join(" ") %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="teacher-mobile-agenda">
+    <% events = schedule.mobile_events %>
+    <% if events.empty? %>
+      <div class="teacher-mobile-empty"><%= t("schedule.dash") %></div>
+    <% else %>
+      <% events.each do |event| %>
+        <div class="teacher-mobile-event">
+          <span class="teacher-mobile-time"><%= event.time_start %><small><%= event.time_end %></small></span>
+          <span class="teacher-mobile-copy">
+            <span><%= event.activity_type_name %> · <%= event.rooms.join(" · ").presence || t("schedule.dash") %></span>
+            <strong><%= event.label.presence || t("schedule.dash") %></strong>
+            <small>
+              <%= event.group_display_name %>
+              <% event.teachers.reject { |teacher| teacher[:id] == exclude_teacher_id }.each do |teacher| %>
+                · <%= link_to teacher[:name], teacher_detail_path(teacher[:id]), class: "event-detail-link" %>
+              <% end %>
+            </small>
+          </span>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+</div>

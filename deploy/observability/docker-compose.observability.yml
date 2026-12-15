@@ -1,0 +1,77 @@
+# Apply from the workspace root alongside the main compose file:
+# docker compose -f docker-compose.yml -f apps/schedule_web/deploy/observability/docker-compose.observability.yml up -d
+# Review and pin image digests before sharing beyond a local workstation.
+services:
+  loki:
+    image: grafana/loki:3.5.0
+    command: ["-config.file=/etc/loki/loki-config.yml"]
+    volumes:
+      - ./apps/schedule_web/deploy/observability/loki/loki-config.yml:/etc/loki/loki-config.yml:ro
+      - observability-loki-data:/loki
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3100/ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.3.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+    volumes:
+      - ./apps/schedule_web/deploy/observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - observability-prometheus-data:/prometheus
+    depends_on:
+      schedule_web:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:9090/-/ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.6.0
+    ports:
+      - "127.0.0.1:3001:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in the shell}"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+    volumes:
+      - observability-grafana-data:/var/lib/grafana
+      - ./apps/schedule_web/deploy/observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./apps/schedule_web/deploy/observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      prometheus:
+        condition: service_healthy
+      loki:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  fluentd:
+    build:
+      context: ./apps/schedule_web/deploy/observability/fluentd
+      dockerfile: Dockerfile
+    volumes:
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - observability-fluentd-state:/fluentd/state
+    depends_on:
+      loki:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  observability-loki-data:
+  observability-prometheus-data:
+  observability-grafana-data:
+  observability-fluentd-state:

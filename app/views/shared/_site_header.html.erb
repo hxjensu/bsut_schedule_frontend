@@ -1,0 +1,17 @@
+<header class="site-header">
+  <% if local_assigns[:back_path].present? %>
+    <a class="back-button" href="<%= back_path %>" aria-label="<%= t("nav.back") %>"><%= public_icon(:back) %></a>
+  <% end %>
+
+  <% if signed_in? && current_account.staff? %>
+    <%= link_to admin_root_path, class: "profile-button", aria: { label: t("auth.admin_panel") } do %>
+      <%= public_icon(:person) %>
+    <% end %>
+  <% else %>
+    <button class="profile-button" type="button"
+            aria-label="<%= t("auth.open_dialog") %>"
+            data-action="dialog#open" data-dialog-name-param="auth">
+      <%= public_icon(:person) %>
+    </button>
+  <% end %>
+</header>

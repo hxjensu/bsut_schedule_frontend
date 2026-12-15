@@ -1,0 +1,29 @@
+<%# Leaflet 04 -- the room lookup. Same shape as leaflet 03: a static search
+    field and a static result card, with a decorative floor plan (board, eight
+    desks, door) in place of the week grid. The plan's eight desks are numbered
+    by position; _guide_page.css places each `.d1`..`.d8`. %>
+<article class="leaflet-page">
+  <header class="leaflet-page-head">
+    <span><%= page.number %></span>
+    <span><%= t(page.key(:section)) %></span>
+  </header>
+
+  <h1><%= t(page.key(:heading_1)) %><br><%= t(page.key(:heading_2)) %></h1>
+
+  <div class="leaflet-search-field">
+    <span><%= t(page.key(:query)) %></span>
+    <i aria-hidden="true"><%= public_icon(:search) %></i>
+  </div>
+
+  <div class="leaflet-room-card">
+    <div><small><%= t(page.key(:number_label)) %></small><b><%= t(page.key(:number_value)) %></b></div>
+    <div><small><%= t(page.key(:type_label)) %></small><b><%= t(page.key(:type_value)) %></b></div>
+    <div><small><%= t(page.key(:building_label)) %></small><b><%= t(page.key(:building_value)) %></b></div>
+  </div>
+
+  <div class="room-plan" aria-hidden="true">
+    <span class="board"></span>
+    <% 8.times do |index| %><span class="desk d<%= index + 1 %>"></span><% end %>
+    <span class="door"></span>
+  </div>
+</article>

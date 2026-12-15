@@ -1,0 +1,21 @@
+<%# Renders every event in `events` (a cell can legitimately hold more than
+    one occurrence -- e.g. a subgroup split). `exclude_teacher_id`, when
+    given, skips the link for a teacher who is the record's own subject
+    (linking a teacher to themselves is noise, not navigation). %>
+<% events = local_assigns.fetch(:events) %>
+<% exclude_teacher_id = local_assigns[:exclude_teacher_id] %>
+<% events.each do |event| %>
+  <div class="teacher-schedule-event">
+    <span class="teacher-schedule-event-top">
+      <span><%= event.activity_type_name.presence || t("schedule.dash") %></span>
+      <span><%= event.rooms.join(" · ").presence || t("schedule.dash") %></span>
+    </span>
+    <span class="teacher-schedule-event-name"><%= event.label.presence || t("schedule.dash") %></span>
+    <span class="teacher-schedule-event-groups">
+      <%= event.group_display_name %>
+      <% event.teachers.reject { |teacher| teacher[:id] == exclude_teacher_id }.each do |teacher| %>
+        · <%= link_to teacher[:name], teacher_detail_path(teacher[:id]), class: "event-detail-link" %>
+      <% end %>
+    </span>
+  </div>
+<% end %>

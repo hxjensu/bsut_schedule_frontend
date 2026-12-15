@@ -1,0 +1,24 @@
+<section class="teacher-department-editor" aria-labelledby="teacher-departments-title">
+  <header><div><p><%= t("admin.teachers.departments.kicker") %></p><h2 id="teacher-departments-title"><%= t("admin.teachers.departments.title") %></h2></div></header>
+  <% if workspace.departments_failed? %>
+    <div class="teacher-admin-state"><strong><%= t("admin.teachers.departments.unavailable") %></strong><%= link_to t("degraded.retry"), request.fullpath %></div>
+  <% else %>
+    <div class="teacher-department-list">
+      <% workspace.departments.each do |department| %>
+        <article><div><strong><%= department[:name] %></strong><small><%= department[:hourly] ? t("admin.teachers.departments.hourly") : t("admin.teachers.departments.staff") %></small></div>
+          <% if workspace.departments_editable? %><%= form_with url: admin_teacher_department_path(teacher_id: workspace.teacher_id, membership_id: department[:membership_id]), method: :delete, data: { turbo_confirm: t("admin.teachers.departments.confirm_remove", name: department[:name]) } do %><%= hidden_field_tag :q, workspace.query %><%= hidden_field_tag :department_q, workspace.department_query %><%= hidden_field_tag :semester_id, workspace.semester_id %><%= hidden_field_tag :week_type_id, workspace.week_type_id %><button type="submit" aria-label="<%= t("admin.teachers.departments.remove", name: department[:name]) %>">×</button><% end %><% end %>
+        </article>
+      <% end %>
+      <% if workspace.departments.empty? %><p><%= t("admin.teachers.departments.empty") %></p><% end %>
+    </div>
+
+    <% if workspace.departments_editable? %>
+      <%= form_with url: admin_teachers_path, method: :get, class: "teacher-department-search", data: { controller: "entity-search", turbo_frame: "teachers-workspace" } do %>
+        <%= hidden_field_tag :q, workspace.query %><%= hidden_field_tag :teacher_id, workspace.teacher_id %><%= hidden_field_tag :semester_id, workspace.semester_id %><%= hidden_field_tag :week_type_id, workspace.week_type_id %>
+        <label for="department-query"><%= t("admin.teachers.departments.search") %></label><div><input id="department-query" name="department_q" value="<%= workspace.department_query %>" minlength="3" maxlength="120" placeholder="<%= t("admin.teachers.departments.placeholder") %>" autocomplete="off" data-entity-search-target="input" data-turbo-permanent="true" data-action="input->entity-search#submitSoon"><button type="submit"><%= t("admin.teachers.find") %></button></div>
+      <% end %>
+      <% if workspace.department_search_failed? %><div class="teacher-admin-state"><strong><%= t("admin.teachers.departments.search_unavailable") %></strong><%= link_to t("degraded.retry"), request.fullpath %></div>
+      <% elsif workspace.department_query.length >= 3 %><div class="teacher-department-matches"><% workspace.department_matches.each do |department| %><%= form_with url: admin_teacher_departments_path(teacher_id: workspace.teacher_id), method: :post do %><%= hidden_field_tag :q, workspace.query %><%= hidden_field_tag :department_q, workspace.department_query %><%= hidden_field_tag :semester_id, workspace.semester_id %><%= hidden_field_tag :week_type_id, workspace.week_type_id %><%= hidden_field_tag :kafedra_id, department[:id] %><span><%= department[:name] %></span><button type="submit"><%= t("admin.teachers.departments.add") %></button><% end %><% end %><% if workspace.department_matches.empty? %><p><%= t("admin.teachers.departments.no_matches") %></p><% end %></div><% end %>
+    <% else %><p class="teacher-profile-form__readonly"><%= t("admin.teachers.departments.readonly") %></p><% end %>
+  <% end %>
+</section>

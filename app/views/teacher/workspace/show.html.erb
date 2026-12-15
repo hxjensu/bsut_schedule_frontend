@@ -1,0 +1,47 @@
+<% content_for :title, t("teacher.workspace.title") %>
+
+<header class="teacher-topbar">
+  <h1><%= @workspace.profile_name %></h1>
+</header>
+
+<section class="teacher-semesters" aria-labelledby="semester-heading">
+  <div>
+    <h2 id="semester-heading"><%= t("teacher.workspace.semester") %></h2>
+  </div>
+  <% if @workspace.semesters_failed? %>
+    <p class="teacher-semesters__notice"><%= t("teacher.states.semesters_unavailable") %></p>
+  <% elsif @workspace.semesters.empty? %>
+    <p class="teacher-semesters__notice"><%= t("teacher.states.no_semesters") %></p>
+  <% else %>
+    <nav class="teacher-semester-rail" aria-label="<%= t("teacher.workspace.semester") %>">
+      <% @workspace.semesters.each do |semester| %>
+        <%= link_to semester.label,
+              teacher_workspace_path(section: @workspace.section, semester_id: semester.id),
+              class: ["teacher-semester", ("is-active" if semester.id == @workspace.selected_semester_id)],
+              aria: { current: ("page" if semester.id == @workspace.selected_semester_id) } %>
+      <% end %>
+    </nav>
+  <% end %>
+</section>
+
+<section class="teacher-workspace" aria-labelledby="workspace-heading">
+  <header class="teacher-workspace__head">
+    <div>
+      <h2 id="workspace-heading"><%= t("teacher.headings.#{@workspace.section}") %></h2>
+    </div>
+  </header>
+
+  <% if @workspace.semester_required? && @workspace.selected_semester.nil? %>
+    <%= render "teacher/workspace/state", title: t("teacher.states.no_semester_title"), detail: t("teacher.states.no_semester_detail") %>
+  <% elsif @workspace.section == :schedule %>
+    <%= render "teacher/workspace/schedule" %>
+  <% elsif @workspace.section == :load %>
+    <%= render "teacher/workspace/load" %>
+  <% elsif @workspace.section == :reservations %>
+    <%= render "teacher/workspace/reservations" %>
+  <% elsif @workspace.section == :wishes %>
+    <%= render "teacher/workspace/wishes" %>
+  <% else %>
+    <%= render "teacher/workspace/departments" %>
+  <% end %>
+</section>

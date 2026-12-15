@@ -1,0 +1,24 @@
+<%= form_with url: admin_schedule_path, method: :get, class: "planner-group-picker", data: { controller: "planner-groups", turbo_frame: "schedule-shell" } do %>
+  <%= hidden_field_tag :semester_id, @schedule.semester_id %>
+  <%= hidden_field_tag :faculty_id, @schedule.faculty_id %>
+  <label>Поиск факультета или группы<input type="search" autocomplete="off" data-action="input->planner-groups#filter" data-planner-groups-target="query"></label>
+  <div class="planner-group-picker__tools"><strong data-planner-groups-target="count" aria-live="polite"></strong><button type="button" data-action="planner-groups#clear">Снять выбор</button></div>
+  <div class="planner-group-picker__list">
+    <% @schedule.faculties.sort_by { |faculty| @schedule.selected_groups.any? { |group| group[:faculty_id] == faculty[:id] } ? 0 : 1 }.each do |faculty| %>
+      <% faculty_groups = @schedule.groups.select { |group| group[:faculty_id] == faculty[:id] } %>
+      <section class="planner-group-picker__faculty" data-planner-groups-target="faculty">
+        <label class="planner-group-picker__faculty-name"><input type="checkbox" data-action="planner-groups#toggleBranch" data-branch="faculty"><strong><%= faculty[:label] %></strong></label>
+        <div>
+          <% faculty_groups.group_by { |group| group[:course] }.sort.each do |course, groups| %>
+            <div class="planner-group-picker__course">
+              <label><input type="checkbox" data-action="planner-groups#toggleBranch" data-branch="course"><span><%= course %> курс</span></label>
+              <div><% groups.each do |group| %><label class="planner-group-picker__group"><%= check_box_tag "groups[]", group[:id], @schedule.group_ids.include?(group[:id]), data: { planner_groups_target: "group", action: "planner-groups#change" } %><span><%= group[:label] %></span><small><%= group[:students] %> студ.</small></label><% end %></div>
+            </div>
+          <% end %>
+          <% if faculty_groups.empty? %><p>Нет групп в выбранном семестре.</p><% end %>
+        </div>
+      </section>
+    <% end %>
+  </div>
+  <button type="submit" class="admin-primary">Открыть расписание выбранных групп</button>
+<% end %>

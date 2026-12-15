@@ -1,0 +1,745 @@
+/* Administrator workbench visual system. Layout contracts stay in admin-design-system.css. */
+.admin-react-shell {
+  --admin-canvas: #f7f6f4;
+  --admin-paper: #fff;
+  --admin-paper-soft: #f4f1f0;
+  --admin-ink: #29232a;
+  --admin-muted: #706970;
+  --admin-sidebar: #301b26;
+  --admin-sidebar-raised: #432633;
+  --admin-action: #783a4b;
+  --admin-action-hover: #622d3d;
+  --admin-action-soft: #f5e9ec;
+  --admin-almond: #ead7ca;
+  --admin-sage: #f0edef;
+  --admin-border: #ded9d8;
+  --admin-border-strong: #bdb2b4;
+  --admin-danger: #923c43;
+  --admin-success: #684c55;
+  --admin-success-soft: #f3eaed;
+  --admin-warning: #806139;
+  --admin-shadow: 0 1px 2px rgb(48 27 38 / 5%);
+  --admin-radius-control: 10px;
+  --admin-radius-panel: 12px;
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  min-block-size: 100dvh;
+  background: var(--admin-canvas);
+  color: var(--admin-ink);
+  font-family: Manrope, Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.admin-react-shell.is-rail-collapsed { grid-template-columns: 68px minmax(0, 1fr); }
+.admin-react-shell :is(button, input, select, textarea) { font: inherit; }
+
+/* Navigation */
+.side-rail,
+.admin-react-shell.is-rail-collapsed .side-rail {
+  position: sticky;
+  inset-block-start: 0;
+  inline-size: 100%;
+  block-size: 100dvh;
+  min-block-size: 0;
+  gap: 20px;
+  padding: 18px 14px 14px;
+  overflow: hidden;
+  border: 0;
+  color: #f7f1f3;
+  background: var(--admin-sidebar);
+  box-shadow: none;
+}
+.side-rail-header { min-block-size: 40px; margin: 0; }
+.side-rail-emblem {
+  inline-size: 28px;
+  block-size: 28px;
+  border: 0;
+  border-radius: 0;
+  color: #e6c4c9;
+  background: transparent;
+  box-shadow: none;
+}
+.side-rail .side-rail-toggle {
+  min-inline-size: 36px;
+  min-block-size: 36px;
+  border: 1px solid rgb(255 255 255 / 16%);
+  border-radius: 9px;
+  color: #e6d6da;
+  background: transparent;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.side-rail .side-rail-toggle:hover { border-color: #ad7a85; color: #fff; background: var(--admin-sidebar-raised); }
+.side-search { gap: 0; margin: 0; color: #c9b9bf; }
+.side-search > span:first-child { display: none; }
+.side-search__field {
+  min-block-size: 42px;
+  gap: 9px;
+  padding-inline: 11px;
+  border: 1px solid rgb(255 255 255 / 17%);
+  border-radius: 9px;
+  color: #e8dce0;
+  background: rgb(255 255 255 / 5%);
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+.side-search__field:focus-within { border-color: #c89ea5; background: rgb(255 255 255 / 8%); box-shadow: 0 0 0 3px rgb(200 158 165 / 14%); }
+.side-search__field input { min-inline-size: 0; color: #fff; font-size: 13px; }
+.side-search__field input::placeholder { color: #c9b9bf; opacity: 1; }
+.side-navigation-area { min-block-size: 0; flex: 1 1 auto; gap: 13px; overflow: auto; overscroll-behavior: contain; scrollbar-color: #765a65 transparent; }
+.side-nav { gap: 3px; }
+.side-nav-group + .side-nav-group { margin-block-start: 7px; }
+.side-nav-label { margin: 0 10px 5px; color: #bcaab1; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: none; }
+.side-nav-secondary { margin-block-start: 9px !important; padding-block-start: 12px; border-color: rgb(255 255 255 / 15%); }
+.nav-item {
+  min-block-size: 44px;
+  gap: 11px;
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: #e8dfe2;
+  font-size: 13px;
+  font-weight: 600;
+  transition: color 140ms ease, background-color 140ms ease;
+}
+.nav-item:hover:not(.is-disabled) { color: #fff; background: rgb(255 255 255 / 7%); }
+.nav-icon { inline-size: 23px; block-size: 23px; flex: none; border: 0; border-radius: 0; color: #d3c1c7; background: transparent; }
+.nav-icon svg { inline-size: 19px; block-size: 19px; }
+.nav-item.is-active { border-color: transparent; color: #fff; background: #783a4b; box-shadow: none; }
+.nav-item.is-active .nav-icon { border-color: transparent; color: #fff; background: transparent; }
+.nav-item.is-disabled { opacity: .48; }
+.side-account { flex: none; grid-template-columns: 34px minmax(0, 1fr) 36px; gap: 9px; margin-block-start: 0; padding: 12px 2px 0; border-color: rgb(255 255 255 / 16%); }
+.account-avatar { inline-size: 34px; block-size: 34px; border: 1px solid #c6a2a3; border-radius: 9px; color: #40252d; background: var(--admin-almond); }
+.account-copy { min-inline-size: 0; gap: 1px; }
+.account-copy strong { overflow: hidden; color: #fff; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.account-copy small { color: #c9b9bf; font-size: 10px; }
+.side-account form { flex: none; min-inline-size: 0; justify-self: end; }
+.side-account .icon-button { min-inline-size: 34px; min-block-size: 34px; border-color: rgb(255 255 255 / 17%); border-radius: 9px; color: #eee4e7; background: transparent; }
+.side-account .icon-button:hover { border-color: #bd8993; color: #fff; background: var(--admin-sidebar-raised); }
+.admin-react-shell.is-rail-collapsed .side-rail { padding-inline: 10px; }
+.admin-react-shell.is-rail-collapsed .side-rail-header { flex-direction: column; gap: 10px; }
+.admin-react-shell.is-rail-collapsed .side-search { display: none; }
+.admin-react-shell.is-rail-collapsed .nav-item { min-block-size: 42px; justify-content: center; padding-inline: 2px; }
+.admin-react-shell.is-rail-collapsed .nav-item > span:not(.nav-icon),
+.admin-react-shell.is-rail-collapsed .side-account :is(.account-avatar, .account-copy) { display: none; }
+.admin-react-shell.is-rail-collapsed .side-account { display: flex; align-items: center; justify-content: center; min-inline-size: 0; padding: 10px 0 0; }
+.admin-react-shell.is-rail-collapsed .side-account form { flex: none; }
+
+/* Main work surface */
+.admin-main { min-inline-size: 0; padding: 0 clamp(24px, 2.4vw, 40px) 48px; background: var(--admin-canvas); }
+.admin-topbar {
+  min-block-size: 58px;
+  justify-content: flex-end;
+  margin-inline: calc(-1 * clamp(24px, 2.4vw, 40px));
+  padding-inline: clamp(24px, 2.4vw, 40px);
+  border-block-end: 1px solid var(--admin-border);
+  background: var(--admin-paper);
+}
+.admin-topbar__home {
+  min-block-size: 36px;
+  gap: 8px;
+  padding: 6px 11px;
+  border: 1px solid var(--admin-border);
+  border-radius: 9px;
+  color: #493e45;
+  background: var(--admin-paper);
+  box-shadow: none;
+  font-size: 12px;
+  font-weight: 650;
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+.admin-topbar__home:hover { border-color: #bd9aa1; color: var(--admin-action); background: #fbf7f7; box-shadow: none; }
+.admin-main :is(.schedule-page, .workload-react, .teachers-react, .references-workbench, .overview-react, .aggregate-schedule-react, .room-reservations-react, .holiday-react, .week-calendar-react, .period-settings-react, .semester-react, .student-group-semesters-react, .accounts-react, .credential-react-page, .notice-react, .notice-export-react, .lesson-transfers-react, .weekday-transfer-react, .schedule-analysis-page, .schedule-generation-page, .schedule-wishes-page) { inline-size: 100%; max-inline-size: none; margin-inline: 0; }
+.admin-main :is(.admin-page-heading, .page-header, .workload-heading, .teachers-heading, .system-page-heading, .notice-react-heading) {
+  position: relative;
+  min-block-size: 64px;
+  align-items: center;
+  gap: 16px;
+  margin-block: 12px 14px;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.admin-main :is(.admin-page-heading, .page-header, .workload-heading, .teachers-heading, .system-page-heading, .notice-react-heading)::before { display: none; }
+.admin-main :is(.admin-page-heading h1, .page-header h1, .workload-heading h1, .teachers-heading h1, .system-page-heading h1, .notice-react-heading h1, h1) {
+  margin: 0;
+  color: #301b26;
+  font-family: Manrope, Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(25px, 1.9vw, 30px);
+  font-weight: 700;
+  letter-spacing: -.035em;
+  line-height: 1.2;
+}
+.admin-page-heading__identity, .page-header__identity, .workload-heading__identity, .teachers-heading__identity { min-inline-size: 0; gap: 12px; }
+.admin-main .admin-page-heading__mark { display: grid; place-items: center; inline-size: 42px; block-size: 42px; flex: none; border: 1px solid #e6dadd; border-radius: 11px; color: var(--admin-action); background: var(--admin-action-soft); }
+.admin-main .admin-page-heading__mark svg { inline-size: 20px; block-size: 20px; }
+.admin-main :is(.admin-page-heading p, .page-header p, .workload-heading p, .teachers-heading p, .system-page-heading p, .notice-react-heading p) { margin: 5px 0 0; color: var(--admin-muted); font-size: 13px; }
+.admin-main :is(h2, .section-heading h2, .panel-heading h2, .table-toolbar h2, .system-card h2, .system-panel h2) { margin-block: 0; color: #352832; font-size: 16px; font-weight: 700; letter-spacing: -.025em; }
+.admin-main :is(.admin-page-heading__actions, .page-header > div:last-child) { flex-wrap: wrap; gap: 8px; }
+
+/* Actions, form controls and keyboard focus */
+.admin-main :is(.button, button.button, .admin-page-heading__actions > a, .admin-page-heading__actions > button) {
+  min-block-size: 42px;
+  gap: 8px;
+  padding: 9px 14px;
+  border-width: 1px;
+  border-radius: 11px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 680;
+  line-height: 1.2;
+  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+}
+.admin-main .button svg { inline-size: 17px; block-size: 17px; flex: none; stroke-width: 1.9; }
+.admin-main .button-primary { border-color: var(--admin-action); color: #fff; background: var(--admin-action); box-shadow: none; }
+.admin-main .button-primary:hover:not(:disabled) { border-color: var(--admin-action-hover); color: #fff; background: var(--admin-action-hover); }
+.admin-main .button-primary:active:not(:disabled) { transform: translateY(1px) scale(.985); }
+.admin-main .button-secondary { border: 1px solid #c9bfc0; color: #453940; background: #fff; box-shadow: none; }
+.admin-main .button-secondary:hover:not(:disabled) { border-color: #aa7781; color: var(--admin-action); background: #fbf6f6; }
+.admin-main .button-tertiary { border: 1px solid transparent; color: #51464d; background: #efebeb; }
+.admin-main .button-tertiary:hover:not(:disabled) { border-color: #d8cecf; color: #352832; background: #e9e3e4; }
+.admin-main .button-danger { border-color: #923c43; color: #fff; background: #923c43; box-shadow: none; }
+.admin-main :is(.icon-button, .teachers-icon-action, .table-pagination button, .reservation-row-actions button) { min-inline-size: 38px; min-block-size: 38px; border: 1px solid var(--admin-border); border-radius: 9px; color: #54464d; background: #fff; }
+.admin-main :is(.icon-button, .teachers-icon-action, .table-pagination button, .reservation-row-actions button):hover:not(:disabled) { border-color: #bd9aa1; color: var(--admin-action); background: #fbf6f6; }
+.admin-react-shell :is(a, button, input, select, textarea, summary, [tabindex="0"]):focus-visible { outline: 3px solid #b87987; outline-offset: 2px; }
+.admin-react-shell :is(button, input, select, textarea):disabled { cursor: not-allowed; opacity: .58; }
+.admin-main :is(input, select, textarea) { border-color: #cfc6c7; border-radius: 8px; color: #302831; background: #fff; }
+.admin-main :is(input, select, textarea):focus-visible { border-color: var(--admin-action); box-shadow: 0 0 0 3px rgb(120 58 75 / 13%); outline: none; }
+.admin-main input::placeholder, .admin-main textarea::placeholder { color: #8b8186; opacity: 1; }
+
+/* Consistent work surfaces and state messages */
+.admin-main :is(.load-panel, .timetable-panel, .inspector-panel, .system-card, .system-panel, .workload-panel, .teachers-panel, .reference-panel, .overview-card, .aggregate-report, .reservation-panel, .holiday-panel, .period-panel, .generation-run-panel, .schedule-wish-card, .schedule-analysis-summary, .schedule-analysis-state, .notice-react-report, .notice-export-react > section, .credential-panel, .group-semester-panel, .lesson-transfer-react-context, .weekday-transfer-react .system-card, .resource-table-card, .reservation-focus, .reservation-occupancy, .workload-context-grid, .workload-results, .teachers-context) { border: 1px solid var(--admin-border); border-radius: 11px; background: var(--admin-paper); box-shadow: none; }
+.admin-main :is(.panel-heading, .table-toolbar, .teachers-results-heading, .workload-results-heading, .system-card > header, .system-panel > header) { min-block-size: 52px; gap: 10px; padding: 10px 13px; border-block-end: 1px solid var(--admin-border); background: #f5f2f2; }
+.admin-main :is(.panel-heading h2, .table-toolbar h2, .system-card > header h2, .system-panel > header h2) { font-size: 15px; font-weight: 700; }
+.admin-main :is(.panel-heading p, .system-card > header p, .system-panel > header p) { color: var(--admin-muted); font-size: 12px; }
+.admin-main :is(.state-panel, .state-empty, .state-error, .workload-state-panel, .system-empty, .monitoring-state, .excel-import-state, .system-state) { border: 1px solid var(--admin-border); border-radius: 11px; background: var(--admin-paper); box-shadow: none; }
+.admin-main :is(.system-feedback.is-error, .feedback-error, .inline-error, .notice-callout) { border-radius: 8px; }
+.admin-main :is(.system-feedback.is-success, .feedback-success) { border-radius: 8px; }
+
+/* Schedule context: large datasets stay visible in separate searchable sections. */
+.admin-main .schedule-page { inline-size: 100%; max-inline-size: none; margin-inline: 0; }
+.admin-main .schedule-page > .page-header { min-block-size: 76px; margin-block-end: 12px; }
+.admin-main .schedule-page .context-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 0; border: 0; background: transparent; box-shadow: none; }
+.admin-main .schedule-page .context-sections { grid-template-columns: minmax(200px, .8fr) minmax(220px, .9fr) minmax(360px, 1.3fr); align-items: start; gap: 10px; }
+.admin-main .schedule-page .context-section { min-inline-size: 0; border: 1px solid var(--admin-border); border-radius: 11px; background: var(--admin-paper); box-shadow: none; }
+.admin-main .schedule-page .context-section > summary { min-block-size: 50px; gap: 10px; padding: 8px 12px; color: #352832; }
+.admin-main .schedule-page .context-section > summary:hover { background: #f8f5f5; }
+.admin-main .schedule-page .section-title { gap: 8px; font-size: 13px; font-weight: 700; }
+.admin-main .schedule-page .section-title svg { color: var(--admin-action); }
+.admin-main .schedule-page .context-section-current { min-inline-size: 0; color: var(--admin-muted); font-size: 11px; }
+.admin-main .schedule-page .context-section-body { max-block-size: min(22dvh, 210px); overflow: auto; padding: 10px; border-block-start: 1px solid #ece7e7; scrollbar-gutter: stable; overscroll-behavior: contain; }
+.admin-main .schedule-page .choice-cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 7px; }
+.admin-main .schedule-page .choice-card { min-block-size: 46px; gap: 9px; padding: 8px 10px; border: 1px solid #e2dddd; border-radius: 8px; color: #403740; background: #fff; transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease; }
+.admin-main .schedule-page .choice-card:hover { border-color: #bb969d; background: #fcf8f8; }
+.admin-main .schedule-page .choice-card.is-selected { border-color: var(--admin-action); color: #492733; background: var(--admin-action-soft); box-shadow: inset 0 0 0 1px var(--admin-action); }
+.admin-main .schedule-page .choice-mark { inline-size: 19px; block-size: 19px; border: 1px solid #c7bdbf; border-radius: 6px; color: #fff; background: #fff; }
+.admin-main .schedule-page .choice-card.is-selected .choice-mark { border-color: var(--admin-action); background: var(--admin-action); }
+.admin-main .schedule-page .choice-card-copy strong { font-size: 12px; }
+.admin-main .schedule-page .choice-card-copy small { color: var(--admin-muted); font-size: 10px; }
+.admin-main .schedule-page .faculty-context-cards { grid-template-columns: minmax(0, 1fr); }
+.admin-main .schedule-page .faculty-choice { border-color: #e4dede; border-radius: 8px; background: #fff; }
+.admin-main .schedule-page .faculty-choice > summary { min-block-size: 38px; padding-inline: 10px; color: #403740; }
+.admin-main .schedule-page .group-cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 138px), 1fr)); gap: 7px; }
+.admin-main .schedule-page .group-choice { min-block-size: 42px; border: 1px solid #e2dddd; border-radius: 8px; }
+.admin-main .schedule-page .context-submit-row { justify-content: flex-end; gap: 10px; padding-block-start: 1px; }
+.admin-main .schedule-page .period-control { gap: 7px; color: #51464d; font-size: 12px; font-weight: 650; }
+.admin-main .schedule-page .period-control select { min-inline-size: 190px; }
+.admin-main .schedule-page .context-selection-summary { color: var(--admin-muted); font-size: 12px; }
+
+/* Timetable anatomy stays intact; the workload pane remains on the left. */
+.admin-main .schedule-page > .planner-workbench { grid-template-columns: clamp(250px, 20vw, 300px) minmax(0, 1fr); grid-template-areas: "load table" "load inspector"; align-items: start; gap: 11px; margin-block-start: 13px; }
+.admin-main .schedule-page > .planner-workbench:has(> .load-panel--collapsed) { grid-template-columns: 54px minmax(0, 1fr); }
+.admin-main .schedule-page > .planner-workbench > :is(.load-panel, .timetable-panel, .inspector-panel) { min-inline-size: 0; border-color: var(--admin-border); border-radius: 11px; box-shadow: none; }
+.admin-main .schedule-page > .planner-workbench > .load-panel { grid-area: load; max-block-size: min(760px, calc(100dvh - 95px)); }
+.admin-main .schedule-page > .planner-workbench > .timetable-panel { grid-area: table; }
+.admin-main .schedule-page > .planner-workbench > .inspector-panel { grid-area: inspector; position: static; }
+.admin-main .schedule-page .load-panel > .panel-heading { min-block-size: 54px; background: #f5f2f2; }
+.admin-main .schedule-page .load-panel > .panel-heading h2 { font-family: inherit; font-size: 15px; }
+.admin-main .schedule-page .load-panel > .panel-heading p { font-size: 11px; }
+.admin-main .schedule-page .load-panel-toggle { border-radius: 8px; }
+.admin-main .schedule-page .load-search { min-block-size: 42px; margin: 10px; border-radius: 8px; background: #fff; }
+.admin-main .schedule-page .load-list { gap: 8px; padding: 0 9px 10px; }
+.admin-main .schedule-page .load-group { border: 1px solid #e5dfdf; border-radius: 8px; background: #faf8f8; }
+.admin-main .schedule-page .load-group > summary { min-block-size: 38px; padding: 7px 9px; color: #493d45; font-size: 12px; }
+.admin-main .schedule-page .load-card { gap: 6px; padding: 9px; border: 1px solid #e2dcdc; border-radius: 8px; background: #fff; box-shadow: none; }
+.admin-main .schedule-page .load-card:hover { border-color: #bd9aa1; background: #fdfafa; box-shadow: none; transform: none; }
+.admin-main .schedule-page .load-card.is-selected { border-color: var(--admin-action); background: #f9f1f2; box-shadow: inset 0 0 0 1px var(--admin-action); }
+.admin-main .schedule-page .load-card-top { gap: 8px; }
+.admin-main .schedule-page .load-card-top strong { font-size: 12px; line-height: 1.35; }
+.admin-main .schedule-page .load-card-hours { min-inline-size: 34px; min-block-size: 28px; border: 1px solid #e8d7da; border-radius: 7px; color: #6d3545; background: #f7edee; font-size: 11px; font-weight: 700; }
+.admin-main .schedule-page .load-card-drag { inline-size: 28px; block-size: 28px; border: 1px solid #e2dcdc; border-radius: 7px; color: #74696f; background: #faf8f8; }
+.admin-main .schedule-page .load-card-detail,
+.admin-main .schedule-page .load-card-foot { color: var(--admin-muted); font-size: 11px; }
+.admin-main .schedule-page .load-progress { block-size: 4px; border-radius: 4px; background: #e9e3e4; }
+.admin-main .schedule-page .load-progress i { border-radius: inherit; background: #875364; }
+.admin-main .schedule-page .load-constraint { color: #8b4745; font-size: 11px; font-weight: 600; }
+.admin-main .schedule-page .weekday-tabs { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding: 7px; border-block-end: 1px solid var(--admin-border); background: #f5f2f2; }
+.admin-main .schedule-page .weekday-tab { min-block-size: 46px; padding: 5px 7px; border: 1px solid transparent; border-radius: 8px; color: #51464d; background: transparent; }
+.admin-main .schedule-page .weekday-tab:hover { border-color: #ded6d7; color: var(--admin-action); background: #fff; }
+.admin-main .schedule-page .weekday-tab:active { transform: scale(.98); }
+.admin-main .schedule-page .weekday-tab strong { font-size: 12px; font-weight: 700; }
+.admin-main .schedule-page .weekday-tab small { color: var(--admin-muted); font-size: 10px; }
+.admin-main .schedule-page .weekday-tab.is-active { border-color: var(--admin-action); color: #fff; background: var(--admin-action); box-shadow: none; }
+.admin-main .schedule-page .weekday-tab.is-active small { color: #f4e7ea; }
+.admin-main .schedule-page .table-toolbar { min-block-size: 50px; border-radius: 0; background: #fff; }
+.admin-main .schedule-page .table-toolbar h2 { font-size: 15px; }
+.admin-main .schedule-page .table-toolbar span { color: var(--admin-muted); font-size: 11px; }
+.admin-main .schedule-page .grid-filters { gap: 7px; padding: 9px; border-block-end: 1px solid var(--admin-border); background: #fff; }
+.admin-main .schedule-page .grid-filters select { min-block-size: 38px; max-inline-size: 160px; border-radius: 8px; font-size: 12px; }
+.admin-main .schedule-page .grid-count { color: var(--admin-muted); font-size: 12px; }
+.admin-main .schedule-page .table-scroll { min-block-size: 300px; max-block-size: min(66dvh, 720px); border: 0; border-block-start: 1px solid var(--admin-border); border-radius: 0; background: #fff; scrollbar-gutter: stable; }
+.admin-main .schedule-page .schedule-table { min-inline-size: 790px; color: #302831; font-size: 13px; }
+.admin-main .schedule-page .schedule-table thead th { block-size: 50px; padding: 6px; border-color: #e1dbdc; color: #493e45; background: #f0edef; }
+.admin-main .schedule-page .schedule-table thead th:first-child,
+.admin-main .schedule-page .schedule-table tbody th { inline-size: 120px; }
+.admin-main .schedule-page .schedule-table thead th strong { color: #302831; font-size: 12px; }
+.admin-main .schedule-page .schedule-table thead th span { color: var(--admin-muted); font-size: 10px; }
+.admin-main .schedule-page .schedule-table tbody th { padding: 9px; border-color: #e5dfe0; color: #403740; background: #f7f5f5; }
+.admin-main .schedule-page .schedule-table tbody th span { font-size: 12px; font-weight: 700; }
+.admin-main .schedule-page .schedule-table tbody th small { color: var(--admin-muted); font-size: 10px; }
+.admin-main .schedule-page .schedule-table td { min-inline-size: 108px; block-size: 108px; padding: 4px; border-color: #e5dfe0; background: #fff; }
+.admin-main .schedule-page .schedule-cell.has-events { background: #faf8f8; }
+.admin-main .schedule-page .lesson-stack { gap: 4px; }
+.admin-main .schedule-page .lesson-tile { gap: 5px; padding: 7px; border: 1px solid #e2dada; border-radius: 7px; color: #302831; background: #f7f4f4; box-shadow: none; transition: border-color 140ms ease, background-color 140ms ease; }
+.admin-main .schedule-page .lesson-tile:hover { border-color: #bc979f; box-shadow: none; }
+.admin-main .schedule-page .lesson-tile.is-selected { border-color: var(--admin-action); background: #f7eaed; box-shadow: 0 0 0 2px rgb(120 58 75 / 13%); }
+.admin-main .schedule-page .lesson-tile strong { color: #302831; font-size: 11px; line-height: 1.35; }
+.admin-main .schedule-page .lesson-tile :is(span, small) { color: var(--admin-muted); font-size: 10px; }
+.admin-main .schedule-page .lesson-tile.has-conflict { border-color: var(--admin-danger); }
+.admin-main .schedule-page .lesson-tile .lesson-conflict { color: var(--admin-danger); font-size: 11px; font-weight: 700; }
+.admin-main .schedule-page .lesson-tile em { color: var(--admin-action); font-size: 10px; font-weight: 700; }
+.admin-main .schedule-page .empty-cell { min-block-size: 92px; border: 1px dashed #d9d0d1; border-radius: 7px; color: #998e92; background: #fdfcfc; }
+.admin-main .schedule-page .empty-cell:hover,
+.admin-main .schedule-page .empty-cell.is-ready { border-color: #a76f7c; color: var(--admin-action); background: #fbf1f3; }
+.admin-main .schedule-page .table-pagination { min-block-size: 46px; padding-inline: 11px; border-color: var(--admin-border); color: var(--admin-muted); font-size: 12px; }
+.admin-main .schedule-page .table-pagination button { min-inline-size: 34px; min-block-size: 34px; }
+.admin-main .schedule-page .table-legend { gap: 14px; padding: 10px 12px; color: var(--admin-muted); font-size: 11px; }
+.admin-main .schedule-page .legend-mark { inline-size: 10px; block-size: 10px; border-radius: 3px; }
+.admin-main .schedule-page .legend-lecture { background: #855363; }
+.admin-main .schedule-page .legend-practice { background: #a47c62; }
+.admin-main .schedule-page .schedule-selection-actions { gap: 8px; padding: 10px 12px; border-block: 1px solid #e7dadd; background: #faf3f4; }
+.admin-main .schedule-page .schedule-selection-actions > span { color: #4c3b43; font-size: 13px; font-weight: 700; }
+.admin-main .schedule-page .inspector-panel { padding-block-end: 12px; }
+.admin-main .schedule-page .inspector-panel > .panel-heading { min-block-size: 54px; background: #f5f2f2; }
+.admin-main .schedule-page .inspector-panel .event-summary { margin: 12px; padding: 11px; border: 1px solid #e5dfe0; border-radius: 9px; background: #faf8f8; }
+.admin-main .schedule-page .inspector-panel .event-type-icon { inline-size: 38px; block-size: 38px; border: 1px solid #e7d9dc; border-radius: 9px; color: var(--admin-action); background: #f7eff0; }
+.admin-main .schedule-page .event-details { gap: 7px; margin-inline: 13px; }
+.admin-main .schedule-page .event-details dt { color: var(--admin-muted); font-size: 11px; }
+.admin-main .schedule-page .event-details dd { color: #352e35; font-size: 12px; font-weight: 650; }
+.admin-main .schedule-page .inspector-actions { gap: 7px; margin: 12px; }
+.admin-main .schedule-page .inspector-actions .button { min-block-size: 40px; justify-content: flex-start; }
+.admin-main .schedule-page :is(.inspector-help, .empty-inspector-copy, .preview-note) { margin: 11px 13px 0; color: var(--admin-muted); font-size: 12px; }
+.admin-main .schedule-page .planner-empty-state { min-block-size: 150px; margin-block-start: 12px; padding: 22px; border: 1px solid var(--admin-border); border-radius: 11px; background: var(--admin-paper); box-shadow: none; }
+
+/* Other admin workspaces */
+.admin-main :is(.workload-context-grid, .workload-results, .teachers-context, .teachers-panel, .reference-panel, .overview-card, .aggregate-report, .reservation-panel, .holiday-panel, .period-panel, .generation-run-panel, .schedule-wish-card, .schedule-analysis-summary, .credential-panel, .group-semester-panel) { border-color: var(--admin-border); border-radius: 11px; background: var(--admin-paper); box-shadow: none; }
+.admin-main :is(.workload-modes, .teachers-tabs, .aggregate-scope-tabs, .aggregate-view-tabs, .calendar-tabs, .mode-tabs) { gap: 5px; }
+.admin-main :is(.workload-modes a, .teachers-tabs a, .calendar-tab, .mode-tab, .filter-tab, .tab-button) { min-block-size: 40px; gap: 8px; padding-inline: 12px; border-radius: 8px; color: #51464d; transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease; }
+.admin-main :is(.workload-modes a:hover, .teachers-tabs a:hover, .calendar-tab:hover, .mode-tab:hover, .filter-tab:hover, .tab-button:hover) { color: var(--admin-action); background: #f5edef; }
+.admin-main :is(.workload-modes a[aria-current="page"], .teachers-tabs a[aria-current="page"], .calendar-tab.is-active, .mode-tab.is-active, .filter-tab.is-active, .tab-button.is-active) { border-color: var(--admin-action); color: #fff; background: var(--admin-action); }
+.admin-main :is(.workload-table-wrap, .teachers-table-wrap, .resource-table-wrap, .notice-react-table-wrap, .aggregate-week-table-wrap, .reservation-grid-wrap, .room-reservations-table-wrap, .resource-table-card) { max-inline-size: 100%; border: 1px solid var(--admin-border); border-radius: 9px; background: var(--admin-paper); scrollbar-gutter: stable; }
+.admin-main :is(.workload-table-react, .teachers-table, .resource-table, .notice-react-table, .aggregate-week-table, .builder-table, .room-reservations-table) { color: #352d34; font-size: 13px; }
+.admin-main :is(.workload-table-react, .teachers-table, .resource-table, .notice-react-table, .aggregate-week-table, .builder-table, .room-reservations-table) thead th { position: sticky; inset-block-start: 0; z-index: 2; padding: 10px 12px; border-color: #e2dcdd; color: #493e45; background: #f0edef; font-size: 12px; font-weight: 700; }
+.admin-main :is(.workload-table-react, .teachers-table, .resource-table, .notice-react-table, .aggregate-week-table, .builder-table, .room-reservations-table) :is(th, td) { border-color: #e8e2e3; }
+.admin-main :is(.workload-table-react, .teachers-table, .resource-table, .notice-react-table, .aggregate-week-table, .builder-table, .room-reservations-table) tbody td { padding: 9px 11px; font-size: 13px; }
+.admin-main :is(.workload-table-react, .teachers-table, .resource-table, .notice-react-table, .aggregate-week-table, .builder-table, .room-reservations-table) tbody tr:hover { background: #faf7f7; }
+.admin-main :is(.workload-table-react, .teachers-table, .resource-table, .notice-react-table, .aggregate-week-table, .builder-table, .room-reservations-table) tbody tr.is-selected { background: #f8edef; }
+.admin-main :is(.workload-entity-card, .reference-card, .teachers-result, .aggregate-entity-grid a, .holiday-card, .semester-card, .group-semester-card) { border: 1px solid #e2dcdc; border-radius: 9px; color: #413840; background: #fff; box-shadow: none; transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease; }
+.admin-main :is(.workload-entity-card:hover, .reference-card:hover, .teachers-result:hover, .aggregate-entity-grid a:hover, .holiday-card:hover, .semester-card:hover, .group-semester-card:hover) { border-color: #bd9aa1; color: #552d3a; background: #fdfafa; box-shadow: none; }
+.admin-main :is(.workload-entity-card.is-selected, .reference-card.is-selected, .teachers-result.is-selected, .aggregate-entity-grid a.is-selected, .semester-card.is-selected, .group-semester-card.is-selected) { border-color: var(--admin-action); color: #492733; background: var(--admin-action-soft); box-shadow: inset 0 0 0 1px var(--admin-action); }
+.admin-main .action-icon,
+.admin-main :is(.teachers-profile-avatar, .teachers-result-avatar, .teachers-department-icon, .workload-choice__mark) { border-radius: 8px; color: var(--admin-action); background: #f5edef; }
+.admin-main .reference-table-wrap { max-inline-size: 100%; overflow: auto; border: 1px solid var(--admin-border); border-radius: 10px; background: var(--admin-paper); scrollbar-gutter: stable; }
+.admin-main .reference-table { min-inline-size: max(100%, 640px); width: 100%; border-collapse: separate; border-spacing: 0; }
+.admin-main .reference-table :is(th, td) { padding: 10px 12px; border-block-end: 1px solid #e8e2e3; text-align: start; vertical-align: middle; }
+.admin-main .reference-table thead th { position: sticky; inset-block-start: 0; z-index: 1; color: #493e45; background: #f0edef; font-size: 12px; font-weight: 700; }
+.admin-main .reference-table tbody tr:last-child td { border-block-end: 0; }
+.admin-main .reference-table tbody tr:hover { background: #faf7f7; }
+.admin-main .reference-table tbody tr.is-selected { background: #f8edef; }
+.admin-main .reference-row-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.admin-main .reference-edit-button { min-block-size: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 6px 10px; border: 1px solid var(--admin-border); border-radius: 9px; color: var(--admin-action); background: #fff; font-size: 12px; font-weight: 650; }
+.admin-main .reference-edit-button:hover { border-color: #bd9aa1; background: #fbf6f6; }
+.admin-main :is(.feedback-success, .state-success, .system-feedback.is-success, .excel-status.is-processed, .excel-status.is-completed, .monitor-status.is-ok) { border-color: #e3d4d8; color: #684c55; background: var(--admin-success-soft); }
+.admin-main .excel-status.is-needs_review { border-color: #e6d8c6; color: #76552f; background: #f8f0e4; }
+.admin-main .excel-drop-card { border: 1px dashed #b9a5a8; border-radius: 11px; color: #493d45; background: #faf7f7; }
+.admin-main .excel-drop-card :is(svg, .action-icon) { color: var(--admin-action); }
+.admin-main .teachers-workbench { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 13px; }
+.admin-main .teachers-directory { position: static; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.admin-main .teachers-search { width: min(100%, 680px); }
+.admin-main .teachers-search-hint { margin-block: -2px 4px; color: var(--admin-muted); font-size: 12px; }
+.admin-main .teachers-directory-heading { min-block-size: 40px; margin: 0; padding-block-start: 6px; border-block-start: 1px solid var(--admin-border); }
+.admin-main .teachers-directory-heading h2 { font-size: 14px; }
+.admin-main .teachers-directory-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); align-content: start; gap: 8px; }
+.admin-main .teachers-result { min-block-size: 74px; padding: 10px; }
+.admin-main .teacher-profile, .admin-main .teachers-detail { min-inline-size: 0; }
+.admin-main .teachers-detail { gap: 11px; }
+
+/* Dated transfer controls */
+.admin-main .lesson-transfer-react-context__choices { grid-template-columns: minmax(0, .9fr) minmax(0, .9fr) minmax(0, 1.2fr); align-items: start; gap: 9px; }
+.admin-main .lesson-transfer-react-context-section { inline-size: 100%; }
+.admin-main .lesson-transfer-react-choice-list { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); max-block-size: min(34vh, 340px); }
+.admin-main .lesson-transfer-react-table tbody th :is(strong, small) { display: block; }
+.admin-main .lesson-transfer-react-table tbody th small { margin-block-start: 3px; color: var(--admin-muted); font-size: 11px; font-weight: 500; }
+.admin-main .lesson-transfer-react-grid__header { justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.admin-main .lesson-transfer-react-grid__title { display: grid; gap: 6px; min-inline-size: 0; color: var(--admin-muted); font-size: 12px; font-weight: 650; }
+.admin-main .lesson-transfer-react-grid__title input { min-block-size: 40px; max-inline-size: 100%; }
+.admin-main .lesson-transfer-react-grid-state { margin: 0; padding: 14px 16px; color: var(--admin-muted); }
+.admin-main .lesson-transfer-react-table { min-inline-size: 0; table-layout: fixed; }
+.admin-main .lesson-transfer-react-table th:first-child { width: 92px; }
+.admin-main .lesson-transfer-react-cell { min-block-size: 72px; transition: background-color .15s, box-shadow .15s; }
+.admin-main .lesson-transfer-react-cell.is-drop-target { background: var(--admin-action-soft); box-shadow: inset 0 0 0 2px var(--admin-action); }
+.admin-main .lesson-transfer-react-events { display: grid; gap: 8px; }
+.admin-main .lesson-transfer-react-event { margin: 0; }
+.admin-main .lesson-transfer-react-event__main { display: grid; gap: 4px; padding: 4px 0; border: 0; color: inherit; background: transparent; cursor: grab; }
+.admin-main .lesson-transfer-react-event__main span, .admin-main .lesson-transfer-react-event__main small { color: var(--admin-muted); }
+.admin-main .lesson-transfer-react-event__main:active { cursor: grabbing; }
+.admin-main .lesson-transfer-react-event :is(.lesson-transfer-react-event__move, .lesson-transfer-react-event__cancel, .lesson-transfer-react-event__revert) { justify-self: start; padding: 4px 0; border: 0; color: var(--admin-action); background: transparent; font-size: 12px; text-align: start; cursor: pointer; }
+.admin-main .lesson-transfer-react-event.is-cancelled { opacity: .72; }
+.admin-main .lesson-transfer-react-event__cancelled { display: grid; gap: 4px; }
+.admin-main .lesson-transfer-react-empty { display: block; inline-size: 100%; padding: 14px 10px; border: 1px dashed var(--admin-border); border-radius: 8px; color: var(--admin-muted); background: transparent; text-align: center; }
+.admin-main button.lesson-transfer-react-empty { color: var(--admin-action); cursor: pointer; }
+.admin-main .lesson-transfer-react-swap-dates { display: grid; place-items: center; inline-size: 40px; block-size: 40px; margin-block-start: 35px; border: 1px solid var(--admin-border); border-radius: 10px; color: var(--admin-action); background: var(--admin-paper); cursor: pointer; }
+.admin-main :is(.lesson-transfer-react-selection, .lesson-transfer-react-swap-status) { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 10px 14px; border: 1px solid var(--admin-border); border-radius: 10px; background: var(--admin-paper); }
+.admin-main .lesson-transfer-react-help { margin: 0; color: var(--admin-muted); }
+.admin-main .lesson-transfer-react-trash:not([hidden]) { position: sticky; inset-block-end: 12px; z-index: 5; padding: 16px; border: 2px dashed var(--admin-action); border-radius: 10px; color: var(--admin-action); background: var(--admin-paper); text-align: center; }
+.admin-main .lesson-transfer-react-trash.is-active { background: var(--admin-action-soft); }
+.admin-main .lesson-transfer-react-grid :is(button, input):focus-visible { outline: 2px solid var(--admin-action); outline-offset: 2px; }
+.admin-main .lesson-transfer-react-context > header,
+.admin-main .lesson-transfer-react-grid__header { border-color: var(--admin-border); background: #f5f2f2; }
+.admin-main .lesson-transfer-react-table thead th { color: #493e46; background: #f1eded; }
+.admin-main .lesson-transfer-react-table tbody th { color: #493e46; background: #f8f5f5; }
+.admin-main .lesson-transfer-react-table td { background: #fff; }
+.admin-main .lesson-transfer-react-event { background: #faf7f7; }
+.admin-main .lesson-transfer-react-choice { border-color: #e2dcdc; border-radius: 8px; color: #453b43; background: #fff; }
+.admin-main .lesson-transfer-react-choice.is-selected { border-color: var(--admin-action); color: #492733; background: var(--admin-action-soft); }
+.admin-main .lesson-transfer-react-dialog { width: min(680px, calc(100vw - 32px)); max-height: min(90vh, 900px); padding: 20px; border: 1px solid var(--admin-border); border-radius: 12px; color: inherit; background: var(--admin-paper); box-shadow: 0 18px 54px rgb(45 28 36 / 22%); }
+.admin-main .lesson-transfer-react-dialog::backdrop { background: rgb(42 29 36 / 38%); }
+.admin-main .lesson-transfer-react-dialog > header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-block-end: 18px; }
+.admin-main .lesson-transfer-react-dialog header :is(h2, p) { margin: 0; }
+.admin-main .lesson-transfer-react-dialog header p { margin-block-start: 5px; color: var(--admin-muted); }
+.admin-main .lesson-transfer-react-dialog form { display: grid; gap: 14px; }
+.admin-main .lesson-transfer-react-dialog form > label { display: grid; gap: 6px; }
+.admin-main .lesson-transfer-react-dialog footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; padding-block-start: 12px; border-block-start: 1px solid var(--admin-border); }
+.admin-main .lesson-transfer-react-assignment { min-inline-size: 0; margin: 0; padding: 12px; border: 1px solid var(--admin-border); border-radius: 9px; }
+.admin-main .lesson-transfer-react-assignment legend { padding-inline: 4px; font-weight: 650; }
+.admin-main .lesson-transfer-react-assignment__selected { display: flex; flex-wrap: wrap; gap: 8px; margin-block-end: 10px; }
+.admin-main .lesson-transfer-react-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px; border: 1px solid var(--admin-border); border-radius: 8px; color: inherit; background: var(--admin-paper); }
+.admin-main .lesson-transfer-react-assignment summary { display: flex; align-items: center; gap: 8px; color: var(--admin-action); cursor: pointer; }
+.admin-main .lesson-transfer-react-assignment input[type="search"] { width: 100%; margin-block-start: 10px; }
+.admin-main .lesson-transfer-react-assignment__status:empty { display: none; }
+.admin-main .lesson-transfer-react-results { display: grid; gap: 4px; max-height: 220px; margin-block-start: 8px; overflow: auto; }
+.admin-main .lesson-transfer-react-results button { display: grid; gap: 3px; padding: 9px; border: 1px solid var(--admin-border); border-radius: 8px; color: inherit; background: var(--admin-paper); text-align: start; }
+.admin-main .lesson-transfer-react-results button[aria-pressed="true"] { border-color: var(--admin-action); background: var(--admin-action-soft); }
+.admin-main .lesson-transfer-react-editor-target { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
+.admin-main .lesson-transfer-react-editor-target > label { display: grid; gap: 6px; min-inline-size: 0; color: var(--admin-muted); font-size: 12px; font-weight: 650; }
+.admin-main .lesson-transfer-react-editor-target :is(input, select) { min-inline-size: 0; width: 100%; }
+.admin-main .room-reservations-react .reservation-editor-context { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--admin-border); border-radius: 10px; background: var(--admin-paper); }
+.admin-main .room-reservations-react .reservation-editor-datetime { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.admin-main .room-reservations-react .reservation-editor-datetime label { display: grid; gap: 6px; min-inline-size: 0; }
+.admin-main .room-reservations-react .reservation-editor-datetime :is(input, select) { min-inline-size: 0; width: 100%; }
+
+/* Loading and feedback */
+.admin-route-progress { block-size: 3px; }
+.admin-route-progress span { background: #bd8b96; }
+.admin-navigation-status { border: 1px solid #e2d9da; border-radius: 10px; color: #453940; background: #fff; box-shadow: 0 5px 18px rgb(48 27 38 / 9%); }
+.admin-main .admin-page-loading { border: 1px solid var(--admin-border); border-radius: 11px; background: var(--admin-paper); box-shadow: none; }
+.admin-main .admin-page-loading__lines i { block-size: 10px; border-radius: 4px; background: #e9e3e4; animation: admin-skeleton-pulse 1.25s ease-in-out infinite; }
+.admin-main .admin-page-loading__lines i:nth-child(2) { animation-delay: 110ms; }
+.admin-main .admin-page-loading__lines i:nth-child(3) { animation-delay: 220ms; }
+@keyframes admin-skeleton-pulse { 0%, 100% { opacity: .52; } 50% { opacity: .94; } }
+
+@media (min-width: 1800px) {
+  .admin-main { padding-inline: 42px; }
+  .admin-topbar { margin-inline: -42px; padding-inline: 42px; }
+  .admin-main .schedule-page > .planner-workbench:has(.inspector-panel:not(.inspector-empty), .inspector-panel .event-summary) { grid-template-columns: clamp(245px, 16vw, 290px) minmax(0, 1fr) clamp(270px, 18vw, 320px); grid-template-areas: "load table inspector"; align-items: start; }
+  .admin-main .schedule-page > .planner-workbench:has(.inspector-panel:not(.inspector-empty), .inspector-panel .event-summary) > .load-panel { grid-column: 1; grid-row: 1; }
+  .admin-main .schedule-page > .planner-workbench:has(.inspector-panel:not(.inspector-empty), .inspector-panel .event-summary) > .timetable-panel { grid-column: 2; grid-row: 1; }
+  .admin-main .schedule-page > .planner-workbench:has(.inspector-panel:not(.inspector-empty), .inspector-panel .event-summary) > .inspector-panel { grid-column: 3; grid-row: 1; }
+}
+@media (max-width: 1180px) and (min-width: 761px) {
+  .admin-react-shell { grid-template-columns: 212px minmax(0, 1fr); }
+  .admin-react-shell.is-rail-collapsed { grid-template-columns: 68px minmax(0, 1fr); }
+  .admin-main { padding-inline: 22px; }
+  .admin-topbar { margin-inline: -22px; padding-inline: 22px; }
+  .admin-main .schedule-page .context-sections { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-main .schedule-page #group-context { grid-column: 1 / -1; }
+  .admin-main .lesson-transfer-react-context__choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-main .lesson-transfer-react-context-section:last-child { grid-column: 1 / -1; }
+  .admin-main .schedule-page > .planner-workbench { grid-template-columns: 230px minmax(0, 1fr); }
+  .admin-main .schedule-page > .planner-workbench:has(> .load-panel--collapsed) { grid-template-columns: 54px minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .admin-react-shell,
+  .admin-react-shell.is-rail-collapsed { grid-template-columns: minmax(0, 1fr); }
+  .admin-main { min-inline-size: 0; padding-inline: 14px; }
+  .admin-topbar { margin-inline: -14px; padding-inline: 14px; }
+  .admin-main :is(.admin-page-heading, .page-header, .workload-heading, .teachers-heading, .system-page-heading, .notice-react-heading) { min-block-size: 0; margin-block: 12px 14px; padding: 8px 0; }
+  .admin-main :is(.admin-page-heading h1, .page-header h1, .workload-heading h1, .teachers-heading h1, .system-page-heading h1, .notice-react-heading h1, h1) { font-size: clamp(25px, 7vw, 32px); }
+  .admin-main .schedule-page .context-sections,
+  .admin-main .schedule-page > .planner-workbench,
+  .admin-main .lesson-transfer-react-context__choices,
+  .admin-main .lesson-transfer-react-editor-target { grid-template-columns: minmax(0, 1fr); }
+  .admin-main .lesson-transfer-react-datebar { grid-template-columns: minmax(0, 1fr) 42px; align-items: end; }
+  .admin-main .lesson-transfer-react-datebar > button[type="submit"] { grid-column: 2; }
+  .admin-main .schedule-page #group-context { grid-column: auto; }
+  .admin-main .lesson-transfer-react-context-section:last-child { grid-column: auto; }
+  .admin-main .schedule-page > .planner-workbench { grid-template-areas: "table" "load" "inspector"; }
+  .admin-main .schedule-page > .planner-workbench > :is(.load-panel, .timetable-panel, .inspector-panel) { grid-column: 1; grid-row: auto; max-block-size: none; }
+  .admin-main .schedule-page .weekday-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .admin-main .teachers-directory-list { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-react-shell *, .admin-react-shell *::before, .admin-react-shell *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
+@media (forced-colors: active) {
+  .admin-main :is(.button, .nav-item, .weekday-tab, .load-card, .context-section, .table-scroll) { forced-color-adjust: auto; }
+  .nav-item.is-active { outline: 2px solid SelectedItem; outline-offset: -2px; }
+}
+
+/* Page-level redesign. Existing color tokens stay unchanged. */
+.admin-react-shell {
+  grid-template-columns: 264px minmax(0, 1fr);
+  background: var(--admin-canvas);
+}
+.admin-react-shell.is-rail-collapsed { grid-template-columns: 76px minmax(0, 1fr); }
+.admin-react-shell .side-rail {
+  gap: 16px;
+  padding: 20px 14px 16px;
+  border-inline-end: 1px solid rgb(255 255 255 / 8%);
+}
+.admin-react-shell .side-rail-header { min-block-size: 46px; }
+.admin-react-shell .side-rail-emblem {
+  inline-size: 42px;
+  block-size: 42px;
+  border: 1px solid rgb(234 208 181 / 28%);
+  border-radius: 13px;
+  background: rgb(255 255 255 / 5%);
+}
+.admin-react-shell .side-search__field { min-block-size: 44px; border-radius: 12px; }
+.admin-react-shell .side-navigation-area { gap: 16px; }
+.admin-react-shell .side-nav { gap: 4px; }
+.admin-react-shell .side-nav-group + .side-nav-group { margin-block-start: 10px; }
+.admin-react-shell .side-nav-label {
+  margin: 0 10px 7px;
+  color: #c3d0c7;
+  font-size: 10px;
+  letter-spacing: .04em;
+}
+.admin-react-shell .nav-item {
+  min-block-size: 48px;
+  gap: 12px;
+  padding: 6px 10px;
+  border-radius: 13px;
+  font-size: 13px;
+  font-weight: 620;
+}
+.admin-react-shell .nav-icon {
+  inline-size: 34px;
+  block-size: 34px;
+  border-radius: 10px;
+  transition: color 160ms ease, background-color 160ms ease;
+}
+.admin-react-shell .nav-item.is-active {
+  border-color: rgb(234 208 181 / 35%);
+  background: var(--admin-action);
+  box-shadow: none;
+}
+.admin-react-shell .nav-item.is-active .nav-icon {
+  color: var(--admin-sidebar);
+  background: var(--admin-almond);
+}
+.admin-react-shell.is-rail-collapsed .nav-item { min-block-size: 48px; }
+.admin-react-shell.is-rail-collapsed .nav-item.is-active .nav-icon { background: var(--admin-almond); }
+.admin-react-shell .side-account {
+  min-block-size: 54px;
+  gap: 8px;
+  margin-block-start: 0;
+  padding: 12px 4px 0;
+}
+.admin-react-shell .account-avatar { border-radius: 11px; }
+.admin-react-shell .admin-main {
+  min-inline-size: 0;
+  padding: 0 clamp(24px, 2.5vw, 40px) 48px;
+}
+.admin-react-shell .admin-topbar {
+  min-block-size: 62px;
+  margin-inline: calc(-1 * clamp(24px, 2.5vw, 40px));
+  padding-inline: clamp(24px, 2.5vw, 40px);
+  border-block-end-color: transparent;
+  background: var(--admin-canvas);
+}
+.admin-react-shell .admin-topbar__home {
+  min-block-size: 38px;
+  gap: 8px;
+  padding-inline: 12px;
+  border-radius: 11px;
+  color: var(--admin-ink);
+  background: transparent;
+}
+.admin-react-shell .admin-topbar__home:hover { border-color: var(--admin-border); background: var(--admin-paper); }
+.admin-react-shell .admin-main > :not(.admin-topbar, .admin-navigation-error, .admin-page-loading) {
+  inline-size: min(100%, 1780px);
+  margin-inline: auto;
+}
+.admin-react-shell .admin-main :is(.admin-page-heading, .page-header, .workload-heading, .teachers-heading, .system-page-heading, .notice-react-heading) {
+  min-block-size: 98px;
+  align-items: center;
+  gap: 24px;
+  margin-block: 0 24px;
+  padding: 24px;
+  border: 1px solid var(--admin-border);
+  border-radius: 18px;
+  background: var(--admin-paper);
+  box-shadow: 0 1px 2px rgb(32 44 38 / 5%);
+}
+.admin-react-shell .admin-main :is(.page-header, .admin-page-heading) { justify-content: space-between; }
+.admin-react-shell .admin-page-heading__identity,
+.admin-react-shell .page-header__identity,
+.admin-react-shell .workload-heading__identity,
+.admin-react-shell .teachers-heading__identity,
+.admin-react-shell .system-page-heading__identity,
+.admin-react-shell .notice-react-heading__identity {
+  min-inline-size: 0;
+  gap: 16px;
+}
+.admin-react-shell .admin-page-heading__mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 48px;
+  block-size: 48px;
+  border: 1px solid #e8d9d7;
+  border-radius: 14px;
+  color: var(--admin-action);
+  background: var(--admin-action-soft);
+}
+.admin-react-shell .admin-main :is(.admin-page-heading h1, .page-header h1, .workload-heading h1, .teachers-heading h1, .system-page-heading h1, .notice-react-heading h1, h1) {
+  font-size: clamp(26px, 1.8vw, 32px);
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.admin-react-shell .admin-main :is(.admin-page-heading p, .page-header p, .workload-heading p, .teachers-heading p, .system-page-heading p, .notice-react-heading p) {
+  margin-block-start: 6px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.admin-react-shell .admin-main :is(.button, button.button, .admin-page-heading__actions > a, .admin-page-heading__actions > button) {
+  min-block-size: 44px;
+  gap: 10px;
+  padding-inline: 15px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 680;
+  transition: transform 150ms ease, color 150ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+.admin-react-shell .admin-main .button-primary {
+  box-shadow: 0 1px 2px rgb(48 18 28 / 5%);
+}
+.admin-react-shell .admin-main .button-primary:hover:not(:disabled) {
+  box-shadow: 0 1px 2px rgb(48 18 28 / 5%);
+  transform: translateY(-1px);
+}
+.admin-react-shell .admin-main .button-primary:active:not(:disabled) { transform: translateY(0); }
+.admin-react-shell .admin-main .button-secondary { border-radius: 12px; }
+.admin-react-shell .admin-main .button-tertiary { border-radius: 12px; }
+.admin-react-shell .admin-main :is(.icon-button, .teachers-icon-action, .table-pagination button, .reservation-row-actions button) {
+  min-inline-size: 40px;
+  min-block-size: 40px;
+  border-radius: 11px;
+}
+.admin-react-shell .admin-main :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  min-block-size: 44px;
+  border-radius: 11px;
+}
+.admin-react-shell .admin-main textarea { min-block-size: 96px; }
+.admin-react-shell .admin-main :is(.workload-context-grid, .workload-results, .teachers-context, .teachers-panel, .reference-panel, .overview-card, .aggregate-report, .reservation-panel, .holiday-panel, .period-panel, .generation-run-panel, .schedule-wish-card, .schedule-analysis-summary, .credential-panel, .group-semester-panel, .system-card, .system-panel, .notice-export-panel) {
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgb(32 44 38 / 5%);
+}
+.admin-react-shell .admin-main :is(.workload-table-wrap, .teachers-table-wrap, .resource-table-wrap, .notice-react-table-wrap, .aggregate-week-table-wrap, .reservation-grid-wrap, .room-reservations-table-wrap, .resource-table-card, .reference-table-wrap) {
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgb(32 44 38 / 5%);
+  scrollbar-gutter: stable both-edges;
+}
+.admin-react-shell .admin-main :is(.workload-entity-card, .reference-card, .teachers-result, .aggregate-entity-grid a, .holiday-card, .semester-card, .group-semester-card) {
+  border-radius: 13px;
+}
+.admin-react-shell .admin-main :is(.workload-modes a, .teachers-tabs a, .calendar-tab, .mode-tab, .filter-tab, .tab-button) {
+  min-block-size: 42px;
+  border-radius: 11px;
+}
+.admin-react-shell .admin-main .schedule-page .context-sections { gap: 12px; }
+.admin-react-shell .admin-main .schedule-page .context-section {
+  border-radius: 14px;
+  background: var(--admin-paper);
+}
+.admin-react-shell .admin-main .schedule-page > .planner-workbench {
+  gap: 16px;
+}
+.admin-react-shell .admin-main .schedule-page :is(.load-panel, .timetable-panel, .inspector-panel) {
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgb(32 44 38 / 5%);
+}
+.admin-react-shell .admin-main .schedule-page .lesson-tile {
+  border-radius: 10px;
+}
+.admin-react-shell .admin-main .schedule-page .empty-cell { border-radius: 10px; }
+.admin-react-shell .admin-main :is(.calendar-tabs, .teachers-tabs, .workload-modes, .mode-tabs, .aggregate-scope-tabs, .aggregate-view-tabs) {
+  padding: 5px;
+  border-radius: 14px;
+  background: var(--admin-paper-soft);
+}
+.admin-react-shell .admin-main :is(.calendar-tab.is-active, .mode-tab.is-active, .filter-tab.is-active, .tab-button.is-active, .workload-modes a[aria-current="page"], .teachers-tabs a[aria-current="page"]) {
+  box-shadow: 0 1px 2px rgb(32 44 38 / 5%);
+}
+.admin-react-shell .admin-main :is(.state-panel, .admin-page__state, .feedback, .system-feedback, .monitor-alert) { border-radius: 13px; }
+.admin-react-shell :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid #94606a;
+  outline-offset: 3px;
+}
+
+@media (max-width: 1120px) {
+  .admin-react-shell { grid-template-columns: 232px minmax(0, 1fr); }
+  .admin-react-shell.is-rail-collapsed { grid-template-columns: 72px minmax(0, 1fr); }
+  .admin-react-shell .admin-main { padding-inline: 24px; }
+  .admin-react-shell .admin-topbar { margin-inline: -24px; padding-inline: 24px; }
+}
+@media (max-width: 760px) {
+  .admin-react-shell,
+  .admin-react-shell.is-rail-collapsed { grid-template-columns: minmax(0, 1fr); }
+  .admin-react-shell .admin-main { padding-inline: 16px; }
+  .admin-react-shell .admin-topbar { margin-inline: -16px; padding-inline: 16px; }
+  .admin-react-shell .admin-main :is(.admin-page-heading, .page-header, .workload-heading, .teachers-heading, .system-page-heading, .notice-react-heading) {
+    align-items: flex-start;
+    gap: 16px;
+    margin-block-end: 16px;
+    padding: 16px;
+    border-radius: 15px;
+  }
+  .admin-react-shell .admin-page-heading__mark { inline-size: 42px; block-size: 42px; border-radius: 12px; }
+  .admin-react-shell .admin-main :is(.admin-page-heading__actions, .page-header > div:last-child) { justify-content: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-react-shell *, .admin-react-shell *::before, .admin-react-shell *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+.admin-react-shell .admin-main .schedule-page .table-toolbar__actions {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.admin-react-shell .admin-main .schedule-page .table-toolbar__actions > span {
+  max-inline-size: 520px;
+  text-align: end;
+}
+.admin-react-shell .admin-main .schedule-page .schedule-load-expand { flex: none; }
+@media (max-width: 760px) {
+  .admin-react-shell .admin-main .schedule-page .table-toolbar__actions { justify-content: flex-start; }
+  .admin-react-shell .admin-main .schedule-page .table-toolbar__actions > span { text-align: start; }
+}

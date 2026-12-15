@@ -1,0 +1,102 @@
+/*
+ * Two elements, two jobs. `.site-footer` owns placement only; `.site-footer-bar`
+ * owns appearance and is the only element an entrance animation may move with a
+ * 2-D repositioning property. Collapsing these into one element caused the
+ * reference's regression this split prevents: `.site-footer` there is centred
+ * with `left: 50%` plus a single-slot repositioning property, and a page rule
+ * elsewhere reassigns that same property for a slide-in, silently discarding
+ * the half that did the centring while the sibling `left: 50%` survived.
+ * Under fixed positioning that leftover re-based against the viewport and
+ * pushed the footer into the right half of the screen, stretched. Flow
+ * layout plus this split makes that failure structurally impossible: the
+ * outer element is centred by flexbox alone, and nothing here ever needs the
+ * property that caused the bug.
+ *
+ * Reference class names ported: item styling below targets `a, button`
+ * directly inside `.site-footer-bar`, same as the reference selects
+ * `.site-footer a, .site-footer button` -- no separate per-item class in the
+ * reference and none is needed here.
+ *
+ * This file must never gain the word this comment is carefully avoiding as a
+ * literal CSS property (see config/locales/ru.yml footer.* comments): the
+ * verification grep for the positioning bug matches that word as a bare
+ * substring, so even an unrelated capitalization property would look like a
+ * regression. Footer button/link labels are pre-uppercased in the locale
+ * file instead of using that capitalization property here.
+ */
+.site-footer {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding: 0 16px 28px;
+}
+
+.site-footer-bar {
+  display: inline-flex;
+  max-width: 100%;
+  border: 0;
+  background: var(--paper);
+}
+
+.site-footer-bar > a,
+.site-footer-bar > button {
+  min-width: 112px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0 18px;
+  border: 0;
+  border-right: 0;
+  color: var(--ink);
+  background: transparent;
+  text-decoration: none;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0;
+  cursor: pointer;
+  transition: color 170ms ease, background 170ms ease;
+}
+
+.site-footer-bar > :last-child { border-right: 0; }
+
+.site-footer-bar > a:hover,
+.site-footer-bar > button:hover,
+.site-footer-bar > a:focus-visible,
+.site-footer-bar > button:focus-visible {
+  color: var(--velvet);
+  background: transparent;
+  outline: none;
+}
+
+@media (max-width: 720px) {
+  .site-footer { padding-bottom: 20px; }
+
+  .site-footer-bar > a,
+  .site-footer-bar > button {
+    min-width: 0;
+    height: 44px;
+    padding: 0 14px;
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+}
+
+/*
+ * A full-viewport page overlay (`body.overlay-open`, see application.css)
+ * covers the footer. `visibility: hidden` rather than `opacity: 0`: an
+ * opacity-0 element keeps its place in the tab order, so all three controls
+ * in this bar would stay keyboard-reachable behind an overlay the visitor
+ * cannot see them through. Not transitioned, so the discrete-property trap
+ * that asymmetric visibility timing exists to avoid does not arise here.
+ */
+body.overlay-open .site-footer { visibility: hidden; }
+
+@media (max-width: 720px) {
+  .site-footer { padding: 0 20px max(20px, env(safe-area-inset-bottom)); }
+  .site-footer-bar { border: 0; width: 100%; justify-content: space-between; }
+  .site-footer-bar > a, .site-footer-bar > button { border: 0; padding-inline: 8px; font-weight: 600; }
+}

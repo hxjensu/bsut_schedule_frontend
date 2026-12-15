@@ -1,0 +1,32 @@
+<%# The floor controller must scope BOTH the links and the transition layer.
+    Stimulus resolves targets only within the controller element's own subtree,
+    so with data-controller on <main> the layer/label targets below it were out
+    of scope: floor#enter called preventDefault() and then threw "Missing target
+    element", swallowing the click and leaving every floor link dead. %>
+<div class="floor-scope" data-controller="floor">
+<main class="scene" aria-label="<%= t("home.aria_label") %>">
+  <section class="building" aria-label="<%= t("home.options_label") %>">
+    <div class="shaft" aria-hidden="true">
+      <div class="shaft-line shaft-line--left"></div>
+      <div class="shaft-line shaft-line--right"></div>
+    </div>
+
+    <% @page.floors.each do |floor| %>
+      <a class="floor floor--<%= floor[:index] %> floor--<%= floor[:target] %>"
+         href="<%= floor[:path] %>"
+         data-action="floor#enter"
+         data-floor-label-param="<%= t("floors.#{floor[:target]}") %>"
+         aria-label="<%= t("floors.#{floor[:target]}") %>">
+        <span class="floor-sweep" aria-hidden="true"><span class="floor-sweep-fill"></span></span>
+        <span class="floor-index">
+          <span class="floor-number"><%= floor[:index] %></span>
+        </span>
+        <span class="floor-label"><%= t("floors.#{floor[:target]}") %></span>
+        <span class="floor-arrow" aria-hidden="true"><%= public_icon(:arrow) %></span>
+      </a>
+    <% end %>
+  </section>
+</main>
+
+  <div class="transition-layer" data-floor-target="layer" aria-hidden="true"><span data-floor-target="label"></span></div>
+</div>

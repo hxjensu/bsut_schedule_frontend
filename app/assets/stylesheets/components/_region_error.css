@@ -1,0 +1,46 @@
+/*
+ * No reference equivalent -- the static mockup has no failed-fetch state.
+ * Sized to occupy the region it replaces, so a failed fetch does not
+ * collapse the layout around it and shift everything else on the page.
+ * Restyled with the reference's utility-button language (ink border,
+ * uppercase, ink/paper hover swap -- the same treatment as .site-footer's
+ * items and .dialog__action) so it reads as part of the same system.
+ */
+.region-error {
+  display: grid;
+  place-items: center;
+  gap: 12px;
+  min-height: 200px;
+  padding: 24px;
+  border: 1px dashed var(--line-soft);
+  text-align: center;
+}
+
+/* Variant for a region that cannot spare 200px -- an inline row inside an
+   already-positioned panel, for instance. Density only: same message, same
+   retry, same language. */
+.region-error--compact {
+  gap: 10px;
+  min-height: 0;
+  padding: 4px 0;
+  border: 0;
+}
+
+.region-error__message { margin: 0; color: var(--ink-faint); font-family: var(--font-ui); font-size: 13px; font-weight: 600; }
+
+.region-error__retry {
+  padding: 10px 18px;
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  background: var(--paper);
+  text-decoration: none;
+  text-transform: uppercase;
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .085em;
+  transition: color 170ms ease, background 170ms ease;
+}
+
+.region-error__retry:hover,
+.region-error__retry:focus-visible { color: var(--paper); background: var(--ink); outline: none; }

@@ -1,0 +1,40 @@
+<% dates = @occupancy_mode == "week" ? (0..6).map { |offset| @occupancy_date.beginning_of_week + offset.days } : [@occupancy_date] %>
+<% results = @occupancy_mode == "week" ? @room_week : { @occupancy_date => @room_schedule } %>
+<% slots = Array(@time_slots.value!.data).map(&:deep_symbolize_keys).sort_by { |slot| [slot[:call_number].to_i, slot[:start_time].to_s] }.uniq { |slot| [slot[:call_number].to_i, slot[:start_time].to_s, slot[:end_time].to_s] } %>
+<% if slots.empty? %><p class="admin-page__state">Временные слоты не настроены.</p><% else %>
+  <div class="reservation-grid-wrap" role="region" aria-label="Занятость аудитории с горизонтальной прокруткой" tabindex="0">
+    <table class="builder-table reservation-grid <%= 'is-week' if dates.size > 1 %>">
+      <caption class="sr-only">Занятость аудитории на выбранные даты</caption>
+      <thead><tr><th scope="col">Время</th><% dates.each do |date| %><th scope="col"><%= %w[Пн Вт Ср Чт Пт Сб Вс][date.cwday - 1] %><br><%= date.strftime('%d.%m') %></th><% end %></tr></thead>
+      <tbody><% slots.each do |slot| %><tr><th scope="row"><%= slot[:call_number] %><small><%= [slot[:start_time], slot[:end_time]].map { |time| time.to_s[/\d{2}:\d{2}/] }.compact.join('–') %></small></th>
+        <% dates.each do |date| %><% result = results[date] %><td>
+          <% if result.nil? || result.failure? %><span class="reservation-grid__error">Не удалось загрузить</span><% else %>
+            <% slot_times = [slot[:start_time], slot[:end_time]].map { |time| time.to_s[/\d{2}:\d{2}/] } %>
+            <% events = Array(result.value!.data).map(&:deep_symbolize_keys).select { |row| row[:time_slot_id].to_i == slot[:id].to_i || (slot_times.all? && [row[:time_slot_start_time], row[:time_slot_end_time]].map { |time| time.to_s[/\d{2}:\d{2}/] } == slot_times) } %>
+            <% if events.any? %>
+              <% events.each do |event| %><article class="reservation-grid__event <%= 'is-cancelled' if event[:state] == 'cancelled' %>">
+                <strong><%= event[:subject_short_name].presence || event[:subject_name].presence || (event[:state] == 'reserved' ? 'Бронирование' : 'Занятие') %></strong>
+                <span><%= [event[:activity_type_name], event[:group_display_name]].compact_blank.join(' · ') %></span>
+                <% teachers = Array(event[:teachers]).map { |teacher| teacher = teacher.deep_symbolize_keys; [teacher[:last_name], teacher[:first_name], teacher[:middle_name]].compact_blank.join(' ') }.reject(&:blank?) %>
+                <% if teachers.any? %><small><%= teachers.join(', ') %></small><% end %>
+                <% if event[:state] == 'cancelled' %><small>Отменено</small><% elsif %w[moved_in holiday_makeup].include?(event[:state]) %><small>Перенесено</small><% end %>
+                <% if event[:state] == 'reserved' %>
+                  <div class="reservation-grid__actions">
+                    <button type="button" class="admin-button--quiet" data-action="admin-sheet#open" data-admin-sheet-id-param="reservation-editor-<%= event[:id] %>">Изменить</button>
+                    <%= form_with url: admin_room_reservation_path(event[:id]), method: :delete, data: { turbo_confirm: "Удалить бронирование на #{date.strftime('%d.%m.%Y')}?", turbo_frame: "_top" } do %>
+                      <%= hidden_field_tag :room_id, @room_id %><%= hidden_field_tag :occupancy_date, @occupancy_date.iso8601 %><%= hidden_field_tag :occupancy_mode, @occupancy_mode %><%= hidden_field_tag :room_query, @room_query %>
+                      <button type="submit" class="admin-button--quiet">Удалить</button>
+                    <% end %>
+                  </div>
+                <% end %>
+              </article><% end %>
+            <% end %>
+            <% if events.none? { |event| event[:state] != 'cancelled' } %>
+              <button type="button" class="reservation-grid__free" data-action="reservation-grid#prepare admin-sheet#open" data-admin-sheet-id-param="new-reservation-editor" data-reservation-date="<%= date.iso8601 %>" data-reservation-slot="<%= slot[:id] %>" aria-label="Забронировать <%= date.strftime('%d.%m.%Y') %>, <%= slot_times.compact.join('–') %>">Свободно · забронировать</button>
+            <% end %>
+          <% end %>
+        </td><% end %>
+      </tr><% end %></tbody>
+    </table>
+  </div>
+<% end %>

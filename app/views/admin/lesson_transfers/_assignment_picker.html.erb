@@ -1,0 +1,15 @@
+<fieldset class="dated-assignment-picker" data-controller="dated-assignment-picker"
+          data-dated-assignment-picker-kind-value="<%= kind %>"
+          data-dated-assignment-picker-url-value="<%= admin_lesson_transfer_assignment_candidates_path %>">
+  <legend><%= label %></legend>
+  <div class="dated-assignment-picker__selected" data-dated-assignment-picker-target="selected"></div>
+  <details>
+    <summary><%= search_label %></summary>
+    <label class="admin-sr-only" for="transfer-<%= kind %>-query"><%= search_label %></label>
+    <%= search_field_tag "transfer-#{kind}-query", nil, name: nil, id: "transfer-#{kind}-query", placeholder: "Не менее трёх символов", maxlength: 120, autocomplete: "off",
+      data: { dated_assignment_picker_target: "input", action: "input->dated-assignment-picker#search compositionend->dated-assignment-picker#search" } %>
+    <div class="dated-assignment-picker__results" data-dated-assignment-picker-target="results"></div>
+  </details>
+  <p class="dated-assignment-picker__status" role="status" aria-live="polite" data-dated-assignment-picker-target="status"></p>
+  <div hidden data-dated-assignment-picker-target="fields"></div>
+</fieldset>

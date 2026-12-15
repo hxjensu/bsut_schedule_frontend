@@ -1,0 +1,10 @@
+<div class="dialog" data-dialog-target="panel" data-dialog-name="contacts"
+     aria-hidden="true" data-action="click->dialog#closeOnBackdrop">
+  <section class="dialog__panel" role="dialog" aria-modal="true" aria-label="<%= t("contacts.title") %>">
+    <button class="dialog__close" type="button" aria-label="<%= t("contacts.close") %>" data-action="dialog#close"><%= public_icon(:close) %></button>
+    <a class="dialog__row" href="https://t.me/xjensu" target="_blank" rel="noreferrer">
+      <span>@xjensu</span>
+      <span aria-hidden="true"><%= public_icon(:arrow) %></span>
+    </a>
+  </section>
+</div>

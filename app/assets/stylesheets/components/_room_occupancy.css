@@ -1,0 +1,51 @@
+.room-occupancy-main {
+  width: min(1180px, calc(100% - 52px));
+  margin: 0 auto;
+  padding: 32px 0 64px;
+  color: var(--ink);
+}
+
+.room-occupancy-header { max-width: 760px; margin-bottom: 28px; }
+.room-occupancy-kicker { margin: 0 0 10px; font: 700 11px/1.4 var(--font-ui); letter-spacing: .08em; text-transform: uppercase; opacity: .55; }
+.room-occupancy-header h1 { margin: 0 0 12px; font: 500 clamp(24px, 4vw, 42px)/1.05 var(--font-display); letter-spacing: -.035em; }
+.room-occupancy-header p:last-child { margin: 0; font: 14px/1.5 var(--font-ui); }
+
+.room-occupancy-form { border-top: 1px solid var(--public-line); border-bottom: 1px solid var(--public-line); padding: 18px 0 20px; }
+.room-occupancy-form__top { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 14px; margin-bottom: 18px; }
+.room-occupancy-form label, .room-occupancy-choices legend { display: block; margin-bottom: 7px; font: 700 11px/1.3 var(--font-ui); }
+.room-occupancy-form input[type="search"], .room-occupancy-form input[type="date"] { width: 100%; min-height: 44px; border: 1px solid var(--public-line); padding: 0 10px; background: var(--paper); color: var(--ink); font: 16px/1.4 var(--font-ui); }
+.room-occupancy-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; border: 0; padding: 0; margin: 0 0 18px; }
+.room-occupancy-choices legend { grid-column: 1 / -1; }
+.room-occupancy-choices label { display: flex; align-items: center; gap: 9px; min-height: 44px; border: 1px solid var(--line-soft); padding: 7px 9px; cursor: pointer; }
+.room-occupancy-choices label:has(input:checked) { border-color: var(--velvet); background: rgba(238, 211, 186, .22); }
+.room-occupancy-choices input { accent-color: var(--velvet); }
+.room-occupancy-choices span { display: grid; gap: 2px; min-width: 0; }
+.room-occupancy-choices strong { font: 500 13px/1.5 var(--font-ui); }
+.room-occupancy-choices small { font: 11px/1.3 var(--font-ui); opacity: .62; }
+.room-occupancy-form > input[type="submit"] { min-height: 44px; border: 1px solid var(--public-line); padding: 0 15px; background: var(--ink); color: var(--paper); font: 700 12px/1 var(--font-ui); cursor: pointer; }
+.room-occupancy-form > input[type="submit"]:hover, .room-occupancy-form > input[type="submit"]:focus-visible { background: var(--velvet); }
+.room-occupancy-link { margin: -8px 0 18px; font: 700 12px/1.4 var(--font-ui); }
+.room-occupancy-link a { color: var(--velvet); }
+
+.room-occupancy-results { margin-top: 34px; }
+.room-occupancy-results h2 { margin: 0 0 14px; font: 700 18px/1.2 var(--font-display); }
+.room-occupancy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+.room-occupancy-card { border: 1px solid var(--public-line); }
+.room-occupancy-card header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 13px; border-bottom: 1px solid var(--line-soft); }
+.room-occupancy-card h3 { margin: 0; font: 700 15px/1.3 var(--font-ui); }
+.room-occupancy-card header small { font: 11px/1.3 var(--font-ui); opacity: .6; }
+.room-occupancy-card ul { list-style: none; margin: 0; padding: 0; }
+.room-occupancy-card li { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 8px; padding: 11px 13px; border-bottom: 1px solid var(--line-soft); font-family: var(--font-ui); }
+.room-occupancy-card li span { font-size: 12px; opacity: .68; }
+.room-occupancy-card li strong { font-size: 13px; }
+.room-occupancy-card li small { grid-column: 2; font-size: 11px; opacity: .65; }
+.room-occupancy-card li.is-free { background: rgba(39, 91, 61, .06); color: #275b3d; }
+.room-occupancy-card li.is-free strong { font-weight: 600; }
+.room-occupancy-free, .room-occupancy-empty, .room-occupancy-note { margin: 0; padding: 14px; font: 13px/1.5 var(--font-ui); }
+.room-occupancy-free { color: #275b3d; }
+.room-occupancy-note { border: 1px solid var(--line-soft); margin-top: 12px; }
+
+@media (max-width: 620px) {
+  .room-occupancy-main { width: min(100% - 24px, 560px); padding-top: 20px; }
+  .room-occupancy-form__top { grid-template-columns: 1fr; }
+}

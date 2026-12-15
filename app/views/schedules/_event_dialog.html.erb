@@ -1,0 +1,71 @@
+<%# One detail dialog per occurrence, rendered server-side and addressed by the
+    same key its trigger carries. Registering them as panels of the shared
+    body-level dialog controller means Escape, backdrop click, focus handling,
+    the scroll lock and "only one open at a time" all come for free -- no
+    per-dialog JavaScript and no client-side templating of API content. %>
+<% page = local_assigns.fetch(:page) %>
+<% event = local_assigns.fetch(:event) %>
+<% rooms = event.rooms %>
+<% status_label = schedule_event_note(event).presence || event.activity_type_name.presence || t("schedule.event.title") %>
+<div class="schedule-event-backdrop" aria-hidden="true"
+     data-dialog-target="panel" data-dialog-name="<%= page.key_for(event) %>"
+     data-action="click->dialog#closeOnBackdrop">
+  <section class="schedule-event-panel" role="dialog" aria-modal="true" aria-label="<%= t("schedule.event.title") %>">
+    <button class="schedule-panel-close" type="button" aria-label="<%= t("schedule.event.close") %>"
+            data-action="dialog#close"><%= public_icon(:close) %></button>
+
+    <div class="event-detail-status <%= event.state_class %>">
+      <%= [status_label, rooms.join(" · ").presence].compact.join(" · ") %>
+    </div>
+
+    <div class="event-detail-body">
+      <div class="event-detail-name"><%= event.subject_name.presence || event.label.presence || t("schedule.dash") %></div>
+      <div class="event-detail-grid">
+        <div class="event-detail-item">
+          <small><%= t("schedule.event.group") %></small>
+          <strong><%= event.group_display_name.presence || t("schedule.dash") %></strong>
+        </div>
+        <div class="event-detail-item">
+          <small><%= t(event.teachers.size > 1 ? "schedule.event.teachers" : "schedule.event.teacher") %></small>
+          <strong>
+            <% if event.teachers.any? %>
+              <% event.teachers.each_with_index do |teacher, index| %>
+                <%= ", " if index.positive? %><%= link_to teacher[:name], teacher_detail_path(teacher[:id]), class: "event-detail-link" %>
+              <% end %>
+            <% else %>
+              <%= t("schedule.dash") %>
+            <% end %>
+          </strong>
+        </div>
+        <div class="event-detail-item">
+          <small><%= t(rooms.size > 1 ? "schedule.event.rooms" : "schedule.event.room") %></small>
+          <strong><%= rooms.join(", ").presence || t("schedule.dash") %></strong>
+        </div>
+        <div class="event-detail-item">
+          <small><%= t("schedule.event.time") %></small>
+          <strong>
+            <%= t("schedule.weekdays_full.#{Policies::WeekWindow.weekday_index(Date.parse(event.date))}") %>
+            · <%= event.time_start %>–<%= event.time_end %>
+          </strong>
+        </div>
+        <div class="event-detail-item">
+          <small><%= t("schedule.event.subgroup") %></small>
+          <strong>
+            <%= event.subgroup_number.positive? ? event.subgroup_number : t("schedule.subgroup.all") %>
+          </strong>
+        </div>
+        <% if event.added? && event.original_date.present? %>
+          <div class="event-detail-item">
+            <small><%= t("schedule.event.moved_from") %></small>
+            <strong><%= t("schedule.event.moved_from_value", date: short_date(event.original_date)) %></strong>
+          </div>
+        <% elsif event.removed? && event.transfer_reason.present? %>
+          <div class="event-detail-item">
+            <small><%= t("schedule.event.reason") %></small>
+            <strong><%= event.transfer_reason %></strong>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </section>
+</div>

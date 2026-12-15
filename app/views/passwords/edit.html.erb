@@ -1,0 +1,56 @@
+<% content_for :title, t("password_change.title") %>
+<% content_for :head do %>
+  <meta name="turbo-cache-control" content="no-cache">
+<% end %>
+
+<main class="password-page" aria-labelledby="password-title">
+  <div class="password-page__intro">
+    <p class="password-page__eyebrow"><%= t("password_change.eyebrow") %></p>
+    <h1 id="password-title"><%= t("password_change.title") %></h1>
+    <p><%= t(current_account.must_change_password ? "password_change.required" : "password_change.description") %></p>
+    <p class="password-page__account"><%= current_account.email %></p>
+  </div>
+
+  <section class="password-page__card" aria-label="<%= t("password_change.form_title") %>">
+    <% if flash[:notice].present? %>
+      <div class="password-page__success" role="status">
+        <h2><%= flash[:notice] %></h2>
+        <p><%= t("password_change.success_detail") %></p>
+        <%= link_to t("password_change.continue"), @continue_path || root_path, class: "password-page__submit" %>
+      </div>
+    <% else %>
+      <% if @error.present? || @errors.present? %>
+        <div class="password-page__error" role="alert" tabindex="-1" autofocus>
+          <p><%= @error || t("password_change.check_fields") %></p>
+          <% if @errors.present? %>
+            <ul>
+              <% @errors.each do |field, message| %>
+                <li><%= link_to message, "##{field.to_s.tr('_', '-')}" %></li>
+              <% end %>
+            </ul>
+          <% end %>
+        </div>
+      <% end %>
+
+      <%= form_with url: password_path, method: :post, class: "password-page__form", data: { turbo: false } do %>
+        <input type="text" name="username" value="<%= current_account.email %>" autocomplete="username" hidden>
+        <% [[:current_password, "current-password"], [:new_password, "new-password"], [:password_confirmation, "new-password"]].each do |field, autofill| %>
+          <div class="password-page__field">
+            <% input_id = field.to_s.tr("_", "-") %>
+            <label for="<%= input_id %>"><%= t("password_change.fields.#{field}") %></label>
+            <%= password_field_tag field, nil, id: input_id, autocomplete: autofill, required: true,
+                minlength: (8 unless field == :current_password), maxlength: (field == :current_password ? 1_024 : 72),
+                aria: { invalid: @errors&.key?(field) ? "true" : nil, describedby: field == :new_password ? "password-requirements" : nil } %>
+            <% if field == :new_password %>
+              <p id="password-requirements" class="password-page__hint"><%= t("password_change.requirements") %></p>
+            <% end %>
+          </div>
+        <% end %>
+        <button class="password-page__submit" type="submit"><%= t("password_change.save") %></button>
+      <% end %>
+    <% end %>
+    <%= form_with url: session_path, method: :delete, data: { turbo: false }, class: "password-page__exit" do %>
+      <button type="submit"><%= t("password_change.sign_out") %></button>
+    <% end %>
+  </section>
+</main>

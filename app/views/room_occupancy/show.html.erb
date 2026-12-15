@@ -1,0 +1,89 @@
+<% content_for :back_path, room_path %>
+<% content_for :title, "Занятость аудиторий" %>
+
+<main class="room-occupancy-main">
+  <header class="room-occupancy-header">
+    <h1>Занятость аудиторий</h1>
+    <p>Выберите одну или несколько аудиторий и день, чтобы увидеть занятые и свободные слоты.</p>
+  </header>
+
+  <%= form_with url: room_occupancy_path, method: :get, class: "room-occupancy-form", role: "search" do %>
+    <div class="room-occupancy-form__top">
+      <div>
+        <%= label_tag :query, "Поиск аудитории" %>
+        <%= search_field_tag :query, params[:query], placeholder: "Номер, название или корпус", minlength: 2 %>
+      </div>
+      <div>
+        <%= label_tag :date, "Дата" %>
+        <%= date_field_tag :date, @date.iso8601, required: true %>
+      </div>
+    </div>
+
+    <% if @rooms_page.failed? %>
+      <%= render "shared/region_error", retry_path: request.fullpath %>
+    <% elsif @rooms_page.empty? %>
+      <p class="room-occupancy-empty" role="status">Аудитории не найдены.</p>
+    <% else %>
+      <fieldset class="room-occupancy-choices">
+        <legend>Аудитории для проверки</legend>
+        <% @rooms_page.rooms.each do |room| %>
+          <label>
+            <%= check_box_tag "room_ids[]", room.id, @selected_room_ids.include?(room.id.to_i) %>
+            <span><strong><%= room.display_number %></strong><small><%= [room.room_type_name, ("Корпус #{room.building_number}" if room.building_number.present?)].compact.join(" · ") %></small></span>
+          </label>
+        <% end %>
+      </fieldset>
+    <% end %>
+
+    <% @selected_room_ids.each do |room_id| %>
+      <% next if @rooms_page.rooms.any? { |room| room.id.to_i == room_id } %>
+      <%= hidden_field_tag "room_ids[]", room_id %>
+    <% end %>
+    <%= submit_tag "Показать занятость" %>
+  <% end %>
+
+  <% if @rooms_page.prev_page? || @rooms_page.next_page? %>
+    <nav class="entity-pagination" aria-label="Страницы аудиторий">
+      <% if @rooms_page.prev_page? %>
+        <%= link_to "‹", room_occupancy_path(query: @rooms_page.query.presence, page: @rooms_page.page - 1, date: @date, room_ids: @selected_room_ids), aria: { label: "Предыдущая страница" } %>
+      <% end %>
+      <% if @rooms_page.next_page? %>
+        <%= link_to "›", room_occupancy_path(query: @rooms_page.query.presence, page: @rooms_page.page + 1, date: @date, room_ids: @selected_room_ids), aria: { label: "Следующая страница" } %>
+      <% end %>
+    </nav>
+  <% end %>
+
+  <% if @occupancy %>
+    <section class="room-occupancy-results" aria-live="polite" aria-label="Занятость на <%= l(@date, format: :day_month_year) %>">
+      <h2><%= l(@date, format: :day_month_year) %></h2>
+      <% if @occupancy.failed? %>
+        <%= render "shared/region_error", retry_path: request.fullpath %>
+        <p class="room-occupancy-note">Сервис публичной занятости аудиторий ещё не подключён.</p>
+      <% elsif @occupancy.rooms.empty? %>
+        <p class="room-occupancy-empty" role="status">Для выбранных аудиторий нет данных.</p>
+      <% else %>
+        <div class="room-occupancy-grid">
+          <% @occupancy.rooms.each do |room| %>
+            <article class="room-occupancy-card">
+              <header><h3><%= room.label %></h3><% if room.building.present? %><small><%= room.building %></small><% end %></header>
+              <% slots = @occupancy.slots_for(room) %>
+              <% if slots.any? %>
+                <ul>
+                  <% slots.each do |entry| %>
+                    <li class="<%= "is-occupied" if entry.occupied %><%= " is-free" unless entry.occupied %>">
+                      <span><%= entry.start_time %>–<%= entry.end_time %></span>
+                      <strong><%= entry.label %></strong>
+                      <% if entry.detail.present? %><small><%= entry.detail %></small><% end %>
+                    </li>
+                  <% end %>
+                </ul>
+              <% else %>
+                <p class="room-occupancy-free" role="status">Нет данных о временных слотах.</p>
+              <% end %>
+            </article>
+          <% end %>
+        </div>
+      <% end %>
+    </section>
+  <% end %>
+</main>

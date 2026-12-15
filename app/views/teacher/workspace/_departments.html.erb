@@ -1,0 +1,14 @@
+<% if @workspace.departments_failed? %>
+  <%= render "teacher/workspace/state", title: t("teacher.states.departments_unavailable"), detail: t("teacher.states.upstream_detail"), retry: true %>
+<% elsif @workspace.departments.empty? %>
+  <%= render "teacher/workspace/state", title: t("teacher.states.departments_empty"), detail: t("teacher.states.departments_empty_detail") %>
+<% else %>
+  <div class="teacher-departments">
+    <% @workspace.departments.each do |department| %>
+      <article class="teacher-department">
+        <div><p><%= department.short_name %></p><h3><%= department.name %></h3></div>
+        <span class="teacher-department__status"><%= department.hourly ? t("teacher.departments.hourly") : t("teacher.departments.staff") %></span>
+      </article>
+    <% end %>
+  </div>
+<% end %>

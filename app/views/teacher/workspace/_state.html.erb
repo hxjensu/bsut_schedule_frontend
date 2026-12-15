@@ -1,0 +1,7 @@
+<div class="teacher-state" role="status">
+  <strong><%= local_assigns.fetch(:title) %></strong>
+  <p><%= local_assigns.fetch(:detail) %></p>
+  <% if local_assigns[:retry] %>
+    <%= link_to t("teacher.states.retry"), request.fullpath %>
+  <% end %>
+</div>

@@ -1,0 +1,24 @@
+<% form_key = resource.fetch(:form_key).to_s %>
+<% selected_faculty_id = draft.key?(:faculty_id) ? draft[:faculty_id] : draft.dig(:faculty, :id) %>
+<% if resource[:requires_faculty] %>
+  <fieldset class="admin-choice-list admin-choice-list--catalog" data-controller="choice-filter">
+    <legend>Факультет</legend>
+    <%= search_field_tag "#{prefix}-faculty-query", nil, id: "#{prefix}-faculty-query", placeholder: "Найти факультет", autocomplete: "off", data: { choice_filter_target: "input", action: "input->choice-filter#filter" } %>
+    <div class="admin-choice-list__options">
+      <% faculties.each do |faculty| %>
+        <label class="admin-choice" data-choice-filter-target="option">
+          <%= radio_button_tag "#{form_key}[faculty_id]", faculty[:id], faculty[:id].to_s == selected_faculty_id.to_s, id: "#{prefix}-faculty-#{faculty[:id]}", required: true %>
+          <span><%= faculty[:name] %><small><%= faculty[:short_name] %></small></span>
+        </label>
+      <% end %>
+    </div>
+    <p class="admin-page__hint" data-choice-filter-target="empty" hidden>Факультеты не найдены.</p>
+  </fieldset>
+<% end %>
+<label>Полное название<%= form.text_field :name, name: "#{form_key}[name]", id: "#{prefix}-name", value: draft[:name], required: true %></label>
+<% if resource_key != "specialities" %>
+  <label>Короткое название<%= form.text_field :short_name, name: "#{form_key}[short_name]", id: "#{prefix}-short-name", value: draft[:short_name], required: true %></label>
+<% else %>
+  <label>Срок обучения (лет)<%= form.number_field :duration_of_study, name: "#{form_key}[duration_of_study]", id: "#{prefix}-duration", value: draft[:duration_of_study], min: 1, required: true %></label>
+<% end %>
+<%= form.submit submit_label %>

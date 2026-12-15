@@ -1,0 +1,31 @@
+<% row = @workload.wish_requirement %>
+<% selected_semester = @workload.semesters.find { |semester| semester[:id].to_i == @workload.semester_id.to_i } %>
+<section class="workload-editor" role="dialog" aria-modal="true" aria-labelledby="teacher-wish-title" tabindex="-1" data-controller="workload-editor">
+  <header>
+    <div>
+      <p class="admin-kicker">Пожелание к записи нагрузки</p>
+      <h2 id="teacher-wish-title"><%= row.subject %></h2>
+      <span><%= row.group %> · <%= row.activity %> · <%= selected_semester ? "#{selected_semester[:number]} семестр · #{selected_semester[:start_year]}/#{selected_semester[:start_year].to_i + 1}" : "выбранный семестр" %></span>
+    </div>
+    <%= link_to "×", admin_workload_path(@workload.context_params(wish_requirement: nil)), data: { turbo_frame: "_top" }, aria: { label: "Закрыть пожелание" } %>
+  </header>
+  <p class="workload-editor__note">Пожелание будет связано только с этой записью и выбранным преподавателем. Текст составит мягкое правило, администратор проверит его и отдельно одобрит.</p>
+  <%= form_with url: admin_workload_teacher_wishes_path, method: :post, class: "workload-editor__form" do %>
+    <%= hidden_field_tag :semester_id, @workload.semester_id %>
+    <%= hidden_field_tag :load_requirement_id, row.id %>
+    <% @workload.context_params.except(:wish_requirement, :semester_id).each do |key, value| %>
+      <% if value.is_a?(Array) %><% value.each { |item| %><%= hidden_field_tag "#{key}[]", item %><% } %><% else %><%= hidden_field_tag key, value %><% end %>
+    <% end %>
+    <fieldset class="workload-radio-list" data-controller="choice-filter">
+      <legend>Преподаватель</legend>
+      <% if row.teacher_options.size > 4 %><label class="workload-choice-search"><span class="sr-only">Найти преподавателя</span><input type="search" autocomplete="off" placeholder="Найти преподавателя" data-choice-filter-target="input" data-action="input->choice-filter#filter"></label><% end %>
+      <% selected_teacher_id = @workload.wish_draft[:teacher_id].to_s %>
+      <% row.teacher_options.each do |teacher| %>
+        <label data-choice-filter-target="option"><%= radio_button_tag :wish_teacher_id, teacher[:teacher_id], teacher[:teacher_id].to_s == selected_teacher_id, required: true %><span><%= teacher[:label] %></span></label>
+      <% end %>
+      <p class="workload-muted" data-choice-filter-target="empty" hidden>Преподаватель не найден.</p>
+    </fieldset>
+    <label class="workload-wish-text"><span>Пожелание</span><%= text_area_tag :text, @workload.wish_draft[:text], rows: 5, maxlength: 2000, required: true, placeholder: "Например: хочу две пары подряд, потому что в аудитории включено отопление" %></label>
+    <button class="workload-primary" type="submit">Сохранить и отправить на проверку</button>
+  <% end %>
+</section>

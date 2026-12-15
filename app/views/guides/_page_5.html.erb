@@ -1,0 +1,39 @@
+<%# Leaflet 06 -- schedule changes. Two sample rows (one added, one cancelled)
+    and two sample detail links. The `is-added` / `is-removed` state comes from
+    each row's own `state` value in ru.yml rather than from its position,
+    because unlike leaflets 02 and 05 the state here is what the row is *about*
+    -- a legend entry and a row have to agree on it. Anything other than the two
+    known states renders as a plain row rather than guessing. %>
+<article class="leaflet-page leaflet-page--changes">
+  <header class="leaflet-page-head">
+    <span><%= page.number %></span>
+    <span><%= t(page.key(:section)) %></span>
+  </header>
+
+  <h1><%= t(page.key(:heading_1)) %><br><%= t(page.key(:heading_2)) %></h1>
+
+  <div class="change-legend">
+    <span class="added"></span><b><%= t(page.key(:legend_added)) %></b>
+    <span class="removed"></span><b><%= t(page.key(:legend_removed)) %></b>
+  </div>
+
+  <div class="change-list">
+    <% t(page.key(:changes)).each do |change| %>
+      <% state_class = { "added" => "is-added", "removed" => "is-removed" }[change[:state]] %>
+      <% item_attrs = { class: ["change-item", state_class].compact } %>
+      <div <%= tag.attributes(item_attrs) %>>
+        <time><%= change[:time] %></time>
+        <b><%= change[:subject] %></b>
+        <span><%= change[:room] %></span>
+        <small><%= change[:note] %></small>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="detail-links">
+    <div><small><%= t(page.key(:teacher_label)) %></small><b><%= t(page.key(:teacher_value)) %></b><i aria-hidden="true"><%= public_icon(:forward) %></i></div>
+    <div><small><%= t(page.key(:room_label)) %></small><b><%= t(page.key(:room_value)) %></b><i aria-hidden="true"><%= public_icon(:forward) %></i></div>
+  </div>
+
+  <p class="leaflet-caption"><%= t(page.key(:caption)) %></p>
+</article>

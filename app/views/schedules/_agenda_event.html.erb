@@ -1,0 +1,31 @@
+<%# One occurrence in the mobile agenda. Same event, same dialog key as the
+    desktop cell -- only the layout differs. %>
+<% page = local_assigns.fetch(:page) %>
+<% event = local_assigns.fetch(:event) %>
+<% visible_for = page.visibility_for(event) %>
+<% note = schedule_event_note(event) %>
+<% attrs = {
+     class: ["mobile-agenda-event", event.state_class].reject(&:blank?).join(" "),
+     type: "button",
+     "aria-label" => t("schedule.event.open", subject: event.subject_name.presence || event.label.to_s),
+     "data-action" => "dialog#open",
+     "data-dialog-name-param" => page.key_for(event),
+     "data-subgroup-visible" => visible_for
+   } %>
+<% attrs["hidden"] = "hidden" unless visible_for.split(" ").include?(page.subgroup) %>
+<button <%= tag.attributes(attrs) %>>
+  <span class="mobile-agenda-time"><%= event.time_start %><small><%= event.time_end %></small></span>
+  <span class="mobile-agenda-body">
+    <span class="mobile-agenda-top">
+      <span><%= event.activity_type_name.presence || t("schedule.dash") %></span>
+      <% if event.rooms.any? %><span><%= event.rooms.join(", ") %></span><% end %>
+    </span>
+    <span class="mobile-agenda-name"><%= event.subject_name.presence || event.label.presence || t("schedule.dash") %></span>
+    <% teacher_names = event.teachers.filter_map { |teacher| teacher[:name].presence }.join(", ") %>
+    <% if teacher_names.present? %><span class="mobile-agenda-teacher"><%= teacher_names %></span><% end %>
+    <% if note.present? %>
+      <span class="mobile-agenda-note"><%= note %><% if event.added? && event.original_date.present? %><span><%= t("schedule.event.moved_from_value", date: short_date(event.original_date)) %></span><% elsif event.removed? && event.transfer_reason.present? %><span><%= event.transfer_reason %></span><% end %></span>
+    <% end %>
+  </span>
+  <span class="mobile-agenda-arrow" aria-hidden="true"><%= public_icon(:arrow) %></span>
+</button>

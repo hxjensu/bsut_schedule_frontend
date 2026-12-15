@@ -1,0 +1,14 @@
+<div class="dialog" data-dialog-target="panel" data-dialog-name="guide"
+     aria-hidden="true" data-action="click->dialog#closeOnBackdrop">
+  <section class="dialog__panel" role="dialog" aria-modal="true" aria-label="<%= t("guide.title") %>">
+    <button class="dialog__close" type="button" aria-label="<%= t("guide.close") %>" data-action="dialog#close"><%= public_icon(:close) %></button>
+    <% floors.each do |floor| %>
+      <a class="dialog__row" href="<%= floor[:path] %>">
+        <span><%= t("guide.floor", number: floor[:index]) %></span>
+        <span><%= t("floors.#{floor[:target]}") %></span>
+        <span aria-hidden="true"><%= public_icon(:arrow) %></span>
+      </a>
+    <% end %>
+    <%= link_to "Как пользоваться расписанием", guide_path, class: "dialog__action" %>
+  </section>
+</div>

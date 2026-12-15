@@ -1,0 +1,25 @@
+<section class="teacher-profile-editor" aria-labelledby="teacher-profile-title">
+  <% profile_draft = (flash[:teacher_profile_draft] || {}).to_h.symbolize_keys %>
+  <header><div><p><%= t("admin.teachers.profile.kicker") %></p><h2 id="teacher-profile-title"><%= t("admin.teachers.profile.title") %></h2></div></header>
+  <% if workspace.profile_failed? %>
+    <div class="teacher-admin-state"><strong><%= t("admin.teachers.profile.unavailable") %></strong><%= link_to t("degraded.retry"), request.fullpath %></div>
+  <% else %>
+    <%= form_with url: admin_teacher_path(teacher_id: workspace.teacher_id), method: :patch, class: "teacher-profile-form" do %>
+      <%= hidden_field_tag :q, workspace.query %><%= hidden_field_tag :department_q, workspace.department_query %><%= hidden_field_tag :semester_id, workspace.semester_id %><%= hidden_field_tag :week_type_id, workspace.week_type_id %>
+      <div class="teacher-profile-form__names">
+        <% { last_name: t("admin.teachers.profile.last_name"), first_name: t("admin.teachers.profile.first_name"), middle_name: t("admin.teachers.profile.middle_name") }.each do |field, label| %>
+          <% value = profile_draft.key?(field) ? profile_draft[field] : workspace.teacher_form[field] %>
+          <label><span><%= label %></span><%= text_field_tag field, value, required: field != :middle_name, maxlength: 50, disabled: !workspace.identity_editable?, autocomplete: "off" %></label>
+        <% end %>
+      </div>
+      <% { post_id: [t("admin.teachers.profile.post"), workspace.posts], academic_degree_id: [t("admin.teachers.profile.degree"), workspace.academic_degrees], academic_title_id: [t("admin.teachers.profile.title_field"), workspace.academic_titles] }.each do |field, (legend, options)| %>
+        <fieldset><legend><%= legend %></legend><div class="teacher-profile-options">
+          <% selected_value = profile_draft.key?(field) ? profile_draft[field] : workspace.teacher_form[field] %>
+          <% options.each do |option| %><label><%= radio_button_tag field, option[:id], selected_value.to_i == option[:id].to_i, disabled: !workspace.editable? %><span><%= option[:label] %></span></label><% end %>
+        </div></fieldset>
+      <% end %>
+      <label class="teacher-profile-form__check"><%= hidden_field_tag :sovmestitel, 0, disabled: !workspace.editable? %><%= check_box_tag :sovmestitel, 1, (profile_draft.key?(:sovmestitel) ? profile_draft[:sovmestitel].to_i == 1 : workspace.teacher_form[:sovmestitel] == 1), disabled: !workspace.editable? %><span><%= t("admin.teachers.profile.part_time") %></span></label>
+      <% if workspace.editable? %><button type="submit"><%= t("admin.teachers.profile.save") %></button><% else %><p class="teacher-profile-form__readonly"><%= t("admin.teachers.profile.readonly") %></p><% end %>
+    <% end %>
+  <% end %>
+</section>

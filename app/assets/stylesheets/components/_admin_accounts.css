@@ -1,0 +1,275 @@
+/* Account administration keeps filters and the six-column report readable. */
+.admin-body .accounts-page .resource-table-card {
+  overflow-x: auto;
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+.admin-body .accounts-page .admin-page__header {
+  width: auto;
+  max-width: none;
+}
+
+.admin-body .accounts-page :where(input:not([type="hidden"]), textarea, button) {
+  min-height: 40px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.admin-body .accounts-page .accounts-page__create {
+  min-height: 44px;
+  width: fit-content;
+  justify-self: start;
+  padding-inline: 20px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.admin-body .accounts-page .resource-table {
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.admin-body .accounts-page {
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.admin-body .accounts-page .admin-page__header {
+  margin-bottom: 0;
+}
+
+.admin-body .accounts-page .account-editor .admin-sheet__body {
+  display: grid;
+  gap: 16px;
+}
+
+/* Account editors are native modal sheets. The legacy account disclosure
+   styles still target the shared class name, so keep dialogs out of table
+   layout and let the common sheet geometry own their viewport placement. */
+.admin-body .accounts-page dialog.admin-sheet.account-editor {
+  position: fixed;
+}
+
+.admin-body .accounts-page .account-editor .admin-sheet__body form {
+  margin: 0;
+}
+
+.admin-body .accounts-page .account-editor .admin-sheet__body input[type="submit"] {
+  min-height: 44px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* Account editing is a primary row action. Keep it available without a
+   hover-only hit area; the editor itself is a fixed native sheet. */
+.admin-body .accounts-page .resource-table__row > .account-editor__trigger {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+/* The create form sits inside a role controller wrapper, so it is not a
+   direct child of the sheet body. Keep its primary action reachable while
+   the long editor content scrolls. */
+.admin-body .accounts-page .account-editor .admin-sheet__body form:not([method="get"]) > input[type="submit"] {
+  position: sticky;
+  bottom: -20px;
+  z-index: 1;
+  box-shadow: 0 -8px 16px rgba(255, 255, 255, .92);
+}
+
+@media (min-width: 981px) {
+  .admin-body .accounts-page .accounts-filter {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+
+  .admin-body .accounts-page .accounts-filter > label,
+  .admin-body .accounts-page .accounts-filter > fieldset:first-of-type {
+    grid-column: 1 / -1;
+  }
+
+  .admin-body .accounts-page .accounts-filter > fieldset:first-of-type .admin-choice-list__options,
+  .admin-body .accounts-page .accounts-filter > fieldset:last-of-type .admin-choice-list__options {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 0;
+  }
+
+  .admin-body .accounts-page .accounts-filter > fieldset:first-of-type .admin-choice,
+  .admin-body .accounts-page .accounts-filter > fieldset:last-of-type .admin-choice {
+    flex: 0 0 auto;
+  }
+
+  .admin-body .accounts-page .accounts-filter > fieldset:first-of-type .admin-choice span,
+  .admin-body .accounts-page .accounts-filter > fieldset:last-of-type .admin-choice span {
+    white-space: nowrap;
+  }
+}
+
+.admin-body .accounts-page .resource-editor-disclosure {
+  overflow: clip;
+  padding: 0;
+}
+
+.admin-body .accounts-page .resource-editor-disclosure > summary {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 20px;
+  color: var(--admin-ink);
+  cursor: pointer;
+  font-family: var(--admin-display);
+  font-size: 15px;
+  font-weight: 600;
+  list-style: none;
+}
+
+.admin-body .accounts-page .resource-editor-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.admin-body .accounts-page .resource-editor-disclosure > summary::after {
+  content: "+";
+  color: var(--admin-velvet);
+  font-family: var(--admin-ui);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.admin-body .accounts-page .resource-editor-disclosure[open] > summary {
+  border-bottom: 1px solid var(--admin-line);
+}
+
+.admin-body .accounts-page .resource-editor-disclosure[open] > summary::after {
+  content: "−";
+}
+
+.admin-body .accounts-page .resource-editor-disclosure__body {
+  padding: 18px 20px 20px;
+}
+
+.admin-body .accounts-page .resource-table,
+.admin-body .accounts-page .resource-table__row {
+  min-width: 900px;
+}
+
+@media (max-width: 680px) {
+  .admin-body .accounts-page {
+    padding: 16px;
+  }
+
+  .admin-body .accounts-page .admin-page__header h1 {
+    font-size: 20px;
+    line-height: 28px;
+  }
+
+  .admin-body .accounts-page .accounts-filter {
+    padding: 14px;
+  }
+
+  .admin-body .accounts-page .resource-editor-disclosure > summary {
+    min-height: 48px;
+    padding-inline: 14px;
+    font-size: 14px;
+  }
+
+  .admin-body .accounts-page .resource-editor-disclosure__body {
+    padding: 14px;
+  }
+}
+
+@media (min-width: 681px) and (max-width: 980px) {
+  .admin-body .accounts-page .accounts-filter {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+
+  .admin-body .accounts-page .accounts-filter > * {
+    min-width: 0;
+  }
+
+  .admin-body .accounts-page .resource-table-card {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+.admin-body .accounts-page .account-scope-picker__selected {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.admin-body .accounts-page .account-editor [data-account-role-target="facultySection"] .admin-choice-list__options {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  max-height: 12rem;
+  overflow-y: auto;
+}
+
+.admin-body .accounts-page .admin-choice-list__search {
+  display: grid;
+  gap: 5px;
+  margin: 0 0 7px;
+  color: var(--admin-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.admin-body .accounts-page .admin-choice-list__search input {
+  width: 100%;
+  min-height: 40px;
+  box-sizing: border-box;
+  padding-inline: 10px;
+  border: 1px solid var(--admin-line);
+  background: var(--admin-paper);
+}
+
+.admin-body .accounts-page .admin-choice-list__empty {
+  margin: 7px 0 0;
+  color: var(--admin-muted);
+  font-size: 12px;
+}
+
+.admin-body .accounts-page .account-scope-picker__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--admin-line);
+  border-radius: 4px;
+  padding: 6px 8px;
+  color: var(--admin-ink);
+  background: rgba(238, 211, 186, .30);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.admin-body .accounts-page .account-scope-picker__chip[hidden] {
+  display: none;
+}
+
+.admin-body .accounts-page .account-scope-picker__chip button {
+  min-height: 24px;
+  width: 24px;
+  padding: 0;
+  color: var(--admin-ink);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.admin-body .accounts-page .account-scope-picker__chip button:hover,
+.admin-body .accounts-page .account-scope-picker__chip button:focus-visible {
+  color: var(--admin-velvet);
+}

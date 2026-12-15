@@ -1,0 +1,10 @@
+<% Array(changes).each do |change| %>
+  <div class="lesson-transfer-assignment-change">
+    <% if change[:teachers_before] != change[:teachers_after] %>
+      <small>Преподаватели: <%= Array(change[:teachers_before]).join(", ").presence || "не назначены" %> → <%= Array(change[:teachers_after]).join(", ").presence || "не назначены" %></small>
+    <% end %>
+    <% if change[:rooms_before] != change[:rooms_after] %>
+      <small>Аудитории: <%= Array(change[:rooms_before]).join(", ").presence || "без аудитории" %> → <%= Array(change[:rooms_after]).join(", ").presence || "без аудитории" %></small>
+    <% end %>
+  </div>
+<% end %>

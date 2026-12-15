@@ -1,0 +1,31 @@
+<%# Desktop grid: one CSS-grid element (`.teacher-schedule-table`) whose
+    styling assumes a fixed DOM order -- header row (time column + one per
+    weekday) followed by one time-cell + six day-cells per time slot -- which
+    this loop order preserves exactly. %>
+<% schedule = local_assigns.fetch(:schedule) %>
+<% exclude_teacher_id = local_assigns[:exclude_teacher_id] %>
+<p class="public-table-hint"><%= public_icon(:forward) %><%= t("schedule.scroll_hint") %></p>
+<div class="teacher-schedule-table-wrap" tabindex="0" role="region" aria-label="<%= t("schedule.table_aria") %>">
+  <div class="teacher-schedule-table<%= " teacher-schedule-table--day" if schedule.day_mode? %>">
+    <div class="teacher-schedule-head teacher-schedule-head--time"><%= t("schedule.time_header") %></div>
+    <% schedule.days.each do |date| %>
+      <div class="teacher-schedule-head<%= " is-today" if date == Date.today %>">
+        <%= t("schedule.weekdays_short.#{Policies::WeekWindow.weekday_index(date)}") %>
+      </div>
+    <% end %>
+
+    <% schedule.time_slots.each do |time_start, time_end| %>
+      <div class="teacher-schedule-time"><strong><%= time_start %></strong><span><%= time_end %></span></div>
+      <% schedule.days.each do |date| %>
+        <% events = schedule.cell(date, time_start) %>
+        <div class="teacher-schedule-slot<%= " is-today" if date == Date.today %>">
+          <% if events.any? %>
+            <%= render "shared/schedule_event", events: events, exclude_teacher_id: exclude_teacher_id %>
+          <% else %>
+            <span class="teacher-schedule-empty" aria-hidden="true">·</span>
+          <% end %>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+</div>

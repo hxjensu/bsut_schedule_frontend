@@ -1,0 +1,19 @@
+<% record_number = local_assigns.fetch(:record_number) %>
+<% record_name = local_assigns.fetch(:record_name) %>
+<% fields = local_assigns.fetch(:fields) %>
+<% aria_label = local_assigns.fetch(:aria_label) %>
+<% portrait_icon = local_assigns.fetch(:portrait_icon, :person) %>
+<section class="teacher-record-sheet" aria-label="<%= aria_label %>">
+  <div class="teacher-record-copy">
+    <div class="teacher-record-name"><%= record_name %></div>
+
+    <div class="teacher-record-fields">
+      <% fields.each do |label, value| %>
+        <div class="teacher-record-field">
+          <span><%= label %></span><strong><%= value.presence || t("schedule.dash") %></strong>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+</section>

@@ -1,0 +1,29 @@
+<%# The window's change list, straight from the payload's own `transfers[]`
+    (a separate list from the occurrences, so it also names changes whose
+    resulting occurrence fell outside the rendered week). %>
+<% transfers = local_assigns.fetch(:transfers) %>
+<div class="transfers-backdrop" aria-hidden="true"
+     data-dialog-target="panel" data-dialog-name="schedule-transfers"
+     data-action="click->dialog#closeOnBackdrop">
+  <section class="transfers-panel" role="dialog" aria-modal="true" aria-label="<%= t("schedule.transfers.title") %>">
+    <button class="schedule-panel-close" type="button" aria-label="<%= t("schedule.event.close") %>"
+            data-action="dialog#close"><%= public_icon(:close) %></button>
+    <div class="transfers-list">
+      <% transfers.each do |transfer| %>
+        <div class="transfer-row <%= transfer.added? ? "is-added" : "is-removed" %>">
+          <span class="transfer-sign" aria-hidden="true"><%= transfer.added? ? "+" : "−" %></span>
+          <div>
+            <div class="transfer-subject"><%= transfer.subject.presence || t("schedule.event.title") %></div>
+            <div class="transfer-meta">
+              <%= transfer.reason.presence || t(transfer.added? ? "schedule.transfers.moved" : "schedule.transfers.cancelled") %>
+            </div>
+          </div>
+          <div class="transfer-where">
+            <%= short_date(transfer.original_date) %><% if transfer.new_date.present? %> → <%= short_date(transfer.new_date) %><% end %>
+            <br><%= transfer.time_start.presence || t("schedule.dash") %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </section>
+</div>

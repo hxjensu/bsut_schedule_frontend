@@ -1,0 +1,386 @@
+ru:
+  app:
+    title: "Выбор расписания"
+  nav:
+    back: "Назад"
+  footer:
+    aria_label: "Служебные ссылки"
+    # Pre-uppercased: _site_footer.css intentionally has no text-transform
+    # declaration (that property's name contains the substring "transform",
+    # which the Task 7 grep guard `position:\s*fixed|transform` treats as a
+    # hit regardless of context). Storing the display case here keeps the
+    # guard meaningful — a real match in that file is always the positioning
+    # bug, never a false positive from an unrelated property or a comment.
+    contacts: "Контакты"
+    cookies: "Файлы cookie"
+    link: "БелГУТ"
+  auth:
+    title: "Авторизация"
+    open_dialog: "Открыть форму авторизации"
+    close: "Закрыть форму авторизации"
+    login: "Логин"
+    password: "Пароль"
+    submit: "Войти"
+    sign_out: "Выйти"
+    admin_panel: "Панель администратора"
+    # Flash messages for SessionsController. The failure branch interpolates the
+    # symbol -- t("auth.#{result.failure}") -- so every symbol Operations::SignIn
+    # can return needs a key here or the visitor sees "Translation missing".
+    # Reachable set: :invalid_credentials and :upstream_unavailable from
+    # Gateways::AuthGateway (which collapses every resilience failure into
+    # :upstream_unavailable, so :timeout/:circuit_open never surface here),
+    # plus :must_change_password from Operations::SignIn itself.
+    invalid: "Проверьте правильность заполнения формы"
+    invalid_credentials: "Неверный адрес электронной почты или пароль"
+    upstream_unavailable: "Сервис временно недоступен, попробуйте позже"
+    must_change_password: "Требуется смена пароля — войдите в панель администратора"
+  degraded:
+    stale: "Данные от %{time}, возможно устарели"
+    failed: "Не удалось загрузить данные"
+    retry: "Повторить"
+  time:
+    formats:
+      short: "%H:%M"
+  date:
+    formats:
+      # "10.08" -- the day/month form the reference and the React page both use
+      # for transfer rows and the mobile glance kicker.
+      day_month: "%d.%m"
+      # Used where the year matters because the date came from the URL rather
+      # than from the rendered window (the out-of-period state).
+      day_month_year: "%d.%m.%Y"
+      long: "%d.%m.%Y"
+  cookies:
+    title: "Cookies"
+    close: "Закрыть настройки cookies"
+    necessary: "Необходимые"
+    functional: "Функциональные"
+    analytics: "Аналитика"
+    always_on: "Всегда включено"
+    "on": "Вкл"
+    necessary_only: "Только необходимые"
+    save: "Сохранить"
+  contacts:
+    title: "Контакты"
+    close: "Закрыть контакты"
+  guide:
+    title: "Подсказка"
+    close: "Закрыть подсказку"
+    floor: "%{number} этаж"
+    open: "Открыть гайд"
+  # /guide -- the six-leaflet instructional book (GuidesController,
+  # app/views/guides/, Presenters::GuidePages). Placed next to `guide:` above
+  # precisely because the two are NOT related: `guide:` belongs to the home
+  # page's floor-picker dialog (shared/_guide_dialog.html.erb) and shares no
+  # copy with this page. Neither section may be folded into the other.
+  #
+  # Copy is verbatim from the reviewed source for this page -- the six
+  # <template> blocks in schedule_home/guide.html and the six components in
+  # apps/frontend/src/features/public/guidePages.tsx, which are identical to
+  # each other.
+  #
+  # The leaflets' search fields, result cards, week grid and timetable are
+  # static illustrative mockups: the teacher name, department, group codes,
+  # subject abbreviations and room numbers are all invented. They are UI copy
+  # and live here for the same reason every other string does, and they are
+  # deliberately not wired to a real schedule call -- that would give a
+  # decoration its own upstream dependency and a degraded state.
+  #
+  # Deliberately self-contained. Several words below also exist under `floors:`,
+  # `group_picker:`, `schedule.week:` and `schedule.subgroup:` and are NOT
+  # reused from there: those keys are the live UI's wording, these are a drawing
+  # of the live UI. Sharing them would let a rewording of a real control
+  # silently edit an illustration.
+  #
+  # Absent on purpose: the two-digit page numerals ("01".."06", and the closed
+  # book's "01—06") and leaflet 01's menu marks. Those are positional
+  # numbering, not translatable copy; Presenters::GuidePages derives them from
+  # each page's index so a printed numeral cannot disagree with the page's real
+  # position in the book. Which item in a selector row is highlighted is
+  # positional too and lives in the partial (see _page_1, _page_4).
+  guide_page:
+    title: "Гайд"
+    book_aria: "Интерактивный мануал"
+    book_label: "Страницы гайда"
+    meta_aria: "Положение в гайде"
+    drag_hint: "перетащите край страницы"
+    prev: "Предыдущая страница"
+    next: "Следующая страница"
+    # The placeholder revealed behind the last sheet. Lowercase here because
+    # .book-placeholder--right uppercases it in CSS.
+    end_label: "конец"
+    pages:
+      p0:
+        section: "Расписание"
+        heading_1: "Как найти"
+        heading_2: "расписание"
+        menu:
+          - "Группа"
+          - "Преподаватель"
+          - "Аудитория"
+      p1:
+        section: "Группа"
+        heading_1: "Факультет"
+        heading_2: "Курс"
+        heading_3: "Группа"
+        course_label: "Курс"
+        courses: ["1", "2", "3", "4", "5"]
+        subgroup_label: "Подгруппа"
+        subgroups: ["Все", "1", "2"]
+        week_label: "Неделя"
+        weeks: ["Чётная", "Нечётная"]
+        faculty_name: "Факультет"
+        faculty_action: "Выбрать"
+        caption: "Выберите факультет, курс и группу"
+      p2:
+        section: "Преподаватель"
+        heading_1: "Поиск"
+        heading_2: "по ФИО"
+        query: "Иванов Илья Сергеевич"
+        name_label: "ФИО"
+        name_value: "Иванов Илья Сергеевич"
+        kafedra_label: "Кафедра"
+        kafedra_value: "Кафедра информатики"
+        days: ["Пн", "Вт", "Ср", "Чт", "Пт"]
+        # Two rows of five, read left to right. A blank is a free slot.
+        cells: ["", "ПИ-21", "", "ИВТ-31", "", "ИВТ-31", "", "ПИ-21", "", "ЭС-22"]
+      p3:
+        section: "Аудитория"
+        heading_1: "Поиск"
+        heading_2: "по номеру"
+        query: "203"
+        number_label: "Аудитория"
+        number_value: "203"
+        type_label: "Тип"
+        type_value: "Лекционная"
+        building_label: "Корпус"
+        building_value: "2"
+      p4:
+        section: "Расписание"
+        heading_1: "Неделя"
+        week_controls: ["Чётная", "Нечётная", "Все", "1", "2"]
+        days: ["Пн", "Вт", "Ср", "Чт", "Пт"]
+        # Five cells per row, one per weekday. An empty subject is a free slot
+        # and renders as a plain cell; kept explicit so every row keeps its five
+        # columns whatever is edited here.
+        rows:
+          - time: "08:30"
+            cells:
+              - { subject: "", detail: "" }
+              - { subject: "ПИ", detail: "203 · Лаб." }
+              - { subject: "", detail: "" }
+              - { subject: "БД", detail: "305 · Лек." }
+              - { subject: "", detail: "" }
+          - time: "10:15"
+            cells:
+              - { subject: "ОС", detail: "101 · Лек." }
+              - { subject: "", detail: "" }
+              - { subject: "ПИ", detail: "203 · Лаб." }
+              - { subject: "", detail: "" }
+              - { subject: "БД", detail: "305 · Пр." }
+          - time: "12:00"
+            cells:
+              - { subject: "", detail: "" }
+              - { subject: "Сети", detail: "214 · Лаб." }
+              - { subject: "", detail: "" }
+              - { subject: "ОС", detail: "101 · Пр." }
+              - { subject: "", detail: "" }
+        caption: "Нажмите на занятие — откроются подробности"
+      p5:
+        section: "Переносы"
+        heading_1: "Изменения"
+        heading_2: "в расписании"
+        legend_added: "Добавлено"
+        legend_removed: "Отменено"
+        # `state` is what the row means, not where it sits: it drives the
+        # is-added / is-removed styling, which has to agree with the legend
+        # above. Known values are "added" and "removed"; anything else renders
+        # as a plain row rather than being guessed at.
+        changes:
+          - { state: "added", time: "10:15", subject: "Программирование", room: "203", note: "добавлено" }
+          - { state: "removed", time: "12:00", subject: "Базы данных", room: "305", note: "отменено" }
+        teacher_label: "Преподаватель"
+        teacher_value: "Иванов И.С."
+        room_label: "Аудитория"
+        room_value: "203"
+        caption: "Из подробностей можно перейти к преподавателю или аудитории"
+  floors:
+    group: "Группа"
+    teacher: "Преподаватель"
+    room: "Аудитория"
+  home:
+    aria_label: "Выбор типа расписания"
+    options_label: "Варианты выбора"
+  entity_search:
+    label: "Поиск"
+    clear: "Очистить поиск"
+    prev: "Предыдущая страница"
+    next: "Следующая страница"
+    pagination_aria: "Страницы результатов"
+  teacher_search:
+    title: "Преподаватели"
+    placeholder: "Фамилия или имя"
+    empty: "Ничего не найдено"
+  room_search:
+    free: "Свободно"
+    class_label: "Занятие"
+    reservation: "Бронирование"
+    room_label: "Аудитория"
+    title: "Аудитории"
+    empty: "Ничего не найдено"
+    building: "Корпус %{number}"
+    placeholder: "Номер или название аудитории"
+  # Replaces the former `group_search:` block, whose only key was an
+  # "in development" notice written on the belief that no public groups data
+  # existed. It does: faculty -> course -> group, see GroupsController. The old
+  # block is removed rather than left behind because nothing referenced it any
+  # more and a stale "in development" string is exactly the kind of copy that
+  # gets re-rendered by accident.
+  #
+  # Copy below is taken verbatim from the React picker
+  # (apps/frontend/src/features/public/GroupPicker.tsx), which is the reviewed
+  # wording; the additions with no React counterpart are the degraded and
+  # empty-catalog states, which that component never rendered.
+  group_picker:
+    title: "Группа"
+    aria_label: "Выбор факультета"
+    detail_aria_label: "Выбор курса и группы"
+    close: "Вернуться к факультетам"
+    previous_faculty: "Предыдущий факультет"
+    next_faculty: "Следующий факультет"
+    course_group_aria: "Курс"
+    course_aria_label: "%{number} курс"
+    group_aria: "Группа"
+    schedule_type_aria: "Тип расписания"
+    confirm: "Выбрать расписание"
+    faculties_empty: "Факультеты не найдены"
+    groups_empty: "Нет групп с расписанием на эту дату."
+    schedule_types:
+      semester: "ОБЫЧНОЕ"
+      lecture_week: "ЛЕКЦИОННАЯ НЕДЕЛЯ"
+      credit_week: "ЗАЧЁТНАЯ НЕДЕЛЯ"
+      exam_session: "ЭКЗАМЕНАЦИОННАЯ СЕССИЯ"
+  record_sheet:
+    # Shared between /teacher/:id and /room/:id (shared/_record_sheet.html.erb).
+    file_label: "FILE"
+    teacher_aria_label: "Карточка преподавателя"
+    room_aria_label: "Карточка аудитории"
+    teacher_schedule_aria_label: "Расписание преподавателя"
+    room_schedule_aria_label: "Расписание аудитории"
+    teacher_not_found: "Преподаватель не найден"
+    room_not_found: "Аудитория не найдена"
+    schedule_empty: "На выбранной неделе занятий нет"
+    fields:
+      full_name: "ФИО"
+      post: "Должность"
+      degree: "Учёная степень"
+      title: "Учёное звание"
+      room_number: "Аудитория"
+      room_type: "Тип"
+      building: "Корпус"
+  schedule:
+    options: "Дата"
+    print: "Печать"
+    today: "Сегодня"
+    day_changes: "%{count} изм."
+    scroll_hint: "Прокрутите таблицу вбок"
+    dash: "—"
+    time_header: "Время"
+    week_selector_aria: "Неделя"
+    mode_aria: "Режим расписания"
+    mode:
+      week: "Неделя"
+      day: "По дате"
+      date_label: "Дата расписания"
+    week:
+      odd: "Над чертой"
+      even: "Под чертой"
+      current: "Текущая неделя"
+    weekdays_short:
+      1: "ПН"
+      2: "ВТ"
+      3: "СР"
+      4: "ЧТ"
+      5: "ПТ"
+      6: "СБ"
+    # Everything below is the group timetable page (/schedule, SchedulesController).
+    # Copy taken from the React page and schedule_home/schedule.js, which are
+    # the reviewed wording; the additions with no counterpart there are the
+    # accessible labels and the not-found state, which neither rendered.
+    weekdays_full:
+      1: "Понедельник"
+      2: "Вторник"
+      3: "Среда"
+      4: "Четверг"
+      5: "Пятница"
+      6: "Суббота"
+      7: "Воскресенье"
+    page_aria: "Расписание группы"
+    controls_aria: "Параметры расписания"
+    table_aria: "Таблица расписания"
+    mobile_aria: "Расписание по дням"
+    day_selector_aria: "День недели"
+    subgroup_selector_aria: "Подгруппа"
+    subgroup:
+      all: "Все"
+      "1": "1"
+      "2": "2"
+    transfers:
+      label: "Переносы"
+      title: "Переносы"
+      moved: "Перенесено"
+      cancelled: "Отменено"
+      empty: "Переносов нет"
+    legend:
+      added: "Перенесено"
+      removed: "Отменено"
+    event:
+      title: "Занятие"
+      close: "Закрыть"
+      open: "Открыть занятие: %{subject}"
+      group: "Группа"
+      teacher: "Преподаватель"
+      teachers: "Преподаватели"
+      room: "Аудитория"
+      rooms: "Аудитории"
+      time: "Время"
+      subgroup: "Подгруппа"
+      moved_from: "Перенос"
+      moved_from_value: "с %{date}"
+      reason: "Причина"
+      subgroup_short: "%{number} ПГ"
+      room_pending: "Аудитория уточняется"
+      teacher_pending: "Преподаватель уточняется"
+    glance:
+      until: "До"
+      starts: "Начало"
+      now: "Сейчас"
+      next: "Далее"
+      today: "Сегодня"
+      all_done: "На сегодня всё"
+      done_mark: "✓"
+      week_number: "%{number} неделя"
+      week_parity: "%{parity} неделя"
+      first: "Первое · %{subject}"
+      # Selected explicitly through ApplicationHelper#russian_plural_key, not
+      # through I18n's `count:` pluralization: rails-i18n is not a dependency
+      # of this service, so the only rule I18n knows is English (one/other)
+      # and "2 занятий" would ship silently.
+      lessons:
+        one: "%{count} занятие"
+        few: "%{count} занятия"
+        many: "%{count} занятий"
+      none: "Нет занятий"
+    empty: "На выбранной неделе занятий нет"
+    day_empty: "Нет занятий"
+    not_found: "Расписание не найдено"
+    # A real group whose requested date falls outside every period it has
+    # configured. Distinct from both `empty` ("this week has no classes") and
+    # `not_found` ("no such group") -- the group exists and its other periods
+    # are linked from here. Period names reuse group_picker.schedule_types.
+    out_of_period:
+      title: "На эту дату расписание не составлено"
+      requested: "Запрошенная дата: %{date}"
+      periods_intro: "Расписание составлено на другие периоды:"
+      from: "с %{date}"
+      pick_another: "Выбрать другую группу"

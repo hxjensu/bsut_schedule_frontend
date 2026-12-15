@@ -1,0 +1,25 @@
+<aside class="admin-sidebar">
+  <div class="admin-brand">
+    <span><strong>Кабинет преподавателя</strong></span>
+  </div>
+  <nav class="admin-nav" aria-label="<%= t("teacher.navigation") %>">
+    <% [[:schedule, :schedule], [:load, :workload], [:wishes, :calendar], [:reservations, :calendar], [:departments, :teachers]].each do |section, icon| %>
+      <%= link_to teacher_workspace_path(section:, semester_id: @workspace.selected_semester_id),
+            class: ["admin-nav__item", ("is-active" if @workspace.section == section)],
+            aria: { current: ("page" if @workspace.section == section) } do %>
+        <%= render "admin/shared/nav_icon", name: icon %><%= t("teacher.sections.#{section}") %>
+      <% end %>
+    <% end %>
+  </nav>
+  <% if current_account&.staff? %>
+    <%= link_to "Панель администратора", admin_schedule_path, class: "admin-nav__return teacher-sidebar__return" %>
+  <% end %>
+  <%= link_to "Вернуться на главную", root_path, class: "admin-nav__return teacher-sidebar__return" %>
+  <div class="admin-account">
+    <span class="admin-account__avatar" aria-hidden="true"><%= @workspace.profile_name.first.upcase %></span>
+    <span class="admin-account__copy"><strong><%= @workspace.profile_name %></strong><small><%= t("teacher.role") %></small></span>
+    <%= form_with url: session_path, method: :delete, data: { turbo: false } do %>
+      <button class="admin-account__logout" type="submit"><%= t("auth.sign_out") %></button>
+    <% end %>
+  </div>
+</aside>

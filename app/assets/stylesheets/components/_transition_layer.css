@@ -1,0 +1,49 @@
+/*
+ * `.transition-layer` owns position; the inner span owns transform. Same
+ * separation as the footer, for the same reason. The reference instead pins
+ * `.transition-layer` itself with position:fixed AND animates it with
+ * `transform: translateY(102%) -> 0` for the wipe -- placement and
+ * transform sharing one element again. Kept as the fade+visibility toggle
+ * this app already uses instead: the outer layer only ever animates opacity
+ * and visibility (never transform), and the wipe motion lives solely on the
+ * nested label span.
+ */
+.transition-layer {
+  position: fixed;
+  z-index: 200;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--velvet);
+  opacity: 0;
+  visibility: hidden;
+  /* pointer-events belt-and-braces: this element covers the whole viewport at
+     z-index 200, so if it is ever left open (bfcache restoring the DOM after a
+     Back, an aborted navigation) it would swallow every click on the page.
+     visibility:hidden already blocks hit-testing; this makes it explicit and
+     survives anyone later animating opacity alone.
+     visibility is also discrete, so `visibility 260ms` would keep it visible
+     for the whole fade rather than easing -- flip instantly on open, defer the
+     flip back to hidden until the fade-out finishes. */
+  pointer-events: none;
+  transition: opacity 260ms ease, visibility 0s linear 260ms;
+}
+
+.transition-layer.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 260ms ease, visibility 0s linear 0s;
+}
+
+.transition-layer span {
+  color: var(--almond);
+  font-family: var(--font-display);
+  font-size: clamp(20px, 5vw, 64px);
+  font-weight: 700;
+  letter-spacing: -.035em;
+  transform: translateY(8px);
+  transition: transform 260ms cubic-bezier(.2, .8, .2, 1);
+}
+
+.transition-layer.is-open span { transform: translateY(0); }

@@ -1,0 +1,122 @@
+/*
+ * Reference class names: .site-header, .profile-button, .profile-icon,
+ * .back-button. The reference pins .site-header with position:fixed and
+ * places .profile-button inside it with position:absolute + a
+ * transform:scale() active-state -- placement and transform sharing one
+ * element, the exact pattern constraint 1 forbids. Flow layout removes the
+ * need for either: .site-header sits in normal document flow (flex row) and
+ * .profile-button is simply a flex item, so its :active transform never has
+ * a competing position offset to clobber.
+ */
+.site-header {
+  flex: 0 0 auto;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  min-height: 88px;
+  padding: 22px clamp(16px, 5vw, 30px);
+}
+
+/* No reference equivalent in scope: the reference's .back-button belongs to
+   Spec 2 pages (contacts/schedule) with an icon + text label. This is a
+   placeholder for a future page that still isn't routed to (see
+   content_for(:back_path) usage), styled to match the header's weight. */
+/* A bare chevron, matching the reference's `.entity-search-back`: no border and
+   no background, the glyph itself carrying the whole control. It was previously
+   a bordered box with a 22px glyph, which read as a button chip next to the
+   borderless profile icon. Placement stays in flex flow (order/margin) rather
+   than the reference's `position: absolute` + offsets, since this header is a
+   normal-flow flex row. */
+.back-button {
+  order: 0;
+  margin-right: auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  background: transparent;
+  text-decoration: none;
+  font: 500 39px/1 var(--font-ui);
+  cursor: pointer;
+  transition: opacity 160ms ease;
+}
+
+.back-button:hover,
+.back-button:focus-visible { opacity: .6; outline: none; }
+
+.back-button:hover,
+.back-button:focus-visible {
+  color: var(--paper);
+  background: var(--ink);
+  outline: none;
+}
+
+.profile-button {
+  order: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: color 180ms ease, transform 180ms ease;
+}
+
+.profile-icon {
+  width: 44px;
+  height: 44px;
+  display: block;
+  fill: none;
+  pointer-events: none;
+}
+
+.profile-button:hover,
+.profile-button:focus-visible {
+  color: var(--velvet);
+  outline: none;
+}
+
+.profile-button:active { transform: scale(.90); }
+
+@media (max-width: 720px) {
+  .site-header { min-height: 80px; padding: 18px 20px; }
+  .back-button,
+  .profile-button { width: 44px; height: 44px; }
+  .profile-icon { width: 44px; height: 44px; }
+}
+
+/*
+ * Behaviour while a full-viewport page overlay is open (`body.overlay-open`,
+ * the contract documented in application.css). The header owns its own
+ * reaction here so an overlay-bearing page never has to restyle it from its
+ * own component stylesheet.
+ *
+ * The header is a transparent full-width bar in normal flow. Raised above the
+ * overlay it keeps the profile control reachable -- which is also what makes
+ * it sit on top of whatever the overlay puts in the same top-left corner and
+ * swallow those clicks (the faculty picker's close control was completely
+ * dead until this rule existed). So the bar itself goes click-through and only
+ * its own controls take pointer events back, exactly as schedule_home does it.
+ *
+ * The z-index is scoped to this state on purpose: unconditionally it would
+ * also lift the header above the floor wipe (z-index 200) on the home page,
+ * which is meant to cover it.
+ *
+ * The back link is hidden outright rather than dimmed. At opacity 0 it stays
+ * in the tab order, so a keyboard visitor would land on an invisible control
+ * that navigates out of the overlay.
+ */
+body.overlay-open .site-header { z-index: 260; pointer-events: none; }
+body.overlay-open .site-header .profile-button { pointer-events: auto; }
+body.overlay-open .site-header .back-button { visibility: hidden; }
+
+.profile-button .public-icon { width: 28px; height: 28px; }
+.back-button .public-icon { width: 24px; height: 24px; }

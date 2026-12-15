@@ -1,0 +1,40 @@
+<div class="resource-catalog-navigation">
+  <% links = [
+    ["Факультеты", admin_faculties_path, "faculties"],
+    ["Кафедры", admin_kafedras_path, "kafedras"],
+    ["Специальности", admin_specialities_path, "specialities"],
+    ["Должности", admin_posts_path, "posts"],
+    ["Дисциплины", admin_subjects_path, "subjects"],
+    ["Учёные звания", admin_academic_titles_path, "academic_titles"],
+    ["Учёные степени", admin_academic_degrees_path, "academic_degrees"],
+    ["Виды занятий", admin_activity_types_path, "activity_types"],
+    ["Временные слоты", admin_time_slots_path, "time_slots"],
+    ["Типы недели", admin_week_types_path, "week_types"],
+    ["Типы зданий", admin_building_types_path, "building_types"],
+    ["Здания", admin_buildings_path, "buildings"],
+    ["Аудитории", admin_rooms_path, "rooms"],
+    ["Типы аудиторий", admin_room_types_path, "room_types"],
+    ["Учебные группы", admin_student_groups_path, "student_groups"]
+  ] %>
+  <% sections = [
+    ["Учебная структура", %w[faculties kafedras specialities student_groups]],
+    ["Сотрудники", %w[posts academic_titles academic_degrees]],
+    ["Обучение", %w[subjects activity_types time_slots week_types]],
+    ["Помещения", %w[building_types buildings rooms room_types]]
+  ] %>
+  <% current_key = local_assigns[:active_key].to_s %>
+  <% active_section = sections.find { |_, keys| keys.include?(current_key) } || sections.first %>
+  <nav class="resource-switcher resource-catalog-navigation__areas" aria-label="Области справочников">
+    <% sections.each do |label, keys| %>
+      <% active = keys.include?(current_key) %>
+      <% path = links.find { |_, _, key| key == keys.first }&.at(1) %>
+      <%= link_to label, path, class: ("is-active" if active), aria: { current: ("location" if active) }, data: { turbo_frame: "_top" } %>
+    <% end %>
+  </nav>
+  <nav class="resource-catalog-navigation__items" aria-label="Справочники: <%= active_section.first %>">
+    <% links.select { |_, _, key| active_section.last.include?(key) }.each do |label, path, key| %>
+      <% active = current_key == key %>
+      <%= link_to label, path, class: ("is-active" if active), aria: { current: ("page" if active) }, data: { turbo_frame: "_top" } %>
+    <% end %>
+  </nav>
+</div>

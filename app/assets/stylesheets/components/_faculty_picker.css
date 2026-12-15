@@ -1,0 +1,83 @@
+/* Hallmark · v2.0.0 · theme: custom references · scope: app · signature: faculty gallery and split selection stage */
+/* Critique: give the faculty identity a real surface and separate it from the precise selection controls. */
+.faculty-scope { display: contents; }
+.faculty-scene { width: min(1248px, calc(100% - 32px)); margin-inline: auto; padding: 24px 0; display: flex; align-items: center; justify-content: center; }
+.faculty-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; width: 100%; }
+.faculty-card { flex: 0 0 calc((100% - 12px) / 2); display: grid; grid-template-rows: minmax(128px, 1fr) auto; min-width: 0; min-height: 240px; padding: 24px 16px; gap: 16px; background: transparent; border: 0; color: var(--public-dark); text-decoration: none; }
+.faculty-card-top { display: none; align-items: center; justify-content: space-between; font: 400 12px/1.5 var(--font-ui); }
+.faculty-card-top .public-icon { width: 20px; height: 20px; }
+.faculty-product { display: grid; place-items: center; min-width: 0; }
+.faculty-monogram { min-width: 0; font: 600 clamp(36px, 9vw, 48px)/1.2 var(--font-display); letter-spacing: -.025em; overflow-wrap: anywhere; }
+.faculty-card-label { text-align: center; min-height: 54px; color: var(--public-muted); font: 400 12px/1.5 var(--font-ui); text-wrap: balance; }
+.faculty-card:hover, .faculty-card:focus-visible { background: transparent; color: var(--public-accent); }
+.faculty-card:hover .faculty-card-label, .faculty-card:focus-visible .faculty-card-label { text-align: center; min-height: 54px; color: var(--public-accent); }
+.faculty-card:hover .faculty-card-top .public-icon { color: var(--public-accent); }
+.faculty-card:focus-visible { outline: 2px solid var(--public-accent); outline-offset: 4px; }
+.faculty-card:active { opacity: .8; }
+.faculty-detail { position: fixed; z-index: 180; inset: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--public-canvas); visibility: hidden; opacity: 0; pointer-events: none; transition: opacity 200ms cubic-bezier(.2, .7, .2, 1), visibility 0s linear 200ms; }
+.faculty-detail.is-open { visibility: visible; opacity: 1; pointer-events: auto; transition-delay: 0s; }
+.faculty-detail > turbo-frame { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 100svh; align-content: start; }
+.faculty-detail-close { position: fixed; z-index: 4; top: 18px; left: max(24px, calc((100vw - 1440px) / 2 + 24px)); background: transparent; }
+.faculty-detail-close, .faculty-detail-nav, .faculty-detail-confirm { display: grid; place-items: center; min-width: 44px; min-height: 44px; color: var(--public-panel); background: transparent; text-decoration: none; }
+.faculty-detail-close { background: transparent; color: var(--public-dark); width: 44px; height: 44px; }
+.faculty-detail-close .public-icon { width: 24px; height: 24px; }
+.faculty-detail-stage { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 300px; padding: 72px 64px 40px; background: var(--public-panel); color: var(--public-accent); }
+.faculty-detail-nav { color: var(--public-dark); position: absolute; top: calc(50% - 22px); z-index: 2; }
+.faculty-detail-prev { left: 12px; }
+.faculty-detail-next { right: 12px; }
+.faculty-detail-product { min-width: 0; max-width: 100%; text-align: center; }
+.faculty-detail-product .faculty-monogram { font-size: 64px; }
+.faculty-detail-name { color: var(--public-muted); display: block; margin-top: 20px; text-align: center; font: 400 13px/1.5 var(--font-ui); }
+.faculty-detail-options { display: grid; justify-items: center; align-content: center; width: min(640px, 100%); margin-inline: auto; padding: 32px 20px max(48px, env(safe-area-inset-bottom)); gap: 24px; }
+.faculty-detail-options > turbo-frame { display: contents; }
+.faculty-detail-dots { display: none; }
+.faculty-detail-courses, .faculty-detail-groups, .faculty-detail-schedules { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; }
+.faculty-detail-courses > a, .faculty-detail-groups > a, .faculty-detail-schedules > a, .faculty-detail-schedules > span { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; padding: 12px; border: 0; background: transparent; color: var(--public-muted); text-decoration: none; font: 500 14px/1.5 var(--font-ui); }
+.faculty-detail-courses > a, .faculty-detail-groups > a { font-size: 20px; color: var(--public-dark); }
+.faculty-detail-courses > a.is-active { background: transparent; color: var(--public-accent); box-shadow: inset 0 -2px var(--public-accent); }
+.faculty-detail-groups > a.is-active { background: transparent; color: var(--public-accent); box-shadow: inset 0 -2px var(--public-accent); }
+.faculty-detail-courses > a:hover, .faculty-detail-groups > a:hover { color: var(--public-accent); }
+.faculty-detail-courses > a.is-active:hover { color: var(--public-accent); }
+.faculty-detail-schedules { padding-top: 16px; border-top: 1px solid var(--public-line); }
+.faculty-detail-schedules > a, .faculty-detail-schedules > span { font-size: 12px; }
+.faculty-detail-schedules > a.is-active { color: var(--public-dark); text-decoration: underline; text-underline-offset: 6px; }
+.faculty-detail-schedules > span { opacity: .6; }
+.faculty-detail-confirm { width: 72px; min-height: 52px; justify-self: end; margin-top: 8px; background: var(--public-accent); }
+.faculty-detail-confirm:hover { background: var(--public-dark); }
+.faculty-page .lookup-status { max-width: 440px; margin: 64px auto; color: var(--public-muted); font: 400 14px/1.6 var(--font-ui); text-align: center; }
+@media (min-width: 760px) {
+  .faculty-scene { width: min(1248px, calc(100% - 80px)); padding-block: 40px; }
+  .faculty-grid { gap: 20px; }
+  .faculty-card { flex-basis: 240px; min-height: 320px; padding: 28px; gap: 28px; }
+  .faculty-monogram { font-size: 64px; }
+  .faculty-card-label { min-height: 42px; font-size: 14px; }
+  .faculty-detail > turbo-frame { grid-template-columns: minmax(0, .65fr) minmax(0, 1.35fr); align-content: stretch; }
+  .faculty-detail-stage { min-height: 100svh; padding-inline: 64px; }
+  .faculty-detail-product .faculty-monogram { font-size: 48px; color: var(--public-muted); }
+  .faculty-detail-options { padding: 80px 40px; gap: 32px; }
+  .faculty-detail-courses > a { font-size: 28px; color: var(--public-dark); }
+  .faculty-detail-groups > a { font-size: 36px; font-weight: 600; color: var(--public-dark); min-width: 64px; }
+  .faculty-detail-name { max-width: 320px; font-size: 14px; }
+}
+@media (min-width: 1150px) { .faculty-monogram { font-size: 72px; } .faculty-detail-product .faculty-monogram { font-size: 56px; } }
+@media (max-height: 600px) and (max-width: 759px) { .faculty-detail-stage { min-height: 200px; padding-top: 64px; } .faculty-detail-product .faculty-monogram { font-size: 44px; } .faculty-detail-name { margin-top: 12px; } }
+@media (prefers-reduced-motion: reduce) { .faculty-detail { transition: none; } }
+
+@media (min-width: 821px) { .faculty-detail-close { left: max(40px, calc((100vw - 1440px) / 2 + 40px)); } }
+
+/* An opened faculty starts with the course; deeper links keep their selection. */
+.faculty-detail.awaiting-course .faculty-detail-groups,
+.faculty-detail.awaiting-course #faculty_schedules { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .faculty-detail { transition-duration: 360ms, 0s; }
+  .faculty-detail.is-open { transition-delay: 0s; }
+  .public-page .faculty-detail .faculty-detail-groups > a, .public-page .faculty-detail .faculty-detail-schedules > a { animation: none; }
+}
+.faculty-detail-options { min-height: max(360px, calc(100svh - 300px)); }
+@media (min-width: 760px) { .faculty-detail-options { min-height: 100svh; } }
+@media (max-height: 600px) and (max-width: 759px) {
+  .faculty-detail-options { min-height: max(320px, calc(100svh - 200px)); }
+}
+
+.public-page .faculty-card:hover .faculty-product { transform: none; }
+.faculty-card .faculty-card-label { transition: color 180ms ease; }

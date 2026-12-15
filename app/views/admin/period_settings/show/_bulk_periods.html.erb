@@ -1,0 +1,35 @@
+<details class="period-bulk">
+  <summary>Настроить период для нескольких групп</summary>
+  <% if @bulk_groups_result&.failure? %>
+    <p role="alert">Не удалось загрузить группы всех факультетов. <%= link_to "Повторить", request.fullpath %></p>
+  <% elsif @bulk_groups.empty? %>
+    <p>В выбранном семестре группы не найдены.</p>
+  <% else %>
+    <%= form_with url: admin_batch_operation_periods_path, method: :post, data: { controller: "bulk-period-groups choice-filter" }, class: "period-bulk__form" do %>
+      <%= hidden_field_tag :faculty_id, @faculty_id %><%= hidden_field_tag :semester_id, @semester_id %><%= hidden_field_tag :group_id, @group_id %>
+      <p>Выберите группы разных факультетов и курсов. Существующие даты выбранного вида периода будут обновлены.</p>
+      <label>Поиск группы или факультета <input type="search" placeholder="Название группы или факультета" autocomplete="off" data-choice-filter-target="input" data-action="input->choice-filter#filter input->bulk-period-groups#search"></label>
+      <div class="period-bulk__groups">
+        <% @bulk_groups.group_by { |group| group[:faculty_id].to_i }.sort.each do |faculty_id, groups| %>
+          <% faculty = @faculties.find { |item| item[:id].to_i == faculty_id }; faculty_label = faculty&.dig(:name).presence || faculty&.dig(:short_name).presence || "Факультет" %>
+          <details><summary><%= faculty_label %> · <%= groups.size %></summary>
+            <label><input type="checkbox" data-bulk-period-groups-target="faculty" data-faculty="<%= faculty_id %>" data-action="change->bulk-period-groups#toggleFaculty"> Выбрать все группы факультета</label>
+            <% groups.group_by { |group| group[:course].to_i }.sort.each do |course, course_groups| %>
+              <fieldset><legend><%= course.positive? ? "#{course} курс" : "Другие группы" %></legend>
+                <label><input type="checkbox" data-bulk-period-groups-target="course" data-faculty="<%= faculty_id %>" data-course="<%= course %>" data-action="change->bulk-period-groups#toggleCourse"> Выбрать курс</label>
+                <div class="period-bulk__choices"><% course_groups.sort_by { |group| group[:display_name].to_s }.each do |group| %>
+                  <label data-choice-filter-target="option" data-choice-filter-text="<%= "#{group[:display_name]} #{faculty_label} #{course} курс" %>"><%= check_box_tag "bulk_group_ids[]", group[:group_semester_id], false, id: "bulk-period-group-#{group[:group_semester_id]}", data: { bulk_period_groups_target: "group", faculty: faculty_id, course: course, action: "change->bulk-period-groups#sync" } %> <span><%= group[:display_name] %></span></label>
+                <% end %></div>
+              </fieldset>
+            <% end %>
+          </details>
+        <% end %>
+      </div>
+      <p data-choice-filter-target="empty" hidden>Группы не найдены. Выбранные группы сохранены.</p>
+      <label>Вид периода <%= select_tag :period_kind, options_for_select([["Учебный семестр", "semester"], ["Лекционная неделя", "lecture_week"], ["Зачётная неделя", "credit_week"], ["Экзаменационная сессия", "exam_session"]]) %></label>
+      <label>Начало <%= date_field_tag :start_date, nil, required: true %></label>
+      <label>Конец <%= date_field_tag :end_date, nil, required: true %></label>
+      <button type="submit" class="admin-primary">Сохранить для выбранных групп</button>
+    <% end %>
+  <% end %>
+</details>

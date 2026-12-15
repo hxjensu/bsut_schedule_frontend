@@ -1,0 +1,65 @@
+<% content_for :back_path, "/" %>
+<% content_for :title, t("teacher_search.title") %>
+<% content_for :search_mode, "teacher" %>
+
+<main class="entity-search-main">
+  <%= form_with url: teacher_path, method: :get, html: { class: "entity-search-form", role: "search",
+        data: { controller: "entity-search", action: "input->entity-search#submitSoon" } } do %>
+    <label class="sr-only" for="teacherSearchInput"><%= t("entity_search.label") %></label>
+    <span class="entity-search-icon" aria-hidden="true"><%= public_icon(:search) %></span>
+    <input id="teacherSearchInput" class="entity-search-input" type="search" name="query"
+           autocomplete="off" value="<%= @page.query %>"
+           placeholder="<%= t("teacher_search.placeholder") %>"
+           data-entity-search-target="input" data-turbo-permanent="true">
+    <button class="entity-search-clear<%= " is-visible" if @page.query.present? %>" type="button"
+            aria-label="<%= t("entity_search.clear") %>"
+            data-entity-search-target="clear" data-action="entity-search#clear"><%= public_icon(:close) %></button>
+  <% end %>
+
+  <% if @page.failed? %>
+    <%= render "shared/region_error", retry_path: request.fullpath %>
+  <% else %>
+    <% if @page.stale? %>
+      <%= render "shared/stale_banner", cached_at: @page.cached_at %>
+    <% end %>
+
+    <% if @page.empty? %>
+      <div class="entity-search-empty" role="status">
+        <p class="entity-search-empty-label"><%= t("teacher_search.empty") %></p>
+      </div>
+    <% else %>
+      <section class="entity-card-grid" aria-live="polite">
+        <% @page.teachers.each_with_index do |teacher, index| %>
+          <%= link_to teacher_detail_path(teacher.id), class: "entity-card teacher-entity-card" do %>
+            <span class="entity-card-index"><%= format("%02d", (@page.page - 1) * 12 + index + 1) %></span>
+            <span class="teacher-card-name"><%= teacher.display_name %></span>
+            <% if teacher.post_name.present? %>
+              <span class="teacher-card-department"><%= teacher.post_name %></span>
+            <% end %>
+            <span class="entity-card-arrow" aria-hidden="true"><%= public_icon(:arrow) %></span>
+          <% end %>
+        <% end %>
+      </section>
+    <% end %>
+
+    <%# Rendered outside the empty check on purpose: paging past the last
+        result page yields an empty page whose only value is a way back, so
+        Prev must still be reachable even when this page itself is empty. %>
+    <% if @page.prev_page? || @page.next_page? %>
+      <nav class="entity-pagination" aria-label="<%= t("entity_search.pagination_aria") %>">
+        <% if @page.prev_page? %>
+          <%= link_to public_icon(:back), teacher_path(query: @page.query.presence, page: @page.page - 1),
+                class: "entity-page-arrow", aria: { label: t("entity_search.prev") } %>
+        <% else %>
+          <span class="entity-page-arrow" aria-hidden="true"><%= public_icon(:back) %></span>
+        <% end %>
+        <% if @page.next_page? %>
+          <%= link_to public_icon(:next), teacher_path(query: @page.query.presence, page: @page.page + 1),
+                class: "entity-page-arrow", aria: { label: t("entity_search.next") } %>
+        <% else %>
+          <span class="entity-page-arrow" aria-hidden="true"><%= public_icon(:next) %></span>
+        <% end %>
+      </nav>
+    <% end %>
+  <% end %>
+</main>

@@ -1,0 +1,58 @@
+version: 1
+language: ru
+purpose: Compare Solr with the current PostgreSQL search without changing production routing.
+judging:
+  top_k: 5
+  metrics:
+    - known_item_rank
+    - judged_top5_usefulness
+    - p95_latency_ms
+    - index_freshness_seconds
+  scale: "0 = irrelevant, 1 = partially useful, 2 = directly useful"
+queries:
+  - id: exact_teacher_name
+    text: "Иванов Иван Иванович"
+    entity: teacher
+    expected: "Exact teacher appears in the first result."
+  - id: teacher_partial_name
+    text: "Иванов"
+    entity: teacher
+    expected: "All visible Ivanov variants are searchable without a submit button."
+  - id: subject_morphology
+    text: "математический анализ"
+    entity: subject
+    expected: "Inflected Russian forms match the same discipline."
+  - id: subject_abbreviation
+    text: "матан"
+    entity: subject
+    expected: "Configured abbreviation matches the canonical discipline when present."
+  - id: transliteration
+    text: "Ivanov"
+    entity: teacher
+    expected: "Transliteration behavior is recorded as supported or explicitly deferred."
+  - id: room_number
+    text: "204"
+    entity: room
+    expected: "Room number results are ranked ahead of unrelated text matches."
+  - id: building_room
+    text: "главный 204"
+    entity: room
+    expected: "Building and room number constraints narrow the result set."
+  - id: punctuation
+    text: "Иванов, И. И."
+    entity: teacher
+    expected: "Punctuation does not prevent a known teacher match."
+  - id: typo
+    text: "математическический анализ"
+    entity: subject
+    expected: "Typo tolerance is measured; do not assume acceptance without a score."
+  - id: empty
+    text: "несуществующий объект"
+    entity: any
+    expected: "Empty state is returned without leaking unauthorized records."
+evaluation_rules:
+  - Use anonymized records and stable document IDs.
+  - Record authorization scope for every expected result.
+  - Run each query at least 20 times after warm-up and report p50/p95.
+  - Compare the same query set against PostgreSQL before considering adoption.
+  - Keep PostgreSQL authoritative and define a fallback before any production route change.

@@ -1,0 +1,48 @@
+<%# Mobile is a different information design, not a squeezed table: a sticky
+    day strip, a "what is happening right now" glance card, then a vertical
+    agenda. Day switching is a real link (?day=mon..sat), so it works with no
+    JavaScript, exactly like the record pages' day switcher. %>
+<% page = local_assigns.fetch(:page) %>
+<% schedule = page.schedule %>
+<section class="mobile-schedule" aria-label="<%= t("schedule.mobile_aria") %>">
+  <% unless schedule.day_mode? %>
+    <div class="mobile-day-tabs" aria-label="<%= t("schedule.day_selector_aria") %>">
+      <% schedule.days.each do |date| %>
+        <% index = Policies::WeekWindow.weekday_index(date) %>
+        <% classes = ["mobile-day-tab"] %>
+        <% classes << "is-active" if date == schedule.mobile_day %>
+        <% classes << "is-today" if date == page.today %>
+        <% tab_attrs = { class: classes.join(" ") } %>
+        <% tab_attrs["aria-current"] = "page" if date == schedule.mobile_day %>
+        <%= link_to url_for(request.query_parameters.merge(day: Policies::WeekWindow::WEEKDAY_CODES[index - 1])),
+                    **tab_attrs do %>
+          <strong><%= t("schedule.weekdays_short.#{index}") %></strong>
+          <time datetime="<%= date.iso8601 %>"><%= date.strftime("%d") %></time>
+          <% if date == page.today %><small><%= t("schedule.today") %></small><% end %>
+          <% page.glances.each_key do |filter| %>
+            <% changes = schedule.events.count { |event| event.date == date.iso8601 && (event.added? || event.removed?) && page.visibility_for(event).split.include?(filter) } %>
+            <% if changes.positive? %>
+              <%= tag.small t("schedule.day_changes", count: changes), class: "mobile-day-changes", hidden: filter != page.subgroup, data: { subgroup_visible: filter } %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="mobile-agenda">
+    <% schedule.mobile_events.each do |event| %>
+      <%= render "schedules/agenda_event", page: page, event: event %>
+    <% end %>
+
+    <% empty_for = page.mobile_empty_for %>
+    <% if empty_for.present? %>
+      <% empty_attrs = { class: "mobile-empty", "data-subgroup-visible" => empty_for } %>
+      <% empty_attrs["hidden"] = "hidden" unless empty_for.split(" ").include?(page.subgroup) %>
+      <div <%= tag.attributes(empty_attrs) %>>
+        <strong><%= t("schedule.dash") %></strong>
+        <span><%= t("schedule.day_empty") %></span>
+      </div>
+    <% end %>
+  </div>
+</section>

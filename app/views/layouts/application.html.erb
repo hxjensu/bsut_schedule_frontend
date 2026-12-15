@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <title><%= content_for(:title) || t("app.title") %></title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#FFFFFF">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "public_ui", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "brand_fonts", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <%# body_class is additive: only the two record pages (teacher/room show)
+      set it, so every other page's <body> markup is byte-for-byte unchanged. %>
+  <%# Built as an attribute hash rather than as conditional ERB fragments placed
+      inside the tag itself. That earlier form ended without its closing angle
+      bracket, so the parser read the following header element as attributes of
+      body: body inherited class="site-header" and with it min-height 88px
+      instead of 100svh, which silently unpinned the footer on every page.
+      Assembling the attributes first makes that failure impossible. %>
+  <% body_classes = ["public-page", content_for(:body_class), (content_for(:search_mode).present? ? "entity-search-page" : nil)].compact %>
+  <% body_attrs = { "data-controller" => "dialog" } %>
+  <% body_attrs["class"] = body_classes.join(" ") if body_classes.any? %>
+  <% body_attrs["data-search-mode"] = content_for(:search_mode) if content_for(:search_mode).present? %>
+  <body <%= tag.attributes(body_attrs) %>>
+    <%= render "shared/site_header", back_path: content_for(:back_path) %>
+    <%= yield %>
+    <%= render "shared/auth_dialog" %>
+    <%= yield :dialogs %>
+  </body>
+</html>

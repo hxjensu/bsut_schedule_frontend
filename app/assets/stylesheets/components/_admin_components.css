@@ -1,0 +1,377 @@
+/* Small primitives shared by administrator workspaces. */
+.admin-page__header,
+.schedule-topbar {
+  min-height: 82px;
+  padding: 18px 24px;
+  background: var(--admin-paper);
+  border-bottom: 1px solid var(--admin-line);
+}
+
+.admin-page__header h1,
+.schedule-topbar h1 {
+  color: var(--admin-ink);
+  font-family: var(--admin-display);
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 32px;
+  letter-spacing: -.03em;
+}
+
+.admin-body :where(.admin-primary, .workload-primary, .schedule-primary) {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--admin-space-2);
+  padding: 0 var(--admin-space-4);
+  border: 1px solid var(--admin-velvet);
+  border-radius: 4px;
+  color: var(--admin-paper);
+  background: var(--admin-velvet);
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.admin-body :where(.admin-primary, .workload-primary, .schedule-primary):hover {
+  background: #632f3d;
+}
+
+.admin-body :where(input, select, textarea) {
+  border-radius: 4px;
+}
+
+.admin-body textarea {
+  height: auto;
+}
+
+/* Shared administrator controls. Keep the selector broad enough to cover
+   existing ERB partials while excluding native checkboxes and radios. */
+.admin-body :where(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  box-sizing: border-box;
+  height: var(--admin-control);
+  min-height: var(--admin-control);
+  border: 1px solid var(--admin-line-strong);
+  border-radius: var(--admin-radius-sm);
+  background: var(--admin-paper);
+  transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
+}
+
+.admin-body :where(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), select, textarea):hover {
+  border-color: var(--admin-ink);
+}
+
+.admin-body :where(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), select, textarea):focus {
+  border-color: var(--admin-velvet);
+  box-shadow: 0 0 0 3px rgba(75, 38, 47, .12);
+  outline: 0;
+}
+
+.admin-body :where(button, [type="submit"], [type="button"], .admin-primary, .admin-secondary, .admin-button--quiet) {
+  box-sizing: border-box;
+  height: var(--admin-control);
+  min-height: var(--admin-control);
+  border-radius: var(--admin-radius-sm);
+  font-weight: 800;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease, color 150ms ease, transform 150ms ease;
+}
+
+.admin-body :where(button, [type="submit"], [type="button"], a):active {
+  transform: translateY(1px);
+}
+
+.admin-body :where(.admin-secondary, .workload-secondary, .admin-button--quiet) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--admin-control);
+  padding-inline: 16px;
+  color: var(--admin-ink);
+  border: 1px solid var(--admin-line-strong);
+  background: var(--admin-paper);
+  text-decoration: none;
+}
+
+.admin-body :where(.admin-secondary, .workload-secondary, .admin-button--quiet):hover,
+.admin-body :where(.admin-secondary, .workload-secondary, .admin-button--quiet):focus-visible {
+  border-color: var(--admin-velvet);
+  color: var(--admin-velvet);
+  background: var(--admin-surface-soft);
+}
+
+.admin-body :where(.admin-danger, .workload-danger, .workload-row__delete, .resource-delete-form button, .period-editor-card__delete) {
+  color: var(--admin-danger);
+  border-color: rgba(180, 57, 47, .28);
+  background: rgba(180, 57, 47, .04);
+}
+
+.admin-body :where(.admin-danger, .workload-danger, .workload-row__delete, .resource-delete-form button, .period-editor-card__delete):hover,
+.admin-body :where(.admin-danger, .workload-danger, .workload-row__delete, .resource-delete-form button, .period-editor-card__delete):focus-visible {
+  color: var(--paper);
+  border-color: var(--admin-danger);
+  background: var(--admin-danger);
+}
+
+.admin-body .admin-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.admin-sheet {
+  width: min(560px, calc(100vw - 32px));
+  max-width: none;
+  max-height: min(860px, calc(100svh - 32px));
+  margin: auto 24px auto auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--admin-line);
+  border-radius: var(--admin-radius);
+  color: var(--admin-ink);
+  background: var(--admin-paper);
+  box-shadow: -18px 0 48px rgba(21, 19, 17, .16);
+}
+
+.admin-sheet::backdrop {
+  background: rgba(21, 19, 17, .34);
+}
+
+.admin-sheet__header,
+.admin-sheet__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+}
+
+.admin-sheet__header {
+  border-bottom: 1px solid var(--admin-line);
+}
+
+.admin-sheet__header h2 {
+  margin: 0;
+  font-family: var(--admin-display);
+  font-size: 18px;
+  line-height: 26px;
+}
+
+.admin-sheet__close {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border: 1px solid var(--admin-line);
+  border-radius: var(--admin-radius-sm);
+  color: var(--admin-ink);
+  background: transparent;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.admin-sheet__body {
+  max-height: calc(100svh - 180px);
+  padding: 20px;
+  overflow-y: auto;
+}
+
+/* Keep the action reachable while a long sheet form is being reviewed. */
+.admin-body .admin-sheet__body > :where(.resource-form, .account-password-generator) > input[type="submit"] {
+  position: sticky;
+  bottom: -20px;
+  z-index: 1;
+  align-self: flex-end;
+  margin-top: 4px;
+  box-shadow: 0 -8px 16px rgba(255, 255, 255, .92);
+}
+
+.admin-sheet__footer {
+  justify-content: flex-end;
+  border-top: 1px solid var(--admin-line);
+}
+
+.admin-sheet__dirty-prompt {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: color-mix(in srgb, var(--admin-paper) 88%, transparent);
+}
+
+.admin-sheet__dirty-card {
+  width: min(420px, 100%);
+  padding: 24px;
+  border: 1px solid var(--admin-line);
+  border-radius: 6px;
+  background: var(--admin-paper);
+  box-shadow: 0 16px 36px rgba(21, 19, 17, .18);
+}
+
+.admin-sheet__dirty-card h3 {
+  margin: 0;
+  font-family: var(--admin-display);
+  font-size: 18px;
+  line-height: 26px;
+}
+
+.admin-sheet__dirty-card p {
+  margin: 8px 0 20px;
+  color: var(--admin-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.admin-sheet__dirty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-sheet__dirty-actions button {
+  min-height: 40px;
+  padding-inline: 14px;
+}
+
+/* Turbo forms announce pending work and keep duplicate submissions disabled. */
+.admin-body form[aria-busy="true"] :where(button[type="submit"], input[type="submit"]) {
+  cursor: wait;
+}
+
+.admin-form-spinner {
+  width: 14px;
+  height: 14px;
+  display: inline-block;
+  margin-inline: 8px;
+  vertical-align: -2px;
+  border: 2px solid var(--admin-velvet);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: admin-form-spin 700ms linear infinite;
+}
+
+@keyframes admin-form-spin {
+  to { transform: rotate(1turn); }
+}
+
+turbo-progress-bar {
+  height: 3px;
+  background: var(--admin-velvet, var(--velvet));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-body *,
+  .admin-body *::before,
+  .admin-body *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+
+  .admin-form-spinner {
+    animation: none;
+    border-right-color: currentColor;
+  }
+}
+
+@media (max-width: 680px) {
+  .admin-sheet {
+    width: calc(100vw - 16px);
+    max-height: calc(100svh - 16px);
+    margin: auto 8px 8px;
+  }
+
+  .admin-sheet__header,
+  .admin-sheet__body,
+  .admin-sheet__footer {
+    padding-inline: 16px;
+  }
+}
+
+.admin-body .admin-choice-list {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.admin-body .admin-choice-list legend {
+  margin-bottom: 6px;
+  color: var(--admin-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.admin-body .admin-choice-list__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.admin-body .admin-choice-list--catalog .admin-choice-list__options,
+.admin-body .operations-context .admin-choice-list__options {
+  max-height: 176px;
+  overflow-y: auto;
+  align-content: flex-start;
+  padding: 2px;
+  border: 1px solid var(--admin-line);
+  background: var(--admin-panel);
+}
+
+.admin-body .admin-choice {
+  position: relative;
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  cursor: pointer;
+}
+
+.admin-body .admin-choice input {
+  position: absolute;
+  opacity: 0;
+}
+
+.admin-body .admin-choice span {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  padding: 0 10px;
+  border: 1px solid var(--admin-line);
+  border-radius: var(--admin-radius-sm);
+  color: var(--admin-ink);
+  background: var(--admin-paper);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.admin-body .admin-choice input:checked + span {
+  color: var(--admin-paper);
+  border-color: var(--admin-velvet);
+  background: var(--admin-velvet);
+}
+
+.admin-body .admin-choice input:focus-visible + span {
+  outline: 2px solid var(--admin-velvet);
+  outline-offset: 2px;
+}
+
+.admin-body :where(.admin-feedback, .schedule-flash, .workload-flash) {
+  padding: 13px 24px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+@media (max-width: 680px) {
+  .admin-page__header,
+  .schedule-topbar {
+    padding-inline: 16px;
+  }
+}

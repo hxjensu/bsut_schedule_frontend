@@ -1,0 +1,42 @@
+<article class="lesson-transfer-grid">
+  <header><label class="lesson-transfer-grid__date"><span class="sr-only"><%= side == :left ? "Первая дата" : "Вторая дата" %></span><%= date_field_tag(side == :left ? :left_date : :right_date, date, form: "lesson-transfer-context-form", required: true, data: { lesson_transfer_drag_target: side == :left ? "leftDate" : "rightDate", action: "change->lesson-transfer-drag#applyDates" }) %></label><% if events.any? { |event| !%w[cancelled moved_out].include?(event[:state]) && event[:status] != "cancelled" } %><button type="button" class="admin-button--quiet" data-action="lesson-transfer-drag#selectDay" data-date="<%= date.iso8601 %>">Выбрать занятия дня</button><% end %></header>
+  <div class="builder-table-wrap" role="region" aria-label="Расписание на <%= date.strftime("%d.%m.%Y") %> с горизонтальной прокруткой" tabindex="0">
+    <table class="builder-table">
+      <thead><tr><th scope="col">Время</th><th scope="col">Занятие</th></tr></thead>
+      <tbody>
+        <% slots.each do |slot| %>
+          <% slot_events = events.select { |event| event[:time_slot_id].to_i == slot[:id].to_i } %>
+          <tr>
+            <th scope="row"><%= slot[:call_number] %><small><%= [slot[:start_time], slot[:end_time]].map { |time| time.to_s[/\d{2}:\d{2}/] }.compact.join("–") %></small></th>
+            <td class="lesson-transfer-cell <%= "has-events" if slot_events.any? %>"
+                data-action="click->lesson-transfer-drag#editCell dragenter->lesson-transfer-drag#enter dragover->lesson-transfer-drag#over dragleave->lesson-transfer-drag#leave drop->lesson-transfer-drag#drop"
+                data-lesson-transfer-drag-date-value="<%= date.iso8601 %>"
+                data-lesson-transfer-drag-time-slot-value="<%= slot[:id] %>">
+              <div class="lesson-transfer-cell__events"><% slot_events.each do |event| %>
+                <% event_label = event[:subject_short_name].presence || event[:subject_name] %>
+                <% cancelled = ["cancelled", "moved_out"].include?(event[:state]) || event[:status] == "cancelled" %>
+                <div class="lesson-transfer-event-card <%= "is-cancelled" if cancelled %> <%= "is-moved" if %w[moved_in holiday_makeup].include?(event[:state]) %>">
+                  <% unless cancelled %>
+                    <label class="lesson-transfer-select"><input type="checkbox" data-lesson-transfer-drag-target="selection" data-action="change->lesson-transfer-drag#toggleSelection" data-event-id="<%= event[:id] %>" data-event-date="<%= date.iso8601 %>" data-event-time-slot="<%= slot[:id] %>" data-event-label="<%= event_label %>"><span>Выбрать для переноса</span></label>
+                    <button type="button" class="lesson-transfer-event" draggable="true" data-assignment-choices="<%= assignment_choices(event).to_json %>" data-event-state="<%= event[:state] %>" data-original-date="<%= event[:original_date] if %w[moved_in holiday_makeup].include?(event[:state]) %>" data-original-time="<%= event[:original_time] %>" data-event-id="<%= event[:id] %>" data-event-date="<%= date.iso8601 %>" data-event-time-slot="<%= slot[:id] %>" data-event-label="<%= event_label %>" data-action="dragstart->lesson-transfer-drag#start dragend->lesson-transfer-drag#finish click->lesson-transfer-drag#edit"><strong><%= event_label %></strong><span><%= event[:activity_type_name] %> · <%= [event[:room_name], event[:room_number]].compact_blank.join(" ").presence || "Аудитория не указана" %></span><% if %w[moved_in holiday_makeup].include?(event[:state]) %><small><%= event[:original_date].to_s == date.iso8601 ? "Изменено на эту дату" : "Перенесено с #{event[:original_date]}#{event[:original_time].present? ? ", #{event[:original_time]}" : ""}" %></small><% end %></button>
+                    <button type="button" class="lesson-transfer-revert" data-action="lesson-transfer-drag#cancelLesson" data-event-id="<%= event[:id] %>" data-event-date="<%= date.iso8601 %>">Отменить на эту дату</button>
+                    <% if %w[moved_in holiday_makeup].include?(event[:state]) && event[:transfer_id].present? %>
+                      <%= form_with url: admin_lesson_transfer_revert_path(id: event[:transfer_id]), method: :delete,
+                                    data: { turbo_confirm: "Вернуть занятие «#{event_label}» на исходную дату #{event[:original_date]}?" } do %>
+                        <%= hidden_field_tag :semester_id, params[:semester_id] %><%= hidden_field_tag :faculty_id, params[:faculty_id] %><%= hidden_field_tag :group_semester_id, params[:group_semester_id] %><%= hidden_field_tag :left_date, params[:left_date] %><%= hidden_field_tag :right_date, params[:right_date] %>
+                        <button type="submit" class="lesson-transfer-revert" aria-label="Вернуть занятие «<%= event_label %>» на <%= event[:original_date] %>">Вернуть</button>
+                      <% end %>
+                    <% end %>
+                  <% else %>
+                    <div class="lesson-transfer-event lesson-transfer-event--cancelled"><strong><%= event_label %></strong><span><%= event[:state] == "moved_out" ? "Перенесено на #{event[:new_date]}" : "Занятие отменено на эту дату" %></span><% if event[:reason].present? || event[:transfer_reason].present? %><small><%= event[:reason].presence || event[:transfer_reason] %></small><% end %></div>
+                    <% if event[:transfer_id].present? %><%= form_with url: admin_lesson_transfer_revert_path(id: event[:transfer_id]), method: :delete, data: { turbo_confirm: "Вернуть занятие в исходное расписание?" } do %><% { semester_id: params[:semester_id], faculty_id: params[:faculty_id], group_semester_id: params[:group_semester_id], left_date: params[:left_date], right_date: params[:right_date] }.each do |key, value| %><%= hidden_field_tag key, value %><% end %><button type="submit" class="lesson-transfer-revert">Вернуть</button><% end %><% end %>
+                  <% end %>
+                </div>
+              <% end %></div>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</article>

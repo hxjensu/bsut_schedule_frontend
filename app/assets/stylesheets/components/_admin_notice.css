@@ -1,0 +1,107 @@
+.notice-page { flex: 1; min-width: 0; padding: 24px; background: var(--admin-panel); }
+.notice-context, .notice-report, .notice-state.is-large { border: 1px solid var(--line-soft); background: var(--paper); }
+.notice-context > header, .notice-report > header { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 16px 18px; border-bottom: 1px solid var(--line-soft); }
+.notice-context h2, .notice-report h2 { margin: 0; font-size: 18px; }
+.notice-context > header span, .notice-report > header span { display: block; margin-top: 5px; color: var(--admin-muted); font-size: 10px; }
+.notice-search { display: grid; grid-template-columns: 130px minmax(0, 520px); align-items: center; gap: 12px; padding: 16px 18px; border-bottom: 1px solid var(--line-soft); }
+.notice-search > label, .notice-step > strong, .notice-selection > span { color: var(--admin-muted); font-size: 9px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.notice-search > div { display: flex; min-width: 0; }
+.notice-search input { flex: 1; min-width: 0; min-height: 40px; padding: 0 11px; border: 1px solid var(--line-soft); border-radius: 0; }
+.notice-search button, .notice-report__actions button { min-height: 40px; padding: 0 14px; color: var(--paper); border: 1px solid var(--velvet); background: var(--velvet); font-size: 10px; font-weight: 800; cursor: pointer; }
+.notice-search button:focus-visible, .notice-report__actions button:focus-visible, .notice-page a:focus-visible { outline: 3px solid var(--almond); outline-offset: 2px; }
+.notice-teachers, .notice-rail, .notice-periods { display: flex; gap: 7px; overflow-x: auto; }
+.notice-rail, .notice-periods, .notice-teachers { min-width: 0; }
+.notice-teachers { flex-wrap: wrap; max-height: 148px; padding: 14px 18px; border-bottom: 1px solid var(--line-soft); overflow-y: auto; }
+.notice-teachers a, .notice-rail a, .notice-periods a { flex: 0 0 auto; padding: 9px 11px; color: var(--ink); border: 1px solid var(--line-soft); text-decoration: none; font-size: 10px; font-weight: 700; }
+.notice-teachers a.is-active, .notice-rail a.is-active, .notice-periods a.is-active { color: var(--paper); border-color: var(--velvet); background: var(--velvet); }
+.notice-selection { display: grid; gap: 5px; padding: 13px 18px; color: var(--paper); background: var(--ink); }
+.notice-selection strong { font-size: 13px; }
+.notice-step { display: grid; grid-template-columns: 130px minmax(0, 1fr); align-items: start; gap: 12px; padding: 14px 18px; border-top: 1px solid var(--line-soft); }
+.notice-step > * { min-width: 0; }
+.notice-step > strong { padding-top: 10px; }
+.notice-state { display: grid; gap: 5px; padding: 14px 18px; color: var(--admin-muted); border-bottom: 1px solid var(--line-soft); font-size: 10px; }
+.notice-state strong { color: var(--ink); font-size: 13px; }
+.notice-state.is-error { color: var(--danger); background: rgba(155, 39, 67, .06); }
+.notice-state.is-large { min-height: 260px; place-content: center; justify-items: center; margin-top: 16px; text-align: center; }
+.notice-state a { margin-top: 8px; color: var(--velvet); font-weight: 800; }
+.notice-report { margin-top: 16px; }
+.notice-report__actions { display: flex; align-items: center; gap: 10px; }
+.notice-report__actions > span { min-width: 34px; min-height: 34px; display: grid !important; place-items: center; margin: 0 !important; color: var(--ink) !important; border: 1px solid var(--line-soft); font-weight: 800; }
+.notice-report__actions button:disabled { cursor: not-allowed; opacity: .45; }
+.notice-table-wrap { overflow-x: auto; }
+.notice-table-wrap:focus-visible { outline: 2px solid var(--velvet); outline-offset: 2px; }
+.notice-table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 11px; }
+.notice-table th { padding: 11px 13px; color: var(--admin-muted); background: var(--admin-panel); border-bottom: 1px solid var(--line-soft); text-align: left; font-size: 9px; letter-spacing: .07em; text-transform: uppercase; }
+.notice-table td { padding: 13px; border-bottom: 1px solid rgba(21,19,17,.13); vertical-align: top; }
+
+@media screen and (max-width: 680px) {
+  .notice-page { padding: 14px; }
+  .notice-context > header, .notice-report > header { min-height: 0; align-items: start; padding: 14px; }
+  .notice-context > header, .notice-report > header { flex-direction: column; }
+  .notice-report__actions { width: 100%; flex-wrap: wrap; }
+  .notice-search, .notice-step { grid-template-columns: 1fr; }
+  .notice-step > strong { padding-top: 0; }
+  /* Keep the report table's columns and header semantics intact on narrow screens. */
+  .notice-table-wrap { overflow-x: auto; overscroll-behavior-inline: contain; }
+  .notice-table { min-width: 760px; }
+}
+
+@media print {
+  @page notice { size: A4 portrait; margin: 14mm; }
+  .admin-notice-page { page: notice; color: #000; background: #fff; }
+  .admin-notice-page .admin-sidebar, .admin-notice-page .notice-screen-only { display: none !important; }
+  .admin-notice-page .admin-shell, .admin-notice-page .admin-main { display: block !important; min-height: 0; }
+  .notice-page { padding: 0; background: #fff; }
+  .notice-report { margin: 0; border: 0; }
+  .notice-report > header { padding: 0 0 14px; border: 0; }
+  .notice-table-wrap { overflow: visible; }
+  .notice-table { min-width: 0; font-size: 10pt; }
+  .notice-table thead { display: table-header-group; }
+  .notice-table tr { break-inside: avoid; }
+  .notice-report > header { break-after: avoid; }
+  .notice-table th, .notice-table td { padding: 6px 7px; border: 1px solid #888; }
+}
+/* The job page keeps a long export from turning into a duplicate submission. */
+.admin-notice-page .notice-export-status { max-width: 680px; margin: 28px auto; padding: 36px; border: 1px solid var(--admin-line); border-radius: var(--admin-radius); background: var(--admin-paper); box-shadow: var(--admin-shadow-sm); }
+.admin-notice-page .notice-export-status h2 { margin: 0 0 12px; font-family: var(--admin-display); font-size: 24px; }
+.admin-notice-page .notice-export-status > p:not(.admin-kicker) { max-width: 52ch; color: var(--admin-muted); font-size: 15px; line-height: 1.6; }
+.admin-notice-page .notice-export-status > a { margin-top: 16px; }
+.admin-notice-page .notice-export-status__files { margin-top: 24px; }
+.admin-notice-page .notice-export-status__files summary { cursor: pointer; font-weight: 800; }
+.admin-notice-page .notice-export-status__files li { margin: 10px 0; }
+.admin-notice-page .notice-export-status__files a { color: var(--admin-velvet); font-weight: 700; }
+.admin-notice-page .notice-export-status__loader { width: 40px; height: 40px; margin-top: 24px; border: 4px solid rgba(75, 38, 47, .16); border-top-color: var(--admin-velvet); border-radius: 50%; animation: notice-export-spin 900ms linear infinite; }
+@keyframes notice-export-spin { to { transform: rotate(360deg); } }
+
+/* B06 Notice alignment: retain the report's print schema while sharing the
+   compact header, labels and action sizing used by the other workspaces. */
+.admin-body .notice-page { padding: 24px 32px 36px; }
+.admin-body .notice-context > header,
+.admin-body .notice-report > header { min-height: 58px; padding: 14px 18px; }
+.admin-body .notice-context h2,
+.admin-body .notice-report h2 { font-size: 18px; line-height: 24px; }
+.admin-body .notice-search > label,
+.admin-body .notice-step > strong,
+.admin-body .notice-selection > span { font-size: 12px; line-height: 16px; letter-spacing: .04em; }
+.admin-body .notice-search input,
+.admin-body .notice-search button,
+.admin-body .notice-report__actions button { min-height: 40px; font-size: 14px; line-height: 20px; }
+.admin-body .notice-teachers a,
+.admin-body .notice-rail a,
+.admin-body .notice-periods a { min-height: 40px; display: inline-flex; align-items: center; padding-inline: 12px; font-size: 14px; line-height: 20px; }
+.admin-body .notice-step { padding-block: 12px; }
+
+@media screen and (max-width: 680px) {
+  .admin-body .notice-page { padding: 16px 14px 28px; }
+  .admin-body .notice-context > header,
+  .admin-body .notice-report > header { padding: 14px; }
+}
+
+@media print {
+  .admin-notice-page .admin-skip-link { display: none !important; }
+  .admin-notice-page .notice-screen-only { display: none !important; }
+  .admin-body.admin-notice-page .notice-page { padding: 0; }
+  .admin-body.admin-notice-page .notice-report > header { min-height: 0; padding: 0 0 10px; }
+  .admin-body.admin-notice-page .notice-table th,
+  .admin-body.admin-notice-page .notice-table td { padding: 5px 7px; }
+}

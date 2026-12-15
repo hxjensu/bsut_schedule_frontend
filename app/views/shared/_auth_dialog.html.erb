@@ -1,0 +1,35 @@
+<div class="dialog" data-dialog-target="panel" data-dialog-name="auth"
+     aria-hidden="true" data-action="click->dialog#closeOnBackdrop">
+  <section class="dialog__panel" role="dialog" aria-modal="true" aria-label="<%= t("auth.title") %>">
+    <button class="dialog__close" type="button" aria-label="<%= t("auth.close") %>" data-action="dialog#close"><%= public_icon(:close) %></button>
+
+    <% if signed_in? %>
+      <p class="dialog__account"><%= current_account.email %></p>
+      <% if current_account.staff? %>
+        <%= link_to t("auth.admin_panel"), admin_root_path, class: "dialog__action" %>
+      <% elsif current_account.teacher? %>
+        <%= link_to t("teacher.title"), teacher_workspace_path, class: "dialog__action" %>
+      <% end %>
+      <%= form_with url: session_path, method: :delete, class: "dialog__form" do %>
+        <button class="dialog__submit" type="submit"><%= t("auth.sign_out") %></button>
+      <% end %>
+    <% else %>
+      <% if flash[:alert].present? %>
+        <p class="dialog__error" role="alert"><%= flash[:alert] %></p>
+      <% end %>
+      <%# ^ styled with --danger, an invented token: the reference mockup has
+          no error state to port a colour from. %>
+      <%= form_with url: session_path, method: :post, class: "dialog__form" do %>
+        <label class="dialog__field">
+          <span class="sr-only"><%= t("auth.login") %></span>
+          <input class="dialog__input" type="text" name="email" placeholder="<%= t("auth.login") %>" autocomplete="username" required>
+        </label>
+        <label class="dialog__field">
+          <span class="sr-only"><%= t("auth.password") %></span>
+          <input class="dialog__input" type="password" name="password" placeholder="<%= t("auth.password") %>" autocomplete="current-password" required>
+        </label>
+        <button class="dialog__submit" type="submit"><%= t("auth.submit") %></button>
+      <% end %>
+    <% end %>
+  </section>
+</div>

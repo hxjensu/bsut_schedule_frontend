@@ -1,0 +1,164 @@
+/* Excel import workspace. Scoped so public pages and other admin tables retain their geometry. */
+.admin-body .excel-imports-page {
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+  background: var(--admin-paper);
+}
+
+.admin-body .excel-imports-page__header {
+  width: auto;
+  max-width: none;
+  margin: 0;
+}
+
+.excel-imports-page__context {
+  margin: 12px 0 0;
+  color: var(--admin-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.excel-drop-zone {
+  min-height: 180px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+  padding: 28px;
+  border: 1px dashed var(--admin-line);
+  border-radius: 6px;
+  background: var(--admin-panel);
+  transition: border-color .16s ease, background .16s ease;
+}
+
+.excel-imports-page.is-dragging .excel-drop-zone {
+  border-color: var(--admin-velvet);
+  background: color-mix(in srgb, var(--admin-almond) 38%, var(--admin-paper));
+}
+
+.excel-drop-zone__icon {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--admin-velvet);
+  border-radius: 50%;
+  color: var(--admin-paper);
+  background: var(--admin-velvet);
+  font-size: 28px;
+  line-height: 1;
+}
+
+.excel-drop-zone h2,
+.excel-imports-table-card h2 {
+  margin: 0;
+  font-family: var(--admin-display);
+  font-size: 18px;
+  line-height: 26px;
+}
+
+.excel-drop-zone p,
+.excel-imports-table-card__heading > p,
+.excel-imports-page__toolbar p {
+  margin: 6px 0 0;
+  color: var(--admin-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.excel-drop-zone__state {
+  grid-column: 2;
+  min-height: 20px;
+  color: var(--admin-velvet);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.excel-drop-zone__state.is-error { color: var(--admin-danger); }
+
+.excel-imports-page__toolbar,
+.excel-imports-table-card__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.excel-imports-page__toolbar button {
+  min-height: var(--admin-compact-control);
+  flex: 0 0 auto;
+  padding-inline: 12px;
+  font-size: 13px;
+}
+
+.excel-imports-table-card {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--admin-line);
+  border-radius: 6px;
+  background: var(--admin-paper);
+}
+
+.excel-imports-table-card__heading { margin-bottom: 14px; }
+.excel-imports-table-card__heading > p { margin: 0; text-align: right; font-size: 12px; }
+.excel-imports-table-wrap { overflow-x: auto; }
+
+.excel-imports-table {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.excel-imports-table th,
+.excel-imports-table td {
+  padding: 13px 12px;
+  border-bottom: 1px solid var(--admin-line);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.excel-imports-table th {
+  color: var(--admin-muted);
+  background: var(--admin-panel);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.excel-imports-table td:first-child { min-width: 200px; overflow-wrap: anywhere; }
+.excel-imports-table td:nth-child(2) { min-width: 150px; overflow-wrap: anywhere; }
+.excel-imports-table tr:last-child td { border-bottom: 0; }
+.excel-imports-table form { margin: 0; }
+.excel-imports-table button { min-height: var(--admin-compact-control); padding-inline: 12px; font-size: 13px; }
+
+.excel-import-status {
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  padding: 0 8px;
+  border: 1px solid var(--admin-line);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.excel-import-status.is-uploaded,
+.excel-import-status.is-processing { color: var(--admin-velvet); background: rgba(238, 211, 186, .45); }
+.excel-import-status.is-processed,
+.excel-import-status.is-completed { color: #28603a; background: rgba(55, 131, 75, .1); }
+.excel-import-status.is-failed { color: var(--admin-danger); background: rgba(180, 57, 47, .08); }
+
+@media (max-width: 680px) {
+  .admin-body .excel-imports-page { padding: 18px 16px; }
+  .excel-drop-zone { grid-template-columns: 1fr; padding: 22px; }
+  .excel-drop-zone__state { grid-column: auto; }
+  .excel-imports-page__toolbar,
+  .excel-imports-table-card__heading { align-items: flex-start; flex-direction: column; }
+  .excel-imports-table-card__heading > p { text-align: left; }
+}

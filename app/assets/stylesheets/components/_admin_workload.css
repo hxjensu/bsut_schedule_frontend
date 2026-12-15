@@ -1,0 +1,298 @@
+.workload-page { flex: 1; min-width: 0; padding: 24px; background: var(--admin-panel); }
+.workload-flash { margin: 0; padding: 11px 24px; color: var(--paper); background: var(--danger); font-size: 12px; font-weight: 700; }
+.workload-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.workload-modes a { min-height: 92px; display: grid; align-content: center; gap: 6px; padding: 18px 20px; color: var(--ink); border: 1px solid var(--line-soft); background: var(--paper); text-decoration: none; }
+.workload-modes a.is-active { color: var(--paper); border-color: var(--velvet); background: var(--velvet); box-shadow: inset 5px 0 var(--almond); }
+.workload-modes strong { font-size: 14px; }
+.workload-modes span { color: var(--admin-muted); font-size: 10px; line-height: 1.45; }
+.workload-modes .is-active span { color: rgba(255,255,255,.72); }
+.workload-context, .workload-results, .workload-editor { margin-top: 16px; border: 1px solid var(--line-soft); background: var(--paper); }
+.workload-context > header, .workload-results > header, .workload-editor > header { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px 18px; border-bottom: 1px solid var(--line-soft); }
+.workload-context h2, .workload-results h2, .workload-editor h2 { margin: 0; font-size: 17px; }
+.workload-editor > header > div > span { display: block; margin-top: 5px; color: var(--admin-muted); font-size: 10px; }
+.workload-editor > header > a { color: var(--ink); text-decoration: none; font-size: 25px; }
+.workload-context__grid { display: grid; grid-template-columns: minmax(0, 1fr); }
+.workload-context__block { min-width: 0; padding: 16px 18px; border-bottom: 1px solid var(--line-soft); }
+.workload-context__block:last-child { border-bottom: 0; }
+.workload-context__block > strong, .workload-search-box > label { display: block; margin-bottom: 9px; color: var(--admin-muted); font-size: 9px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.workload-link-rail, .workload-link-list { display: flex; gap: 6px; overflow-x: auto; }
+.workload-link-list { flex-wrap: wrap; max-height: 86px; overflow-y: auto; }
+.workload-link-rail a, .workload-link-list a { flex: 0 0 auto; padding: 8px 10px; color: var(--ink); border: 1px solid var(--line-soft); text-decoration: none; font-size: 10px; font-weight: 700; }
+.workload-link-rail a.is-active, .workload-link-list a.is-active { color: var(--paper); border-color: var(--velvet); background: var(--velvet); }
+.workload-teacher-search { padding: 16px 18px; border-top: 1px solid var(--line-soft); background: var(--admin-panel); }
+.workload-teacher-search form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; max-width: 680px; }
+.workload-teacher-search label { grid-column: 1 / -1; color: var(--admin-muted); font-size: 9px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.workload-teacher-search input { min-width: 0; min-height: 40px; padding: 0 11px; border: 1px solid var(--line-soft); border-radius: 4px; }
+.workload-teacher-search button { min-height: 40px; padding: 0 14px; color: var(--paper); border: 1px solid var(--velvet); background: var(--velvet); font-size: 10px; font-weight: 800; cursor: pointer; }
+.workload-teacher-search > p { margin: 9px 0 0; color: var(--admin-muted); font-size: 11px; }
+.workload-teacher-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 7px; max-height: 210px; margin: 12px 0 0; padding: 0; overflow-y: auto; list-style: none; }
+.workload-teacher-results a { display: block; min-width: 0; padding: 10px 11px; color: var(--ink); border: 1px solid var(--line-soft); background: var(--paper); text-decoration: none; }
+.workload-teacher-results a.is-active { color: var(--paper); border-color: var(--velvet); background: var(--velvet); }
+.workload-teacher-results strong, .workload-teacher-results small { display: block; }
+.workload-teacher-results small { margin-top: 3px; color: var(--admin-muted); font-size: 10px; }
+.workload-teacher-results a.is-active small { color: rgba(255,255,255,.72); }
+.workload-teacher-selected { margin: 12px 0 0; color: var(--admin-muted); font-size: 11px; }
+.workload-teacher-selected strong { color: var(--ink); }
+.workload-group-filter { display: flex; align-items: end; gap: 12px; padding: 14px 18px; border-top: 1px solid var(--line-soft); }
+.workload-group-filter fieldset, .workload-choice-grid, .workload-radio-list { min-width: 0; display: flex; flex-wrap: wrap; gap: 7px; margin: 0; padding: 0; border: 0; }
+.workload-radio-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 260px; overflow-y: auto; }
+.workload-group-filter legend, .workload-choice-grid legend, .workload-radio-list legend { width: 100%; margin-bottom: 7px; color: var(--admin-muted); font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
+.workload-group-filter label, .workload-choice-grid label, .workload-radio-list label { min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 9px 11px; border: 1px solid rgba(21,19,17,.16); cursor: pointer; font-size: 11px; line-height: 1.35; }
+.workload-group-filter .workload-choice-search, .workload-choice-grid .workload-choice-search { width: 100%; min-height: 0; display: block; padding: 0; border: 0; cursor: default; }
+.workload-group-filter .workload-choice-search input, .workload-choice-grid .workload-choice-search input { width: 100%; min-height: 40px; box-sizing: border-box; padding: 0 10px; border: 1px solid var(--admin-line); background: var(--admin-paper); }
+.workload-group-filter label:has(input:checked), .workload-choice-grid label:has(input:checked), .workload-radio-list label:has(input:checked) { border-color: var(--velvet); background: rgba(238,211,186,.45); }
+.workload-group-filter input, .workload-choice-grid input, .workload-radio-list input { accent-color: var(--velvet); }
+.workload-group-filter button, .workload-search-box button, .workload-actions button { min-height: 34px; padding: 0 13px; color: var(--paper); border: 1px solid var(--velvet); background: var(--velvet); font-size: 10px; font-weight: 800; cursor: pointer; }
+.workload-results > header { align-items: start; }
+.workload-actions { display: flex; align-items: start; gap: 8px; }
+.workload-actions details { position: relative; }
+.workload-actions summary, .workload-primary { min-height: 34px; display: inline-flex; align-items: center; padding: 0 13px; color: var(--ink); border: 1px solid var(--line-soft); background: var(--paper); text-decoration: none; font-size: 10px; font-weight: 800; cursor: pointer; }
+.workload-actions details[open] form { position: absolute; z-index: 5; right: 0; top: 39px; width: min(300px, 80vw); padding: 13px; border: 1px solid var(--line-soft); background: var(--paper); box-shadow: 0 14px 30px rgba(21,19,17,.14); }
+.workload-actions details fieldset { display: grid; gap: 7px; margin: 0 0 10px; padding: 0; border: 0; }
+.workload-actions details label { display: flex; gap: 7px; font-size: 10px; }
+.workload-primary { color: var(--paper); border-color: var(--velvet); background: var(--velvet); }
+.workload-table-search { display: grid; grid-template-columns: auto minmax(0, 520px); align-items: center; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--line-soft); background: var(--admin-panel); }
+.workload-table-search > label { color: var(--admin-muted); font-size: 9px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+.workload-table-search > div { display: flex; min-width: 0; }
+.workload-table-search input { flex: 1; min-width: 0; min-height: 36px; padding: 0 10px; border: 1px solid var(--line-soft); border-radius: 4px; }
+.workload-table-search button, .workload-table-search a { min-height: 36px; display: inline-flex; align-items: center; padding: 0 12px; border: 1px solid var(--velvet); font-size: 10px; font-weight: 800; }
+.workload-table-search button { color: var(--paper); background: var(--velvet); cursor: pointer; }
+.workload-table-search a { color: var(--ink); border-left: 0; background: var(--paper); text-decoration: none; }
+.workload-table-wrap { overflow-x: auto; }
+.workload-table { width: 100%; min-width: 850px; border-collapse: collapse; font-size: 11px; }
+.workload-table th { padding: 11px 13px; text-align: left; color: var(--admin-muted); background: var(--admin-panel); border-bottom: 1px solid var(--line-soft); font-size: 9px; text-transform: uppercase; letter-spacing: .07em; }
+.workload-table td { padding: 13px; border-bottom: 1px solid rgba(21,19,17,.13); vertical-align: top; }
+.workload-table tr.is-open { background: rgba(238,211,186,.3); box-shadow: inset 3px 0 var(--velvet); }
+.workload-table td strong, .workload-table td span, .workload-table td small { display: block; }
+.workload-table td span, .workload-table td small { margin-top: 4px; color: var(--admin-muted); font-size: 9px; line-height: 1.4; }
+.workload-table td a { display: inline-block; margin-top: 7px; color: var(--velvet); font-size: 10px; font-weight: 800; }
+.workload-pagination { min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 9px 14px; color: var(--admin-muted); font-size: 10px; }
+.workload-pagination > div { display: flex; align-items: center; gap: 12px; }
+.workload-pagination a { color: var(--velvet); font-weight: 800; }
+.workload-pagination strong { color: var(--ink); }
+.workload-empty { min-height: 180px; display: grid; place-content: center; justify-items: center; gap: 8px; padding: 30px; text-align: center; }
+.workload-empty.is-large { min-height: 360px; margin-top: 16px; border: 1px solid var(--line-soft); background: var(--paper); }
+.workload-empty strong { font-size: 16px; }
+.workload-empty span, .workload-muted { color: var(--admin-muted); font-size: 10px; line-height: 1.5; }
+.workload-editor { position: fixed; z-index: 40; inset: 0 0 0 auto; width: min(520px, 100vw); display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); margin: 0; overflow-y: auto; border: 0; border-left: 1px solid var(--line-soft); background: var(--paper); box-shadow: -18px 0 48px rgba(21,19,17,.16); }
+.workload-editor__note { margin: 0; padding: 13px 18px; color: var(--admin-muted); background: var(--admin-panel); border-bottom: 1px solid var(--line-soft); font-size: 10px; line-height: 1.55; }
+.workload-editor__form { display: grid; gap: 18px; padding: 18px; }
+.workload-choice-grid { max-height: 160px; overflow-y: auto; }
+.workload-choice-grid label span strong, .workload-choice-grid label span small { display: block; }
+.workload-choice-grid label span small { margin-top: 2px; color: var(--admin-muted); font-size: 8px; }
+.workload-radio-list label span strong, .workload-radio-list label span small { display: block; }
+.workload-radio-list label span small { margin-top: 3px; color: var(--admin-muted); font-size: 9px; }
+.assignment-picker__search { grid-column: 1 / -1; display: block !important; padding: 0 !important; border: 0 !important; }
+.assignment-picker__search input { width: 100%; min-height: 40px; padding: 0 10px; border: 1px solid var(--line-soft); border-radius: 4px; }
+.assignment-picker__status { grid-column: 1 / -1; color: var(--admin-muted); font-size: 11px; }
+.assignment-picker [draggable="true"] { cursor: grab; }
+.assignment-picker [draggable="true"]:active, .assignment-picker [draggable="true"].is-dragging { cursor: grabbing; opacity: .6; }
+.workload-search-box { padding: 18px; border-bottom: 1px solid var(--line-soft); }
+.workload-search-box > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.workload-search-box input { min-width: 0; min-height: 38px; padding: 0 11px; border: 1px solid var(--line-soft); border-right: 0; border-radius: 4px 0 0 4px; }
+.workload-number-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 180px)); gap: 12px; }
+.workload-number-fields label span { display: block; margin-bottom: 6px; color: var(--admin-muted); font-size: 9px; font-weight: 800; text-transform: uppercase; }
+.workload-number-fields input { width: 100%; min-height: 38px; padding: 0 10px; border: 1px solid var(--line-soft); border-radius: 4px; }
+.workload-editor__form > .workload-primary { width: max-content; min-height: 40px; border: 0; cursor: pointer; }
+.workload-wish-text { display: grid; gap: 7px; color: var(--ink); font-size: 11px; font-weight: 800; }
+.workload-wish-text textarea { width: 100%; min-height: 130px; padding: 11px 12px; border: 1px solid var(--line-soft); border-radius: 4px; color: var(--ink); background: var(--paper); font: inherit; font-weight: 500; line-height: 1.5; resize: vertical; }
+
+@media (max-width: 900px) {
+  .workload-context__grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 680px) {
+  .workload-page { padding: 14px; }
+  .workload-modes { grid-template-columns: 1fr; }
+  .workload-modes a { min-height: 74px; }
+  .workload-context > header, .workload-results > header, .workload-editor > header { min-height: 0; align-items: start; padding: 14px; }
+  .workload-results > header { display: grid; }
+  .workload-actions { flex-wrap: wrap; }
+  .workload-table-search { grid-template-columns: 1fr; }
+  .workload-group-filter { align-items: stretch; flex-direction: column; }
+  .workload-table-wrap { overflow-x: auto; border-top: 1px solid var(--line-soft); }
+  .workload-table-wrap::before { content: "Прокрутите таблицу по горизонтали, чтобы увидеть все столбцы"; display: block; padding: 8px 14px; color: var(--admin-muted); background: var(--admin-panel); font-size: 11px; }
+  .workload-table { min-width: 850px; }
+  .workload-table th, .workload-table td { padding: 11px 10px; }
+  .workload-number-fields { grid-template-columns: 1fr; }
+  .workload-radio-list { grid-template-columns: 1fr; }
+  .workload-editor { width: 100vw; box-shadow: none; }
+}
+
+/* A committed context becomes a single readable band. The full selectors
+   remain available on demand, so changing scope never loses the catalog or
+   its search state. */
+.admin-body .workload-context-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+  background: var(--admin-surface-soft);
+  border-bottom: 1px solid var(--admin-line);
+}
+.admin-body .workload-context-summary strong {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 20px;
+}
+.admin-body .workload-context-editor { min-width: max-content; }
+.admin-body .workload-context-editor > summary {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 12px;
+  color: var(--admin-velvet);
+  border: 1px solid var(--admin-line-strong);
+  border-radius: var(--admin-radius-sm);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 800;
+  list-style: none;
+}
+.admin-body .workload-context-editor > summary::-webkit-details-marker { display: none; }
+.admin-body .workload-context-editor > summary:hover,
+.admin-body .workload-context-editor > summary:focus-visible { color: var(--admin-paper); border-color: var(--admin-velvet); background: var(--admin-velvet); }
+.admin-body .workload-context-editor__body { margin-top: 2px; }
+@media (max-width: 680px) {
+  .admin-body .workload-context-summary { align-items: flex-start; flex-direction: column; padding: 14px; }
+  .admin-body .workload-context-editor { width: 100%; }
+  .admin-body .workload-context-editor > summary { width: 100%; justify-content: center; box-sizing: border-box; }
+}
+
+/* Workload surface: make context, results and editing feel like one calm
+   workbench while retaining the existing table and assignment flow. */
+.admin-body .workload-page {
+  padding: 28px 38px 44px;
+  background: var(--admin-panel);
+}
+
+.admin-body .workload-modes { gap: 14px; margin-bottom: 22px; }
+.admin-body .workload-modes a {
+  min-height: 112px;
+  padding: 22px;
+  border-color: var(--admin-line);
+  border-radius: var(--admin-radius);
+  box-shadow: var(--admin-shadow-sm);
+}
+
+.admin-body .workload-modes a:hover,
+.admin-body .workload-modes a:focus-visible { border-color: var(--admin-velvet); transform: translateY(-1px); }
+.admin-body .workload-modes strong { font-size: 15px; }
+.admin-body .workload-modes span { font-size: 11px; }
+
+.admin-body .workload-context,
+.admin-body .workload-results {
+  margin-top: 22px;
+  border-color: var(--admin-line);
+  border-radius: var(--admin-radius);
+  box-shadow: var(--admin-shadow-sm);
+  overflow: hidden;
+}
+
+.admin-body .workload-context > header,
+.admin-body .workload-results > header {
+  min-height: 86px;
+  padding: 20px 24px;
+  border-color: var(--admin-line);
+}
+
+.admin-body .workload-context h2,
+.admin-body .workload-results h2 { font-size: 20px; letter-spacing: -.025em; }
+.admin-body .workload-context__block { padding: 20px 24px; border-color: var(--admin-line); }
+.admin-body .workload-link-rail,
+.admin-body .workload-link-list { gap: 8px; }
+.admin-body .workload-link-rail a,
+.admin-body .workload-link-list a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 14px;
+  border-radius: var(--admin-radius-sm);
+  font-size: 12px;
+}
+
+.admin-body .workload-teacher-search,
+.admin-body .workload-table-search { padding: 20px 24px; border-color: var(--admin-line); }
+.admin-body .workload-teacher-search input,
+.admin-body .workload-teacher-search button,
+.admin-body .workload-table-search input,
+.admin-body .workload-table-search button,
+.admin-body .workload-table-search a { min-height: 44px; }
+.admin-body .workload-teacher-results { gap: 10px; margin-top: 16px; }
+.admin-body .workload-teacher-results a { padding: 14px; border-radius: var(--admin-radius-sm); }
+.admin-body .workload-group-filter { gap: 16px; padding: 20px 24px; border-color: var(--admin-line); }
+.admin-body .workload-group-filter label,
+.admin-body .workload-choice-grid label,
+.admin-body .workload-radio-list label { min-height: 48px; padding: 11px 13px; border-radius: var(--admin-radius-sm); }
+
+.admin-body .workload-actions { gap: 10px; }
+.admin-body .workload-actions summary,
+.admin-body .workload-primary,
+.admin-body .workload-secondary { min-height: 44px; padding-inline: 16px; border-radius: var(--admin-radius-sm); }
+.admin-body .workload-actions details[open] form { top: 50px; border-color: var(--admin-line); border-radius: var(--admin-radius); box-shadow: var(--admin-shadow-md); }
+.admin-body .workload-table th { padding: 14px 16px; font-size: 10px; }
+.admin-body .workload-table td { padding: 17px 16px; font-size: 12px; }
+.admin-body .workload-table td span, .admin-body .workload-table td small { font-size: 10px; }
+.admin-body .workload-table td a { min-height: 36px; display: inline-flex; align-items: center; margin-top: 0; }
+.workload-row-actions { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; }
+.admin-body .workload-actions > .workload-primary { font-size: 14px; }
+.admin-body .workload-results > header { align-items: center; }
+.admin-body .workload-export-menu form { display: grid; gap: 12px; }
+.admin-body .workload-pagination { min-height: 64px; padding-inline: 20px; font-size: 11px; }
+.admin-body .workload-editor { width: min(560px, 100vw); border-left-color: var(--admin-line); box-shadow: -20px 0 48px rgba(21,19,17,.14); }
+.admin-body .workload-editor > header { min-height: 86px; padding: 20px 24px; border-color: var(--admin-line); }
+.admin-body .workload-editor__form { gap: 20px; padding: 24px; }
+.admin-body .workload-search-box { padding: 20px 24px; border-color: var(--admin-line); }
+.admin-body .workload-number-fields input,
+.admin-body .assignment-picker__search input { min-height: 44px; }
+.admin-body .workload-editor__form > .workload-primary { min-height: 48px; padding-inline: 20px; }
+.admin-body .workload-editor__form > .workload-primary {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  box-shadow: 0 -10px 18px rgba(255, 254, 250, .94);
+}
+
+@media (max-width: 680px) {
+  .admin-body .workload-page { padding: 18px 14px 28px; }
+  .admin-body .workload-modes a { min-height: 88px; padding: 18px; }
+  .admin-body .workload-context > header,
+  .admin-body .workload-results > header { padding: 18px; }
+  .admin-body .workload-context__block,
+  .admin-body .workload-teacher-search,
+  .admin-body .workload-table-search,
+  .admin-body .workload-group-filter { padding-inline: 18px; }
+  .admin-body .workload-actions { width: 100%; }
+  .admin-body .workload-actions > * { flex: 1 1 auto; }
+}
+
+/* Final B01 authority: compact context and controls after legacy page rules. */
+.admin-body .workload-page { padding: 16px 24px 24px; }
+.admin-body .workload-modes { gap: 10px; margin-bottom: 14px; }
+.admin-body .workload-modes a { min-height: 72px; padding: 14px 16px; }
+.admin-body .workload-context, .admin-body .workload-results { margin-top: 14px; }
+.admin-body .workload-context > header, .admin-body .workload-results > header { min-height: 58px; padding: 14px 18px; }
+.admin-body .workload-context h2, .admin-body .workload-results h2 { font-size: 18px; line-height: 24px; }
+.admin-body .workload-context__block { padding: 14px 18px; }
+.admin-body .workload-link-rail, .admin-body .workload-link-list { gap: 6px; }
+.admin-body .workload-link-rail a, .admin-body .workload-link-list a { min-height: 40px; padding-inline: 12px; }
+.admin-body .workload-teacher-search, .admin-body .workload-table-search, .admin-body .workload-group-filter { padding: 14px 18px; }
+.admin-body .workload-teacher-search input, .admin-body .workload-teacher-search button, .admin-body .workload-table-search input, .admin-body .workload-table-search button, .admin-body .workload-table-search a { min-height: 40px; }
+.admin-body .workload-group-filter label, .admin-body .workload-choice-grid label, .admin-body .workload-radio-list label { min-height: 40px; padding: 8px 10px; }
+.admin-body .workload-actions summary, .admin-body .workload-primary, .admin-body .workload-secondary { min-height: 40px; }
+.admin-body .workload-editor { width: min(500px, 100vw); }
+.admin-body .workload-editor > header { min-height: 58px; padding: 14px 18px; }
+.admin-body .workload-editor__form { gap: 16px; padding: 18px; }
+.admin-body .workload-search-box { padding: 14px 18px; }
+.admin-body .workload-number-fields input, .admin-body .assignment-picker__search input { min-height: 40px; }
+.admin-body .workload-editor__form > .workload-primary { min-height: 44px; }
+.admin-body .workload-page :where(button, input[type="submit"]) { font-size: 14px; }
+.admin-body .workload-group-filter label:not(.workload-choice-search) { font-size: 13px; }
+@media (max-width: 680px) {
+  .admin-body .workload-page { padding: 16px 14px 28px; }
+  .admin-body .workload-modes a { min-height: 72px; padding: 14px; }
+  .admin-body .workload-context > header, .admin-body .workload-results > header { padding: 14px; }
+  .admin-body .workload-context__block, .admin-body .workload-teacher-search, .admin-body .workload-table-search, .admin-body .workload-group-filter { padding-inline: 14px; }
+}

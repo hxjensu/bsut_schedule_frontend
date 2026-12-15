@@ -1,0 +1,50 @@
+<% planner_groups = @schedule.selected_groups.map { |group| group.merge(load_failed: @schedule.group_load_failure?(group[:id]), grid_failed: @schedule.group_grid_failure?(group[:id]), events: @schedule.events(group[:id]), loads: @schedule.load_entries(group[:id])) } %>
+<section class="day-planner" data-controller="day-planner" data-day-planner-data-value="<%= { groups: planner_groups, groupCatalog: @schedule.groups, facultyCatalog: @schedule.faculties, semesterId: @schedule.semester_id, canEditGroups: %w[super_admin faculty_admin].include?(current_account&.role), slots: @schedule.time_slots, weeks: @schedule.week_type_options, period: @schedule.period, url: admin_schedule_planner_path, catalog: admin_schedule_planner_catalog_path }.to_json %>" data-action="keydown@window->day-planner#key dragend@window->day-planner#dragEnd">
+  <button type="button" class="day-planner__load-toggle" data-action="day-planner#toggleLoads" aria-expanded="false">Показать нагрузку и фильтры</button>
+  <aside class="day-planner__loads" aria-label="Нагрузка выбранных групп">
+    <header><h2>Нагрузка</h2><span>Перетащите занятие в сетку</span></header>
+    <details class="day-planner__load-filter-disclosure" data-load-filters open data-action="toggle->day-planner#rememberLoadFilters"><summary>Фильтры нагрузки</summary><div class="day-planner__load-filters">
+      <label>Поиск нагрузки<input type="search" placeholder="Дисциплина, преподаватель, аудитория" data-action="input->day-planner#filterLoads" data-load-query></label>
+      <label>Факультет<select data-load-faculty data-action="change->day-planner#filterLoads"><option value="">Все факультеты</option><% @schedule.faculties.select { |faculty| planner_groups.any? { |group| group[:faculty_id] == faculty[:id] } }.each do |faculty| %><option value="<%= faculty[:id] %>"><%= faculty[:label] %></option><% end %></select></label>
+      <div class="day-planner__filter-pair"><label>Курс<select data-load-course data-action="change->day-planner#filterLoads"><option value="">Все</option><% planner_groups.map { |group| group[:course] }.uniq.sort.each do |course| %><option><%= course %></option><% end %></select></label><label>Вид занятия<select data-load-activity data-action="change->day-planner#filterLoads"><option value="">Все</option><% planner_groups.flat_map { |group| group[:loads].map { |entry| entry[:activity] } }.uniq.sort.each do |activity| %><option><%= activity %></option><% end %></select></label></div>
+      <label>Группа<select data-load-group data-action="change->day-planner#filterLoads"><option value="">Все группы</option><% planner_groups.each do |group| %><option value="<%= group[:id] %>"><%= group[:label] %></option><% end %></select></label>
+      <label class="day-planner__check"><input type="checkbox" data-load-remaining data-action="change->day-planner#filterLoads">Только с остатком часов</label>
+    </div>
+    </details>
+    <div class="day-planner__load-list">
+      <% planner_groups.each do |group| %>
+        <details open data-load-section data-group-id="<%= group[:id] %>"><summary><%= group[:label] %><small><%= group[:loads].size %> записей</small></summary>
+          <% group[:loads].each do |entry| %>
+            <article class="day-planner__load <%= 'is-complete' if entry[:complete] %>" draggable="<%= !entry[:complete] %>" data-load-id="<%= entry[:id] %>" data-group-id="<%= group[:id] %>" data-action="dragstart->day-planner#startLoad">
+              <button class="day-planner__load-pick" type="button" data-action="day-planner#pickLoad" aria-label="Выбрать нагрузку: <%= entry[:subject] %>"><strong><%= entry[:subject] %></strong><span><%= entry[:activity] %></span><small><%= entry[:teachers] %></small><small><%= entry[:room_label] %></small><b><%= entry[:actual].to_i %>/<%= entry[:control].to_i %> ч. · осталось <%= entry[:remaining].to_i %></b></button>
+              <button type="button" class="day-planner__gear" data-action="day-planner#editLoad" aria-label="Изменить нагрузку: <%= entry[:subject] %>" title="Изменить нагрузку">⚙</button>
+            </article>
+          <% end %>
+          <% if group[:load_failed] %><p role="alert">Не удалось загрузить нагрузку. Обновите страницу.</p><% elsif group[:loads].empty? %><p>Нагрузка не задана.</p><% end %>
+        </details>
+      <% end %>
+      <p data-load-empty hidden>Ничего не найдено. Измените фильтры.</p>
+    </div>
+  </aside>
+  <section class="day-planner__schedule" aria-label="Расписание выбранных групп">
+    <header class="day-planner__toolbar"><nav aria-label="День недели"><% Presenters::Admin::ScheduleWorkspace::DAYS.each do |day, label| %><button type="button" data-day="<%= day %>" data-action="day-planner#changeDay" aria-pressed="<%= day == 1 %>"><%= label %></button><% end %></nav></header>
+    <details class="day-planner__view-options" open><summary>Фильтры отображения</summary><div class="day-planner__view-filters">
+      <label>Факультет<select data-view-faculty data-action="change->day-planner#filterGrid"><option value="">Все факультеты</option><% @schedule.faculties.select { |faculty| planner_groups.any? { |group| group[:faculty_id] == faculty[:id] } }.each do |faculty| %><option value="<%= faculty[:id] %>"><%= faculty[:label] %></option><% end %></select></label>
+      <label>Курс<select data-view-course data-action="change->day-planner#filterGrid"><option value="">Все курсы</option><% planner_groups.map { |group| group[:course] }.uniq.sort.each do |course| %><option value="<%= course %>"><%= course %> курс</option><% end %></select></label>
+      <label>Группа<input type="search" data-view-query placeholder="Найти группу" data-action="input->day-planner#filterGrid"></label>
+      <label>Групп на экране<select data-page-size data-action="change->day-planner#filterGrid"><option value="auto">По размеру экрана</option><option value="6">6</option><option value="10">10</option><option value="16">16</option></select></label>
+    </div>
+    </details>
+    <div class="day-planner__table-wrap" tabindex="0" role="region" aria-label="Сетка: строки — группы, столбцы — время">
+      <table class="day-planner__table"><caption data-day-title>Понедельник</caption><thead><tr><th scope="col">Группа</th><% @schedule.time_slots.each do |slot| %><th scope="col"><strong><%= slot[:call_number] %> пара</strong><span><%= slot[:label] %></span></th><% end %></tr></thead><tbody data-grid-body></tbody></table>
+    </div>
+    <footer class="day-planner__footer"><div><button type="button" data-action="day-planner#previousPage" aria-label="Предыдущие группы">Назад</button><span data-page-status></span><button type="button" data-action="day-planner#nextPage" aria-label="Следующие группы">Вперёд</button></div><div><button type="button" data-action="day-planner#editSelection">Редактировать выбранные</button><button type="button" class="day-planner__danger" data-action="day-planner#deleteSelection">Удалить выбранные</button></div></footer>
+    <p class="day-planner__hint">Ctrl + клик — выбор · Shift + клик — прямоугольник · Ctrl + перетаскивание — копия · треугольник — заполнение · Delete — удалить · Esc — закрыть</p>
+    <p class="day-planner__status" role="status" aria-live="polite" data-status></p>
+    <button type="button" class="day-planner__trash" hidden data-trash data-action="dragover->day-planner#overTrash drop->day-planner#dropTrash">Удалить выбранные занятия</button>
+  </section>
+  <dialog class="day-planner__editor" data-editor aria-labelledby="day-planner-editor-title" data-action="cancel->day-planner#cancelEditor">
+    <header><h2 id="day-planner-editor-title" data-editor-title></h2><button type="button" data-action="day-planner#closeEditor" aria-label="Закрыть редактор">×</button></header>
+    <form data-editor-form data-action="submit->day-planner#saveEditor"><div data-editor-body></div><p role="alert" data-editor-error></p><footer><button type="button" data-action="day-planner#closeEditor">Отмена</button><button type="submit" class="admin-primary">Сохранить</button></footer></form>
+  </dialog>
+</section>

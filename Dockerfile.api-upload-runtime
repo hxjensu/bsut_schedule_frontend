@@ -1,0 +1,6 @@
+FROM milk-api:holiday-calendar-local
+
+USER root
+RUN apt-get update -qq \
+    && apt-get install -y --no-install-recommends file \
+    && rm -rf /var/lib/apt/lists/*

@@ -1,0 +1,21 @@
+/*
+ * No reference equivalent -- the static mockup has no degraded-data state.
+ * Restyled with the reference palette (ink-faint caption text, velvet accent
+ * mark, soft hairline) so it reads as part of the same system.
+ */
+.stale-banner {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--ink-faint);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+
+.stale-banner__mark { color: var(--velvet); font-size: 14px; }

@@ -1,0 +1,14 @@
+<% active = local_assigns.fetch(:active).to_sym %>
+<% destinations = [
+  ["Периоды", :periods, admin_operations_path(calendar_context_params)],
+  ["Недели", :weeks, admin_week_calendar_path(calendar_context_params)],
+  ["Семестры", :semesters, admin_semesters_path(calendar_context_params)],
+  ["Бронирования аудиторий", :reservations, admin_room_reservations_path(calendar_context_params)],
+  ["Нерабочие дни", :holidays, admin_holidays_path(calendar_context_params)],
+  ["Переносы", :transfers, admin_transfers_path(calendar_context_params.merge(mode: "days"))]
+] %>
+<nav class="resource-switcher" aria-label="Разделы календаря" data-controller="admin-mobile-nav">
+  <% destinations.each do |label, key, path| %>
+    <%= link_to label, path, class: ("is-active" if active == key), aria: ({ current: "page" } if active == key), data: { turbo_frame: "_top" } %>
+  <% end %>
+</nav>

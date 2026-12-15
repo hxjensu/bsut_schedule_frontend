@@ -1,0 +1,32 @@
+<div class="dialog" data-dialog-target="panel" data-dialog-name="cookies"
+     aria-hidden="true" data-action="click->dialog#closeOnBackdrop">
+  <section class="dialog__panel" role="dialog" aria-modal="true" aria-label="<%= t("cookies.title") %>">
+    <button class="dialog__close" type="button" aria-label="<%= t("cookies.close") %>" data-action="dialog#close"><%= public_icon(:close) %></button>
+
+    <%= form_with url: consent_path, method: :post do %>
+      <div class="dialog__row">
+        <strong><%= t("cookies.necessary") %></strong>
+        <span class="dialog__badge" aria-label="<%= t("cookies.always_on") %>"><%= t("cookies.on") %></span>
+      </div>
+      <label class="dialog__row" for="functional_cookies">
+        <strong><%= t("cookies.functional") %></strong>
+        <span class="dialog__switch">
+          <input id="functional_cookies" type="checkbox" name="functional" value="1" <%= "checked" if cookie_consent.allows?(:functional) %>>
+          <span class="dialog__switch-track" aria-hidden="true"><span></span></span>
+        </span>
+      </label>
+      <label class="dialog__row" for="analytics_cookies">
+        <strong><%= t("cookies.analytics") %></strong>
+        <span class="dialog__switch">
+          <input id="analytics_cookies" type="checkbox" name="analytics" value="1" <%= "checked" if cookie_consent.allows?(:analytics) %>>
+          <span class="dialog__switch-track" aria-hidden="true"><span></span></span>
+        </span>
+      </label>
+
+      <div class="dialog__actions">
+        <button class="dialog__action" type="submit" name="functional" value="0"><%= t("cookies.necessary_only") %></button>
+        <button class="dialog__action dialog__action--primary" type="submit"><%= t("cookies.save") %></button>
+      </div>
+    <% end %>
+  </section>
+</div>

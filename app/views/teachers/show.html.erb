@@ -1,0 +1,53 @@
+<% content_for :back_path, teacher_path %>
+<% content_for :body_class, "teacher-record-page" %>
+
+<% if @page.found? %>
+  <% teacher = @page.teacher %>
+  <% content_for :title, teacher.display_name %>
+  <% record_number = format("TCH-%03d", teacher.id.to_i) %>
+
+  <main class="teacher-record-main">
+    <%= render "shared/record_sheet",
+          record_number: record_number,
+          record_name: teacher.display_name,
+          aria_label: t("record_sheet.teacher_aria_label"),
+          portrait_icon: :person,
+          fields: [
+            [t("record_sheet.fields.full_name"), teacher.display_name],
+            [t("record_sheet.fields.post"), teacher.post_name],
+            [t("record_sheet.fields.degree"), teacher.academic_degree_name],
+            [t("record_sheet.fields.title"), teacher.academic_title_name]
+          ] %>
+
+    <section class="teacher-schedule-section" aria-label="<%= t("record_sheet.teacher_schedule_aria_label") %>" data-controller="print">
+      <div class="teacher-schedule-toolbar">
+        <div class="teacher-schedule-person"><%= teacher.display_name %></div>
+        <%= render "shared/schedule_mode_selector", mode: @page.mode, date: @page.selected_date %>
+          <% if signed_in? %><button type="button" class="teacher-schedule-print" data-action="print#print"><%= t("schedule.print") %></button><% end %>
+        <% unless @page.day_mode? %>
+          <%= render "shared/week_selector", schedule: @page.schedule %>
+        <% end %>
+      </div>
+
+      <% if @page.schedule.failed? %>
+        <%= render "shared/region_error", retry_path: request.fullpath %>
+      <% else %>
+        <% if @page.schedule.stale? %>
+          <%= render "shared/stale_banner", cached_at: @page.schedule.cached_at %>
+        <% end %>
+
+        <% if @page.schedule.empty? %>
+          <p class="teacher-schedule-empty-state" role="status"><%= t("record_sheet.schedule_empty") %></p>
+        <% else %>
+          <%= render "shared/schedule_table", schedule: @page.schedule, exclude_teacher_id: teacher.id %>
+          <%= render "shared/schedule_mobile", schedule: @page.schedule, exclude_teacher_id: teacher.id %>
+        <% end %>
+      <% end %>
+    </section>
+  </main>
+<% else %>
+  <% content_for :title, t("record_sheet.teacher_not_found") %>
+  <main class="teacher-record-main">
+    <p class="entity-search-empty-label" role="status"><%= t("record_sheet.teacher_not_found") %></p>
+  </main>
+<% end %>

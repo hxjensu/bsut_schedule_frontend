@@ -1,0 +1,91 @@
+<%# GET /schedule?group=... -- the group timetable. Group mode only; see
+    SchedulesController. Every conditional shape on this page comes from
+    Presenters::GroupSchedule, never from a raw payload. %>
+<% content_for :back_path, group_path %>
+
+<%# Three states, checked most-specific first: a valid group whose requested
+    date has no period configured (200, its own copy and its own way out), a
+    normal renderable window, and an id upstream does not know (404). %>
+<% if @page.out_of_period? %>
+  <% content_for :title, t("schedule.out_of_period.title") %>
+  <%= render "schedules/out_of_period", page: @page %>
+<% elsif @page.found? %>
+  <% content_for :title, [@page.identity.presence, t("app.title")].compact.join(" · ") %>
+
+  <main class="schedule-main" aria-label="<%= t("schedule.page_aria") %>"
+        data-controller="schedule print" data-schedule-subgroup-value="<%= @page.subgroup %>">
+    <section class="schedule-controls" aria-label="<%= t("schedule.controls_aria") %>">
+      <div class="schedule-identity">
+        <span class="schedule-group-code"><%= @page.identity %></span>
+        <span class="schedule-kind"><%= [@page.semester_label, @page.period_label].compact.join(" · ") %></span>
+        <span class="schedule-range"><%= short_date(@page.schedule.days.first) %><% unless @page.day_mode? %>–<%= short_date(@page.schedule.days.last) %><% end %></span>
+      </div>
+
+      <details class="schedule-view-options">
+        <summary><%= t("schedule.options") %><%= public_icon(:next) %></summary>
+        <div class="schedule-view-options-body">
+          <%= render "shared/schedule_mode_selector", mode: @page.mode, date: @page.anchor_date %>
+          <% if signed_in? %><button type="button" class="schedule-print-button" data-action="print#print"><%= t("schedule.print") %></button><% end %>
+        </div>
+      </details>
+      <%= render "schedules/subgroup_selector", page: @page %>
+      <% unless @page.day_mode? %>
+        <%= render "shared/week_selector", schedule: @page.schedule %>
+      <% end %>
+
+      <%# Disabled at zero rather than hidden, so the control row keeps the
+          same shape whether or not this window has changes in it. %>
+      <% transfers_attrs = { class: "transfers-button", type: "button", "aria-haspopup" => "dialog" } %>
+      <% if @page.transfers.any? %>
+        <% transfers_attrs["data-action"] = "dialog#open" %>
+        <% transfers_attrs["data-dialog-name-param"] = "schedule-transfers" %>
+      <% else %>
+        <% transfers_attrs["disabled"] = "disabled" %>
+      <% end %>
+      <button <%= tag.attributes(transfers_attrs) %>>
+        <span><%= t("schedule.transfers.label") %></span>
+        <span class="transfers-count"><%= @page.transfers.size %></span>
+      </button>
+    </section>
+
+    <% if @page.schedule.failed? %>
+      <%# A real upstream failure must not render as "no classes this week" --
+          those mean different things and only one of them has a retry. %>
+      <%= render "shared/region_error", retry_path: request.fullpath %>
+    <% else %>
+      <% if @page.schedule.stale? %>
+        <%= render "shared/stale_banner", cached_at: @page.schedule.cached_at %>
+      <% end %>
+
+      <% if @page.schedule.empty? %>
+        <p class="schedule-empty-state" role="status"><%= t(@page.day_mode? ? "schedule.day_empty" : "schedule.empty") %></p>
+      <% else %>
+        <%= render "schedules/mobile_schedule", page: @page %>
+        <%= render "schedules/desktop_table", page: @page %>
+      <% end %>
+    <% end %>
+
+    <div class="schedule-legend" aria-hidden="true">
+      <span class="legend-added"><i></i><%= t("schedule.legend.added") %></span>
+      <span class="legend-removed"><i></i><%= t("schedule.legend.removed") %></span>
+    </div>
+  </main>
+
+  <%# Rendered through the layout's own page-dialog slot, so they sit beside
+      the shared dialogs and are owned by the same body-level Stimulus
+      controller: one dialog open at a time, one owner of the scroll lock,
+      Escape and backdrop click already handled. %>
+  <% content_for :dialogs do %>
+    <% @page.schedule.events.each do |event| %>
+      <%= render "schedules/event_dialog", page: @page, event: event %>
+    <% end %>
+    <% if @page.transfers.any? %>
+      <%= render "schedules/transfers_dialog", transfers: @page.transfers %>
+    <% end %>
+  <% end %>
+<% else %>
+  <% content_for :title, t("schedule.not_found") %>
+  <main class="schedule-main">
+    <p class="schedule-not-found" role="status"><%= t("schedule.not_found") %></p>
+  </main>
+<% end %>

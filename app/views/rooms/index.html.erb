@@ -1,0 +1,64 @@
+<% content_for :back_path, "/" %>
+<% content_for :title, t("room_search.title") %>
+<% content_for :search_mode, "room" %>
+
+<main class="entity-search-main">
+  <% if signed_in? %><p class="room-occupancy-link"><%= link_to "Проверить занятость нескольких аудиторий", room_occupancy_path %></p><% end %>
+  <%= form_with url: room_path, method: :get, html: { class: "entity-search-form", role: "search",
+        data: { controller: "entity-search", action: "input->entity-search#submitSoon" } } do %>
+    <label class="sr-only" for="roomSearchInput"><%= t("entity_search.label") %></label>
+    <span class="entity-search-icon" aria-hidden="true"><%= public_icon(:search) %></span>
+    <input id="roomSearchInput" class="entity-search-input" type="search" name="query"
+           autocomplete="off" value="<%= @page.query %>"
+           placeholder="<%= t("room_search.placeholder") %>"
+           data-entity-search-target="input" data-turbo-permanent="true">
+    <button class="entity-search-clear<%= " is-visible" if @page.query.present? %>" type="button"
+            aria-label="<%= t("entity_search.clear") %>"
+            data-entity-search-target="clear" data-action="entity-search#clear"><%= public_icon(:close) %></button>
+  <% end %>
+
+  <% if @page.failed? %>
+    <%= render "shared/region_error", retry_path: request.fullpath %>
+  <% else %>
+    <% if @page.stale? %>
+      <%= render "shared/stale_banner", cached_at: @page.cached_at %>
+    <% end %>
+
+    <% if @page.empty? %>
+      <div class="entity-search-empty" role="status">
+        <p class="entity-search-empty-label"><%= t("room_search.empty") %></p>
+      </div>
+    <% else %>
+      <section class="entity-card-grid" aria-live="polite">
+        <% @page.rooms.each do |room| %>
+          <%= link_to room_detail_path(room.id), class: "entity-card room-entity-card" do %>
+            <span class="room-card-number"><%= room.display_number %></span>
+            <span class="room-card-type">
+              <%= [room.room_type_name, (t("room_search.building", number: room.building_number) if room.building_number.present?)].compact.join(" · ") %>
+            </span>
+          <% end %>
+        <% end %>
+      </section>
+    <% end %>
+
+    <%# Rendered outside the empty check on purpose: paging past the last
+        result page yields an empty page whose only value is a way back, so
+        Prev must still be reachable even when this page itself is empty. %>
+    <% if @page.prev_page? || @page.next_page? %>
+      <nav class="entity-pagination" aria-label="<%= t("entity_search.pagination_aria") %>">
+        <% if @page.prev_page? %>
+          <%= link_to public_icon(:back), room_path(query: @page.query.presence, page: @page.page - 1),
+                class: "entity-page-arrow", aria: { label: t("entity_search.prev") } %>
+        <% else %>
+          <span class="entity-page-arrow" aria-hidden="true"><%= public_icon(:back) %></span>
+        <% end %>
+        <% if @page.next_page? %>
+          <%= link_to public_icon(:next), room_path(query: @page.query.presence, page: @page.page + 1),
+                class: "entity-page-arrow", aria: { label: t("entity_search.next") } %>
+        <% else %>
+          <span class="entity-page-arrow" aria-hidden="true"><%= public_icon(:next) %></span>
+        <% end %>
+      </nav>
+    <% end %>
+  <% end %>
+</main>

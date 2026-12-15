@@ -1,0 +1,16 @@
+<% editing_draft = @holiday_draft_id.to_s == holiday[:id].to_s && @holiday_draft.present? %>
+<% values = editing_draft ? @holiday_draft : holiday %>
+<dialog id="holiday-editor-<%= holiday[:id] %>" class="admin-sheet resource-editor-card" data-admin-sheet-target="dialog" aria-labelledby="holiday-editor-heading-<%= holiday[:id] %>">
+  <div class="admin-sheet__header"><h2 id="holiday-editor-heading-<%= holiday[:id] %>">Изменить нерабочий день</h2><button type="button" class="admin-sheet__close" aria-label="Закрыть редактор" data-action="admin-sheet#close">×</button></div>
+  <div class="admin-sheet__body">
+    <%= form_with url: admin_holiday_path(holiday[:id]), method: :patch, class: "resource-form" do |form| %>
+      <%= hidden_field_tag :page, @page %>
+      <label>Дата<%= form.date_field :holiday_date, name: "holiday[holiday_date]", value: values[:holiday_date], required: true %></label>
+      <label><span>Дата отработки <small class="admin-page__hint">необязательно</small></span><%= form.date_field :makeup_date, name: "holiday[makeup_date]", value: values[:makeup_date] %></label>
+      <p class="admin-page__hint">Если дату не указать, занятия не переносятся.</p>
+      <label>Название<%= form.text_field :name, name: "holiday[name]", value: values[:name], required: true %></label>
+      <% if editing_draft && @holiday_form_error %><p class="resource-form__error" role="alert"><%= @holiday_form_error %></p><% end %>
+      <%= form.button "Сохранить", type: :submit, class: "admin-primary" %>
+    <% end %>
+  </div>
+</dialog>

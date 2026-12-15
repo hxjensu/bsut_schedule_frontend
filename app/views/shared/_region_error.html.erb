@@ -1,0 +1,9 @@
+<%# `compact: true` is for regions too small to give up 200px to a failure --
+    the faculty picker's course row, for one. Same markup and same retry, only
+    the density changes. %>
+<div class="region-error<%= " region-error--compact" if local_assigns[:compact] %>" role="alert">
+  <p class="region-error__message"><%= t("degraded.failed") %></p>
+  <% if local_assigns[:retry_path].present? %>
+    <a class="region-error__retry" href="<%= retry_path %>" data-turbo-frame="_self"><%= t("degraded.retry") %></a>
+  <% end %>
+</div>

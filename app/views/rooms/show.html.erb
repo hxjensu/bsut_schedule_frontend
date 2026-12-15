@@ -1,0 +1,49 @@
+<% content_for :back_path, room_path %>
+<% content_for :body_class, "teacher-record-page room-record-page" %>
+
+<% if @page.found? %>
+  <% room = @page.room %>
+  <% content_for :title, room.display_number %>
+  <% record_number = "ROOM-#{[room.building_number, room.display_number].compact_blank.join("-")}" %>
+  <% person_label = [room.display_number, room.room_type_name].compact_blank.join(" · ") %>
+
+  <main class="teacher-record-main">
+    <%= render "shared/record_sheet",
+          record_number: record_number,
+          record_name: room.display_number,
+          aria_label: t("record_sheet.room_aria_label"),
+          portrait_icon: :room,
+          fields: [
+            [t("record_sheet.fields.room_number"), room.display_number],
+            [t("record_sheet.fields.room_type"), room.room_type_name],
+            [t("record_sheet.fields.building"), (t("room_search.building", number: room.building_number) if room.building_number.present?)]
+          ] %>
+
+    <section class="teacher-schedule-section" aria-label="<%= t("record_sheet.room_schedule_aria_label") %>">
+      <div class="teacher-schedule-toolbar">
+        <div class="teacher-schedule-person"><%= person_label %></div>
+        <%= render "shared/week_selector", schedule: @page.schedule %>
+      </div>
+
+      <% if @page.schedule.failed? %>
+        <%= render "shared/region_error", retry_path: request.fullpath %>
+      <% else %>
+        <% if @page.schedule.stale? %>
+          <%= render "shared/stale_banner", cached_at: @page.schedule.cached_at %>
+        <% end %>
+
+        <% if @page.schedule.empty? %>
+          <p class="teacher-schedule-empty-state" role="status"><%= t("record_sheet.schedule_empty") %></p>
+        <% else %>
+          <%= render "shared/schedule_table", schedule: @page.schedule, exclude_teacher_id: nil %>
+          <%= render "shared/schedule_mobile", schedule: @page.schedule, exclude_teacher_id: nil %>
+        <% end %>
+      <% end %>
+    </section>
+  </main>
+<% else %>
+  <% content_for :title, t("record_sheet.room_not_found") %>
+  <main class="teacher-record-main">
+    <p class="entity-search-empty-label" role="status"><%= t("record_sheet.room_not_found") %></p>
+  </main>
+<% end %>

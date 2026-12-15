@@ -1,0 +1,40 @@
+<% row = @workload.editable_requirement %>
+<section class="workload-editor" role="dialog" aria-modal="true" aria-labelledby="edit-workload-title" tabindex="-1" data-controller="workload-editor-draft workload-editor">
+  <header><div><p class="admin-kicker">04 · Редактирование</p><h2 id="edit-workload-title">Редактирование нагрузки</h2><span><%= row.subject %> · <%= row.group %></span></div><%= link_to "×", admin_workload_path(@workload.context_params(edit_requirement: nil)), data: { turbo_frame: "_top" }, aria: { label: "Закрыть редактирование" } %></header>
+  <p class="workload-editor__note">Группа, факультет, кафедра и дисциплина принадлежат исходному потоку и сохраняют его идентичность. Измените вид занятия, часы и режим разделения, затем сохраните запись.</p>
+  <%= form_with url: admin_workload_path, method: :get, class: "workload-search-box", data: { controller: "entity-search", turbo_frame: "_top", action: "submit->workload-editor-draft#capture" } do %>
+    <% @workload.hidden_context(edit_requirement: row.id, requirement_id: nil, subject_q: nil).each do |key, value| %><%= hidden_field_tag key, value %><% end %>
+    <%= label_tag :subject_q, "Дисциплина" %><div><%= text_field_tag :subject_q, @workload.subject_query, id: "workload-subject-q", minlength: 3, maxlength: 120, placeholder: "Найти другую дисциплину", data: { entity_search_target: "input", turbo_permanent: true, action: "input->entity-search#submitSoon" } %><button type="submit">Найти</button></div>
+  <% end %>
+  <%= form_with url: admin_workload_record_path(row.id), method: :patch, class: "workload-editor__form", data: { workload_editor_draft_target: "editor" } do %>
+    <% @workload.context_params.each do |key, value| %><% if value.is_a?(Array) %><% value.each { |item| %><%= hidden_field_tag "#{key}[]", item %><% } %><% else %><%= hidden_field_tag key, value %><% end %><% end %>
+    <%= hidden_field_tag :requirement_id, row.id %>
+    <fieldset class="workload-radio-list"><legend>Дисциплина</legend>
+      <% subject_choices = [{ id: row.subject_id, label: row.subject }] + @workload.subject_matches.map { |subject| { id: subject[:id].to_i, label: subject[:name].presence || subject[:short_name] } } %>
+      <% subject_id = @workload.editor_draft[:subject_id].presence || row.subject_id %><% subject_choices.uniq { |subject| subject[:id] }.each do |subject| %><label><%= radio_button_tag :subject_id, subject[:id], subject[:id].to_i == subject_id.to_i, required: true %><span><strong><%= subject[:label] %></strong><small><%= subject[:id].to_i == row.subject_id ? "Текущая дисциплина" : "Результат поиска" %></small></span></label><% end %>
+    </fieldset>
+    <fieldset class="workload-radio-list" data-controller="choice-filter"><legend>Вид занятия</legend><%= search_field_tag :edit_workload_activity_query, nil, placeholder: "Найти вид занятия", autocomplete: "off", data: { choice_filter_target: "input", action: "input->choice-filter#filter" } %><% activity_type_id = @workload.editor_draft[:activity_type_id].presence || row.activity_type_id %><% @workload.activity_types.each do |activity| %><label data-choice-filter-target="option"><%= radio_button_tag :activity_type_id, activity[:id], activity[:id].to_i == activity_type_id.to_i, required: true %><span><%= activity[:name] %></span></label><% end %><p class="workload-muted" data-choice-filter-target="empty" hidden>Виды занятий не найдены.</p></fieldset>
+    <fieldset class="workload-radio-list"><legend>Разделение группы</legend>
+      <% split_strategy = @workload.editor_draft[:split_strategy].presence || row.split_strategy %>
+      <label><%= radio_button_tag :split_strategy, "TOGETHER", split_strategy == "TOGETHER" %><span><strong>Вся группа</strong><small>Одна общая подгруппа</small></span></label>
+      <label><%= radio_button_tag :split_strategy, "SEPARATE", split_strategy == "SEPARATE" %><span><strong>Подгруппы</strong><small>Независимые подгруппы 1 и 2</small></span></label>
+    </fieldset>
+    <div class="workload-number-fields"><label><span>Часы всего</span><%= number_field_tag :hours_assigned, @workload.editor_draft[:hours_assigned].presence || row.planned.to_i, min: 1, required: true %></label><label><span>Часы за занятие</span><%= number_field_tag :hours_per_event, @workload.editor_draft[:hours_per_event].presence || row.hours_per_event, min: 1, required: true %></label></div>
+    <fieldset class="workload-choice-grid" data-controller="choice-filter"><legend>Применить также к группам</legend>
+      <label class="workload-choice-search"><span class="sr-only">Поиск группы</span><input type="search" placeholder="Найти группу" autocomplete="off" data-choice-filter-target="input" data-action="input->choice-filter#filter"></label>
+      <% @workload.editable_matching_groups.each do |candidate| %>
+        <% same_assignments = row.teacher_options.any? && row.room_options.any? && row.teacher_options.map { |item| item[:id] }.sort == candidate.teacher_options.map { |item| item[:id] }.sort && row.room_options.map { |item| item[:id] }.sort == candidate.room_options.map { |item| item[:id] }.sort %>
+        <% group_context = @workload.groups.find { |group| group[:id] == candidate.group_id } %>
+        <% faculty = group_context && @workload.faculties.find { |item| item[:id].to_i == group_context[:faculty_id] } %>
+        <label data-choice-filter-target="option"><%= check_box_tag "matching_requirement_ids[]", candidate.id, same_assignments %><span><%= candidate.group %><% if group_context && group_context[:course].positive? %> · <%= group_context[:course] %> курс<% end %><% if faculty %> · <%= faculty[:name].presence || faculty[:short_name] %><% end %></span></label>
+      <% end %>
+      <p class="workload-muted" data-choice-filter-target="empty" hidden>Группы не найдены.</p>
+      <p class="workload-muted">Показаны группы всех факультетов и курсов с той же дисциплиной, видом занятия и длительностью пары. Отмечены группы с теми же преподавателями и аудиториями. Сохранение применит изменения к отмеченным нагрузкам.</p>
+    </fieldset>
+    <button class="workload-primary" type="submit">Сохранить изменения</button>
+      <% end %>
+  <%= button_to "Удалить нагрузку и связанные занятия", admin_workload_record_path(row.id, @workload.context_params), method: :delete, form: { data: { turbo_confirm: "Удалить нагрузку, назначения и связанные занятия?" } }, class: "workload-danger" %>
+  <% if @workload.mode == :department && @workload.can_assign?(row) %>
+    <%= link_to "Назначить преподавателей и аудитории", admin_workload_path(@workload.context_params(edit_requirement: nil, requirement_id: row.id, room_q: nil)), class: "workload-primary", data: { turbo_frame: "_top" } %>
+  <% end %>
+</section>

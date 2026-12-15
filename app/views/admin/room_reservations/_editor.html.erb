@@ -1,0 +1,30 @@
+<% row_draft = @reservation_draft_id.to_s == reservation[:id].to_s ? (@reservation_draft || {}) : reservation %>
+<% searched_teachers = @edit_reservation_id == reservation[:id].to_s ? Array(@edit_teacher_rows).map { |teacher| [[teacher[:last_name], teacher[:first_name], teacher[:middle_name]].compact_blank.join(" ").presence || teacher[:name], teacher[:id]] } : [] %>
+<% row_teacher_options = (teacher_options + searched_teachers + [[reservation[:teacher_name], reservation[:teacher_id]]]).reject { |label, id| label.blank? || id.blank? }.uniq { |label, id| id.to_s } %>
+<% if row_draft[:teacher_id].present? && row_teacher_options.none? { |label, id| id.to_s == row_draft[:teacher_id].to_s } %><% row_teacher_options << ["Выбранный преподаватель", row_draft[:teacher_id]] %><% end %>
+<div data-controller="reservation-teacher-picker reservation-draft">
+              <dialog id="reservation-editor-<%= reservation[:id] %>" class="admin-sheet resource-editor-card" data-admin-sheet-target="dialog" aria-labelledby="reservation-editor-heading-<%= reservation[:id] %>">
+                <div class="admin-sheet__header"><h2 id="reservation-editor-heading-<%= reservation[:id] %>">Редактировать бронирование</h2><button type="button" class="admin-sheet__close" aria-label="Закрыть редактор" data-action="admin-sheet#close">×</button></div>
+                <div class="admin-sheet__body">
+              <details class="reservation-teacher-search" <%= "open" if @edit_reservation_id == reservation[:id].to_s && @edit_teacher_query.present? %>><summary>Поиск преподавателя</summary>
+              <%= form_with url: admin_room_reservations_path, method: :get, class: "resource-form", data: { turbo: false, action: "submit->reservation-draft#capture" } do %>
+                <% calendar_context_params.each do |key, value| %><%= hidden_field_tag key, value %><% end %>
+                <%= hidden_field_tag :edit_reservation_id, reservation[:id] %><%= hidden_field_tag :room_id, @room_id %><%= hidden_field_tag :occupancy_date, @occupancy_date.iso8601 %><%= hidden_field_tag :occupancy_mode, @occupancy_mode %><%= hidden_field_tag :room_query, @room_query %><%= hidden_field_tag :page, @page %>
+                <label>Поиск преподавателя<%= search_field_tag :edit_teacher_q, (@edit_reservation_id == reservation[:id].to_s ? @edit_teacher_query : nil), minlength: 3, placeholder: "Фамилия или имя", autocomplete: "off" %></label><%= submit_tag "Найти преподавателя" %>
+                <% if @edit_reservation_id == reservation[:id].to_s && @edit_teacher_search&.failure? %><p role="alert">Не удалось найти преподавателей.</p><% elsif @edit_reservation_id == reservation[:id].to_s && @edit_teacher_query.length >= 3 && searched_teachers.empty? %><p>Преподаватели не найдены.</p><% end %>
+              <% end %>
+              </details>
+              <%= form_with url: admin_room_reservation_path(reservation[:id]), method: :patch, class: "resource-form", data: { turbo_frame: "_top", reservation_draft_target: "editor" } do |form| %>
+                <%= hidden_field_tag :room_id, @room_id if @room_id.present? %>
+                <%= hidden_field_tag :occupancy_date, @occupancy_date.iso8601 %><%= hidden_field_tag :occupancy_mode, @occupancy_mode %><%= hidden_field_tag :room_query, @room_query %>
+                <%= hidden_field_tag "room_reservation[room_id]", row_draft[:room_id] %>
+                <%= hidden_field_tag "room_reservation[reserved_date]", row_draft[:reserved_date] %>
+                <%= hidden_field_tag "room_reservation[time_slot_id]", row_draft[:time_slot_id] %>
+                <%= hidden_field_tag "room_reservation[purpose]", row_draft[:purpose] %>
+                <fieldset class="admin-choice-list admin-choice-list--catalog"><legend>Преподаватель</legend><%= hidden_field_tag "room_reservation[teacher_id]", row_draft[:teacher_id], id: "reservation-teacher-id-#{reservation[:id]}", data: { reservation_teacher_picker_target: "select" } %><div class="admin-choice-list__options"><% row_teacher_options.each do |label, value| %><label class="admin-choice"><%= radio_button_tag "reservation_teacher_choice_#{reservation[:id]}", value, value.to_s == row_draft[:teacher_id].to_s, required: true, data: { action: "change->reservation-teacher-picker#choose" } %><span><%= label %></span></label><% end %></div></fieldset>
+                <span data-reservation-teacher-picker-target="selected" class="admin-page__hint"></span>
+                <%= form.submit "Сохранить" %>
+              <% end %>
+                </div>
+              </dialog>
+</div>

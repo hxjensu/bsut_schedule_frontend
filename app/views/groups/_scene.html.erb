@@ -1,0 +1,59 @@
+<%# Locals: catalog (Presenters::FacultyCatalog), detail (Presenters::FacultyDetail
+    or nil), periods (Presenters::GroupPeriods or nil), selected_group_id.
+
+    `.faculty-scope` wraps both the grid and the fullscreen panel because a
+    Stimulus target resolves only inside its controller element's own subtree,
+    and the controller must outlive every Turbo Frame swap inside the panel.
+    It carries display:contents so that main stays a direct flex child of body
+    and the footer stays pinned. %>
+<%# Escape is bound by the controller itself, in the capture phase -- see the
+    comment in faculty_controller#connect for why it cannot be a
+    `keydown@window` action here. %>
+<div class="faculty-scope" data-controller="faculty"
+     data-faculty-open-value="<%= detail.present? %>">
+
+  <main class="faculty-scene" aria-label="<%= t("group_picker.aria_label") %>">
+    <% if catalog.failed? %>
+      <%= render "shared/region_error", retry_path: group_path %>
+    <% else %>
+      <% if catalog.stale? %>
+        <%= render "shared/stale_banner", cached_at: catalog.cached_at %>
+      <% end %>
+
+      <% if catalog.empty? %>
+        <p class="lookup-status" role="status"><%= t("group_picker.faculties_empty") %></p>
+      <% else %>
+        <%# `inert` pairs with aria-hidden so the cards leave the tab order too --
+            without it the first Tab from the open panel lands inside a subtree
+            assistive tech has been told to ignore. faculty_controller keeps the
+            two in step for the JS path. %>
+        <%= tag.section(class: "faculty-grid", inert: detail.present? || nil,
+                        aria: { hidden: detail.present? || nil },
+                        data: { faculty_target: "grid" }) do %>
+          <% catalog.faculties.each_with_index do |faculty, index| %>
+            <%= link_to group_faculty_path(faculty.id), class: "faculty-card",
+                  aria: { label: faculty.label },
+                  data: { turbo_frame: "faculty_detail", faculty: faculty.id, action: "faculty#open" } do %>
+              <span class="faculty-card-top"><span><%= format("%02d", index + 1) %></span><%= public_icon(:arrow) %></span>
+              <span class="faculty-product"><span class="faculty-monogram"><%= faculty.monogram %></span></span>
+              <span class="faculty-card-label"><%= faculty.name.presence || faculty.label %></span>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </main>
+
+  <%# The panel is a fixed, full-viewport overlay. It keeps pointer-events:none
+      while closed (see _faculty_picker.css) so it can never swallow clicks on
+      the grid underneath it. %>
+  <%= tag.section(class: "faculty-detail#{" is-open" if detail.present?}", id: "facultyDetail",
+                  aria: { label: t("group_picker.detail_aria_label"), hidden: detail.present? ? "false" : "true" },
+                  data: { faculty_target: "detail" }) do %>
+    <% if detail.present? %>
+      <%= render "groups/detail", detail: detail, periods: periods, selected_group_id: selected_group_id %>
+    <% else %>
+      <%= turbo_frame_tag "faculty_detail" %>
+    <% end %>
+  <% end %>
+</div>

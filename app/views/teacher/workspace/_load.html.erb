@@ -1,0 +1,51 @@
+<% if @wish_error.present? %><p class="teacher-wishes__flash is-error" role="alert"><%= @wish_error %></p><% end %>
+<% if @workspace.content_failed? %>
+  <%= render "teacher/workspace/state", title: t("teacher.states.load_unavailable"), detail: t("teacher.states.upstream_detail"), retry: true %>
+<% elsif @workspace.load_rows.empty? %>
+  <%= render "teacher/workspace/state", title: t("teacher.states.load_empty"), detail: t("teacher.states.load_empty_detail") %>
+<% else %>
+  <% if flash[:notice].present? %><p class="teacher-wishes__flash" role="status"><%= flash[:notice] %></p><% end %>
+  <div class="teacher-summary teacher-summary--load" aria-label="<%= t("teacher.load.summary") %>">
+    <div><span><%= t("teacher.load.assigned") %></span><strong><%= number_with_precision(@workspace.total_assigned, precision: 1, strip_insignificant_zeros: true) %><small> ч.</small></strong></div>
+    <div><span><%= t("teacher.load.completed") %></span><strong><%= number_with_precision(@workspace.total_actual, precision: 1, strip_insignificant_zeros: true) %><small> ч.</small></strong></div>
+    <div><span><%= t("teacher.load.remaining") %></span><strong><%= number_with_precision(@workspace.total_remaining, precision: 1, strip_insignificant_zeros: true) %><small> ч.</small></strong></div>
+  </div>
+  <%= form_with url: teacher_schedule_wishes_path, scope: :wish, class: "teacher-load-wish" do |form| %>
+  <%= hidden_field_tag :wish_scope, "load" %>
+  <%= form.hidden_field :semester_id, value: @workspace.selected_semester_id %>
+  <div class="teacher-load-wrap" role="region" aria-label="Учебная нагрузка" tabindex="0">
+    <table class="teacher-load">
+      <caption><%= t("teacher.load.caption") %></caption>
+      <thead><tr>
+        <th scope="col">Выбрать</th>
+        <th scope="col"><%= t("teacher.load.subject") %></th>
+        <th scope="col"><%= t("teacher.load.activity") %></th>
+        <th scope="col"><%= t("teacher.load.hours") %></th>
+        <th scope="col"><%= t("teacher.load.context") %></th>
+        <th scope="col"><%= t("teacher.load.room") %></th>
+      </tr></thead>
+      <tbody>
+        <% @workspace.load_rows.each do |row| %>
+          <tr>
+            <td><%= check_box_tag "wish[load_requirement_ids][]", row.id, Array(@wish_draft&.dig(:load_requirement_ids)).include?(row.id.to_i), id: "wish-requirement-#{row.id}", aria: { label: "Выбрать #{row.subject}, #{row.activity}, #{row.context}" } %></td>
+            <th scope="row"><%= row.subject %></th>
+            <td><%= row.activity %></td>
+            <td><strong><%= number_with_precision(row.actual, precision: 1, strip_insignificant_zeros: true) %></strong> / <%= number_with_precision(row.assigned, precision: 1, strip_insignificant_zeros: true) %></td>
+            <td><%= row.context %></td>
+            <td><%= row.room %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <section class="teacher-wishes__editor teacher-load-wish__editor" aria-labelledby="load-wish-heading">
+    <h3 id="load-wish-heading">Пожелание к выбранной нагрузке</h3>
+    <p>Выберите одну или несколько записей. Для каждой будет создано отдельное пожелание.</p>
+    <div class="teacher-wishes__form">
+      <%= form.label :text, "Пожелание" %>
+      <%= form.text_area :text, value: @wish_draft&.dig(:text), rows: 3, maxlength: 2000, required: true, placeholder: "Например: желательно поставить занятия во вторник после второй пары" %>
+      <div class="teacher-wishes__form-footer"><small>До 50 записей за один раз, до 2000 символов.</small><%= form.submit "Отправить пожелание", data: { turbo_submits_with: "Отправляем…" } %></div>
+    </div>
+  </section>
+  <% end %>
+<% end %>

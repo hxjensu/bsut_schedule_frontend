@@ -1,0 +1,95 @@
+<%# GET /guide -- six fixed instructional leaflets bound as a book.
+
+    No upstream data, so no stale banner and no region error: there is nothing
+    that can degrade. Every leaflet is rendered server-side, which is why the
+    whole guide is readable with JavaScript unavailable -- the 3D book is a
+    presentation layer over content that is already in the document.
+
+    The three-sheet loop is not cosmetic. The flip transform in
+    _guide_page.css targets .book-sheet, so the pages have to be paired onto
+    physical sheets (front 2i, back 2i+1) or the animation moves the wrong
+    element. Presenters::GuidePages owns that pairing.
+%>
+<% content_for :body_class, "manual-page" %>
+<% content_for :back_path, root_path %>
+<% content_for :title, [t("guide_page.title"), t("app.title")].join(" · ") %>
+
+<%# The controller goes straight onto main: every target it needs lives inside
+    the book, so no wrapper element is required -- and a wrapper here would
+    make main a non-flex-child of body and unpin the footer. %>
+<main class="book-guide" data-controller="guide-book">
+  <%= render "guides/mobile" %>
+  <section class="book-viewport" aria-label="<%= t("guide_page.book_aria") %>">
+    <div class="book-scene">
+      <%# Focusable so the arrow keys have somewhere to be pressed; the
+          reference book is pointer-only and therefore unreachable without a
+          mouse. The prev/next buttons in the meta row below are the visible
+          equivalent. %>
+      <div class="book" data-guide-book-target="book"
+           tabindex="0" role="group" aria-live="polite"
+           aria-label="<%= t("guide_page.book_label") %>"
+           aria-keyshortcuts="ArrowLeft ArrowRight">
+        <div class="book-cover book-cover--left" aria-hidden="true"></div>
+        <div class="book-cover book-cover--right" aria-hidden="true"></div>
+        <div class="book-paper-stack book-paper-stack--left" aria-hidden="true"></div>
+        <div class="book-paper-stack book-paper-stack--right" aria-hidden="true"></div>
+
+        <div class="book-placeholder book-placeholder--left" aria-hidden="true">
+          <span>?</span>
+          <small><%= @page.range_label %></small>
+        </div>
+        <div class="book-placeholder book-placeholder--right" aria-hidden="true">
+          <span><%= t("guide_page.end_label") %></span>
+        </div>
+
+        <div class="book-sheets">
+          <% @page.sheets.each do |sheet| %>
+            <div class="book-sheet" data-guide-book-target="sheet">
+              <%# data-page is what the engine matches against the currently
+                  visible spread to set aria-hidden. Left off here on purpose:
+                  with the engine absent nothing is hidden and all six
+                  leaflets stay in the accessibility tree. %>
+              <section class="book-sheet-face book-sheet-front" data-page="<%= sheet.front.index %>">
+                <%= render sheet.front.partial, page: sheet.front %>
+              </section>
+              <section class="book-sheet-face book-sheet-back" data-page="<%= sheet.back&.index %>">
+                <%= render sheet.back.partial, page: sheet.back if sheet.back %>
+              </section>
+              <i class="book-sheet-edge" aria-hidden="true"></i>
+            </div>
+          <% end %>
+        </div>
+
+        <div class="book-spine" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <div class="book-meta" aria-label="<%= t("guide_page.meta_aria") %>">
+      <%# Disabled on the first spread rather than hidden, so the row keeps the
+          same shape from page 01 to page 06. The engine re-derives both
+          disabled states on every turn. %>
+      <button class="book-nav" type="button" disabled
+              aria-label="<%= t("guide_page.prev") %>"
+              data-guide-book-target="prev" data-action="guide-book#turnPrev"><%= public_icon(:back) %></button>
+
+      <span class="book-page-index" data-guide-book-target="pageIndex"><%= @page.pages.first.number %></span>
+
+      <button class="book-nav" type="button"
+              aria-label="<%= t("guide_page.next") %>"
+              data-guide-book-target="next" data-action="guide-book#turnNext"><%= public_icon(:next) %></button>
+
+      <%# Decorative duplicate of the page readout beside it, so it is hidden
+          from assistive tech rather than read out as six empty items. %>
+      <div class="book-progress" data-guide-book-target="progress" aria-hidden="true">
+        <% @page.page_count.times do |index| %>
+          <%# Attributes assembled before the tag is emitted, never as an
+              inline conditional fragment inside an open tag. %>
+          <% mark_attrs = index.zero? ? { class: "is-active" } : {} %>
+          <i <%= tag.attributes(mark_attrs) %>></i>
+        <% end %>
+      </div>
+
+      <span class="book-drag-hint"><%= t("guide_page.drag_hint") %></span>
+    </div>
+  </section>
+</main>

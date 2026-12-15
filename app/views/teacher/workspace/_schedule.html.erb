@@ -1,0 +1,41 @@
+<% if @workspace.content_failed? %>
+  <%= render "teacher/workspace/state", title: t("teacher.states.schedule_unavailable"), detail: t("teacher.states.upstream_detail"), retry: true %>
+<% elsif @workspace.events.empty? %>
+  <%= render "teacher/workspace/state", title: t("teacher.states.schedule_empty"), detail: t("teacher.states.schedule_empty_detail") %>
+<% else %>
+  <div class="teacher-summary" aria-label="<%= t("teacher.schedule.summary") %>">
+    <div><span><%= t("teacher.schedule.classes") %></span><strong><%= @workspace.event_count %></strong></div>
+    <div><span><%= t("teacher.schedule.days") %></span><strong><%= Presenters::Teacher::Workspace::DAYS.count { |day| @workspace.events_for(day).any? } %></strong></div>
+    <div><span><%= t("teacher.schedule.today") %></span><strong><%= @workspace.today ? @workspace.events_for(@workspace.today).size : 0 %></strong></div>
+  </div>
+
+  <div class="teacher-week" aria-label="<%= t("teacher.schedule.week") %>">
+    <% Presenters::Teacher::Workspace::DAYS.each do |day| %>
+      <section class="teacher-day<%= " is-today" if day == @workspace.today %>" aria-labelledby="teacher-day-<%= day %>">
+        <header>
+          <span><%= t("schedule.weekdays_short.#{day}") %></span>
+          <h3 id="teacher-day-<%= day %>"><%= t("schedule.weekdays_full.#{day}") %></h3>
+          <small><%= t("teacher.schedule.class_count", count: @workspace.events_for(day).size) %></small>
+        </header>
+        <div class="teacher-day__events">
+          <% if @workspace.events_for(day).empty? %>
+            <p class="teacher-day__empty"><%= t("teacher.schedule.free_day") %></p>
+          <% else %>
+            <% @workspace.events_for(day).each do |event| %>
+              <article class="teacher-class<%= " is-changed" if event.changed? %>">
+                <div class="teacher-class__time"><strong><%= event.start_time %></strong><span><%= event.end_time %></span></div>
+                <div class="teacher-class__copy">
+                  <span><%= event.activity %> · <%= event.week_type %></span>
+                  <h4><%= event.subject %></h4>
+                  <p><%= event.group %></p>
+                </div>
+                <div class="teacher-class__room"><span><%= t("teacher.schedule.room") %></span><strong><%= event.room %></strong></div>
+                <% if event.subgroup.positive? %><span class="teacher-class__badge"><%= t("teacher.schedule.subgroup", number: event.subgroup) %></span><% end %>
+              </article>
+            <% end %>
+          <% end %>
+        </div>
+      </section>
+    <% end %>
+  </div>
+<% end %>

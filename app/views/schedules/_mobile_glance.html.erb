@@ -1,0 +1,9 @@
+<%# Retained only for callers that explicitly request a live class preview.
+    No completion message, lesson count or week number is presented. %>
+<% glance = local_assigns.fetch(:glance) %>
+<% if [:now, :next].include?(glance.state) %>
+  <div class="mobile-glance" data-subgroup-visible="<%= local_assigns.fetch(:filter) %>" <%= "hidden" unless local_assigns.fetch(:active) %>>
+    <span><%= t("schedule.glance.#{glance.state}") %></span>
+    <strong><%= glance.subject %></strong>
+  </div>
+<% end %>

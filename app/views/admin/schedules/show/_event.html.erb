@@ -1,0 +1,7 @@
+<% week_label = { "both" => "Каждую неделю", "even" => "Под чертой", "odd" => "Над чертой" }.fetch(event[:week], event[:week].to_s) %>
+<% conflict = Array(@analysis_event_ids).include?(event[:id].to_i) %>
+<%= link_to admin_schedule_path(schedule.context_params(event: event[:id], slot_group: nil, slot_day: nil, slot_time: nil, analysis: (1 if conflict))), class: ["planner-event", "week-#{event[:week]}", ("is-selected" if schedule.selected_event&.dig(:id) == event[:id]), ("is-conflict" if conflict)], draggable: true, aria: { label: [event[:subject], event[:activity], week_label, event[:specific_date], ("Ошибка расписания" if conflict)].compact_blank.join(" · ") }, data: { event_id: event[:id], action: "dragstart->planner-drag#startEvent dragend->planner-drag#finishEvent", turbo_frame: "schedule-shell" } do %>
+  <% if conflict %><em class="planner-event__conflict">Ошибка</em><% end %>
+  <em class="planner-event__week"><%= week_label %></em>
+  <strong><%= event[:subject] %></strong><span><%= event[:activity] %><%= " · П/гр. #{event[:subgroup]}" if event[:subgroup].positive? %></span><small><%= ([event[:room]] + event[:additional_rooms]).compact_blank.join(", ") %><%= " · #{event[:teachers]}" if event[:teachers].present? %></small>
+<% end %>

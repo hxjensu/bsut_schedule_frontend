@@ -1,0 +1,46 @@
+<div class="schedule-generation-run__table-wrap" role="region" aria-label="Предложенные занятия, прокручиваемая таблица" tabindex="0">
+  <table class="schedule-generation-run__table">
+    <thead>
+      <tr>
+        <% if selectable %><th scope="col">К публикации</th><th scope="col">Изменить</th><% end %>
+        <th scope="col">День</th><th scope="col">Время</th><th scope="col">Группа</th>
+        <th scope="col">Дисциплина</th><th scope="col">Преподаватели</th>
+        <th scope="col">Аудитория</th><th scope="col">Неделя</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% day_labels = { "monday" => "Понедельник", "tuesday" => "Вторник", "wednesday" => "Среда", "thursday" => "Четверг", "friday" => "Пятница", "saturday" => "Суббота" } %>
+      <% placements.each do |placement| %>
+        <% conflicted = conflicted_placements.include?(placement["key"]) %>
+        <tr class="<%= "is-conflict" if conflicted %>">
+          <% if selectable %>
+            <td>
+              <% if conflicted %>
+                <span>Конфликт</span>
+              <% else %>
+                <%= check_box_tag "accepted_keys[]", placement["key"], false, id: "accepted_proposal_#{placement['key']}", disabled: selection_blocked, data: { proposal_selection_target: "checkbox", subgroup_groups: Array(placement["subgroup_balance_keys"]).to_json, action: "change->proposal-selection#update" } %>
+                <%= label_tag "accepted_proposal_#{placement['key']}", "#{selection_blocked ? 'После исправления ошибок · ' : 'Опубликовать: '}#{placement['subject']}, #{placement['group_label']}, #{day_labels.fetch(placement['weekday'], placement['weekday'])}, #{placement['slot_label']}#{Array(placement['subgroup_balance_keys']).any? ? ' · вместе с изменениями подгруппы этой нагрузки' : ''}" %>
+              <% end %>
+            </td>
+            <td>
+              <% if placement["action"] == "update_existing" %>
+                <%= link_to "Изменить в черновике", admin_schedule_path(@schedule.context_params(generation_run_id: @generation_run["id"], edit_existing_event_id: Array(placement["source_event_ids"]).first)) %>
+              <% elsif placement["action"] == "move_dated_occurrence" %>
+                <%= link_to "Изменить в черновике", admin_schedule_path(@schedule.context_params(generation_run_id: @generation_run["id"], edit_dated_event_id: Array(placement["source_schedule_event_ids"]).first, edit_dated_event_date: placement["source_date"])) %>
+              <% else %>
+                <%= link_to "Изменить занятие", admin_schedule_path(@schedule.context_params(generation_run_id: @generation_run["id"], edit_proposal_key: placement["key"])) %>
+              <% end %>
+            </td>
+          <% end %>
+          <td><%= day_labels.fetch(placement["weekday"], placement["weekday"]) %></td>
+          <td><%= placement["slot_label"] %></td>
+          <td><%= placement["group_label"] %><%= " · подгруппа #{placement['subgroup']}" if placement["subgroup"].to_i.positive? %></td>
+          <td><%= [placement["subject"], placement["activity"]].reject(&:blank?).join(" · ") %></td>
+          <td><%= Array(placement["teacher_labels"] || placement["teachers"]).join(", ") %></td>
+          <td><%= placement["room_label"].presence || "Не назначена" %></td>
+          <td><%= { "both" => "Каждую неделю", "even" => "Под чертой", "odd" => "Над чертой" }.fetch(placement["week_type"], placement["week_type"]) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

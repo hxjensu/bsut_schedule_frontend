@@ -1,0 +1,28 @@
+<%# Plain GET forms -- switching week is a full navigation to
+    ?week=odd|even, no JavaScript required. `day` is dropped on week change
+    since a previously chosen mobile day can carry over meaninglessly across
+    weeks otherwise.
+
+    The target parameters ride as hidden fields rather than in the form's
+    action URL. That is not a style choice: submitting a GET form replaces the
+    action's query string with the serialized form data, so an action of
+    "/teacher/1?week=odd" with no fields navigates to "/teacher/1" and the
+    week never changes. Verified in a real browser on 2026-08-16 -- the
+    selector was silently a no-op before this. Turbo takes the same route
+    (it rebuilds url.search from the form entries), so both paths agree. %>
+<% schedule = local_assigns.fetch(:schedule) %>
+<div class="schedule-selector teacher-week-selector" role="group" aria-label="<%= t("schedule.week_selector_aria") %>">
+  <% schedule.weeks.each do |week| %>
+    <% target_params = request.query_parameters.merge("week" => week.start_date.iso8601).except("day") %>
+    <%= form_with url: request.path, method: :get, html: { class: "schedule-selector-form" } do %>
+      <% target_params.each do |name, value| %>
+        <%= hidden_field_tag name, value, id: nil %>
+      <% end %>
+      <% classes = week.start_date == schedule.week.start_date ? ["is-active"] : [] %>
+      <% classes << "is-current" if week.is_current %>
+      <button type="submit" aria-pressed="<%= week.start_date == schedule.week.start_date %>" class="<%= classes.join(" ") %>" aria-label="<%= t("schedule.week.#{week.parity}") %>, <%= week.start_date.strftime('%d.%m') %>–<%= week.end_date.strftime('%d.%m') %>" title="<%= week.start_date.strftime('%d.%m') %>–<%= week.end_date.strftime('%d.%m') %>">
+        <%= t("schedule.week.#{week.parity}") %>
+      </button>
+    <% end %>
+  <% end %>
+</div>

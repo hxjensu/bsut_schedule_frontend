@@ -1,0 +1,5 @@
+<% content_for :back_path, root_path %>
+<% content_for :title, t("group_picker.title") %>
+<% content_for :body_class, "faculty-page" %>
+
+<%= render "groups/scene", catalog: @catalog, detail: nil, periods: nil, selected_group_id: nil %>

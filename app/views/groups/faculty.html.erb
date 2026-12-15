@@ -1,0 +1,12 @@
+<% content_for :back_path, root_path %>
+<% content_for :title, t("group_picker.title") %>
+<%# Reached only by a direct visit or with JavaScript off: with Turbo the same
+    action answers with the frame alone and the Stimulus controller adds
+    `overlay-open` itself. Rendered server-side here so the panel is open on
+    first paint instead of flashing the grid. `overlay-open` is the shared
+    page-overlay contract documented in application.css, not a faculty-specific
+    hook -- the header, footer and dialogs style themselves off it. %>
+<% content_for :body_class, "faculty-page overlay-open" %>
+
+<%= render "groups/scene", catalog: @catalog, detail: @detail, periods: @periods,
+      selected_group_id: params[:group_semester_id].to_s.presence %>

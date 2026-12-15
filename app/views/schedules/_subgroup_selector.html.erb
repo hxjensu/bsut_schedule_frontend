@@ -1,0 +1,26 @@
+<%# Three real GET forms, same shape as shared/_week_selector, so the filter
+    also works with JavaScript off (a normal navigation to ?subgroup=N, which
+    the presenter applies server-side). With JavaScript, schedule_controller
+    intercepts the click and flips the pre-rendered variants instead -- no
+    request at all. The parameters ride as hidden fields because a GET submit
+    replaces the action URL's query string with the form data. %>
+<% page = local_assigns.fetch(:page) %>
+<div class="schedule-selector" role="group" aria-label="<%= t("schedule.subgroup_selector_aria") %>">
+  <% Presenters::GroupSchedule::SUBGROUPS.each do |value| %>
+    <% target_params = request.query_parameters.merge("subgroup" => value) %>
+    <%= form_with url: request.path, method: :get, html: { class: "schedule-selector-form" } do %>
+      <% target_params.each do |name, param| %>
+        <%= hidden_field_tag name, param, id: nil %>
+      <% end %>
+      <% button_attrs = {
+           type: "submit",
+           "aria-pressed" => page.subgroup == value,
+           "data-schedule-target" => "subgroupButton",
+           "data-subgroup-option" => value,
+           "data-action" => "schedule#selectSubgroup"
+         } %>
+      <% button_attrs["class"] = "is-active" if page.subgroup == value %>
+      <button <%= tag.attributes(button_attrs) %>><%= t("schedule.subgroup.#{value}") %></button>
+    <% end %>
+  <% end %>
+</div>

@@ -1,0 +1,20 @@
+<% teacher_draft = (flash[:teacher_create_draft] || {}).to_h.symbolize_keys %>
+<% teacher_kafedra_ids = Array(teacher_draft[:kafedra_ids]).map(&:to_i) %>
+<section class="teacher-create-drawer" aria-labelledby="teacher-create-title">
+  <header><div><p class="admin-kicker">Новый преподаватель</p><h2 id="teacher-create-title">Создание преподавателя</h2></div><%= link_to "×", admin_teachers_path(q: workspace.query.presence), data: { turbo_frame: "_top" }, aria: { label: "Закрыть создание преподавателя" } %></header>
+  <%= form_with url: admin_teachers_path, method: :get, class: "teacher-admin-search", data: { controller: "entity-search", turbo_frame: "_top" } do %>
+    <%= hidden_field_tag :new_teacher, 1 %>
+    <label for="new-teacher-department-query">Кафедра</label>
+    <div><%= search_field_tag :department_q, workspace.department_query, id: "new-teacher-department-query", minlength: 3, maxlength: 120, placeholder: "Введите название кафедры", data: { entity_search_target: "input", turbo_permanent: true, action: "input->entity-search#submitSoon" } %><button type="submit">Найти</button></div>
+  <% end %>
+  <%= form_with url: admin_teachers_path, method: :post, class: "teacher-create-form", data: { turbo_frame: "_top" } do |form| %>
+    <% if current_account.role == "super_admin" %><p>Кафедру можно не выбирать: преподаватель будет создан глобально, а кафедру можно назначить позже.</p><% else %><p>Выберите кафедру в области вашей ответственности.</p><% end %>
+    <fieldset><legend>ФИО</legend><%= form.text_field :last_name, name: "teacher[last_name]", value: teacher_draft[:last_name], placeholder: "Фамилия", required: true %><%= form.text_field :first_name, name: "teacher[first_name]", value: teacher_draft[:first_name], placeholder: "Имя", required: true %><%= form.text_field :middle_name, name: "teacher[middle_name]", value: teacher_draft[:middle_name], placeholder: "Отчество", required: true %></fieldset>
+    <div><%= label_tag "teacher_post_id", "Должность" %><%= admin_list_select_tag "teacher[post_id]", options_for_select(workspace.posts.map { |row| [row[:label], row[:id]] }, teacher_draft[:post_id]), include_blank: "Выберите должность", required: true %></div>
+    <div><%= label_tag "teacher_academic_degree_id", "Учёная степень" %><%= admin_list_select_tag "teacher[academic_degree_id]", options_for_select(workspace.academic_degrees.map { |row| [row[:label], row[:id]] }, teacher_draft[:academic_degree_id]), include_blank: "Выберите степень", required: true %></div>
+    <div><%= label_tag "teacher_academic_title_id", "Учёное звание" %><%= admin_list_select_tag "teacher[academic_title_id]", options_for_select(workspace.academic_titles.map { |row| [row[:label], row[:id]] }, teacher_draft[:academic_title_id]), include_blank: "Выберите звание", required: true %></div>
+    <label class="teacher-create-form__check"><%= check_box_tag "teacher[sovmestitel]", 1, teacher_draft[:sovmestitel].to_s == "1" %><span>Совместитель</span></label>
+    <% if workspace.department_matches.any? %><fieldset><legend>Кафедры</legend><% workspace.department_matches.each do |department| %><label class="teacher-create-form__check"><%= check_box_tag "kafedra_ids[]", department[:id], teacher_kafedra_ids.include?(department[:id].to_i) %><span><%= department[:name] %></span></label><% end %></fieldset><% end %>
+    <%= form.submit "Создать преподавателя" %>
+  <% end %>
+</section>

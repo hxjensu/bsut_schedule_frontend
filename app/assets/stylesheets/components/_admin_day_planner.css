@@ -1,0 +1,150 @@
+/* Department day planner: locally scrollable sources and readable table geometry. */
+.admin-body .day-planner {
+  display: grid; grid-template-columns: minmax(240px, 280px) minmax(0, 1fr);
+  min-width: 0; height: max(520px, calc(100dvh - 286px));
+  color: var(--admin-ink); background: var(--admin-paper); border: 1px solid var(--admin-line);
+  font: 500 13px/18px var(--admin-ui);
+}
+.day-planner__load-toggle { display: none; }
+.day-planner [hidden], .planner-group-picker [hidden] { display: none !important; }
+.day-planner :where(button, input, select), .planner-group-picker :where(button, input, select) { font: inherit; border-radius: var(--admin-radius-sm); }
+.day-planner :where(button, input, select) { min-height: 36px; }
+.admin-body .day-planner button { height: auto; }
+.day-planner button, .planner-group-picker button { cursor: pointer; }
+.day-planner button:disabled { cursor: default; opacity: .55; }
+.day-planner__loads { min-width: 0; min-height: 0; display: flex; flex-direction: column; border-right: 1px solid var(--admin-line); background: var(--admin-surface-soft); }
+.day-planner__loads > header { padding: 12px 16px; border-bottom: 1px solid var(--admin-line); }
+.day-planner__loads h2 { font: 700 16px/24px var(--admin-ui); margin: 0; }
+.day-planner__loads header span { color: var(--admin-muted); font-size: 12px; }
+.day-planner__load-filter-disclosure { flex-shrink: 0; }
+.day-planner__load-filter-disclosure > summary { min-height: 40px; padding: 12px; cursor: pointer; background: var(--admin-panel); border-bottom: 1px solid var(--admin-line); font-weight: 700; }
+.day-planner__load-filter-disclosure > summary::marker { color: var(--admin-velvet); }
+.day-planner__search-status { margin: 0; color: var(--admin-muted); font-size: 12px; line-height: 18px; }
+.day-planner__load-filters { padding: 12px; display: grid; gap: 8px; border-bottom: 1px solid var(--admin-line); }
+.day-planner label, .planner-group-picker > label { display: grid; gap: 4px; min-width: 0; }
+.day-planner label > :where(input:not([type=checkbox]), select), .planner-group-picker > label input { width: 100%; min-width: 0; padding: 8px; background: var(--admin-paper); border: 1px solid var(--admin-line-strong); }
+.day-planner__filter-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.day-planner .day-planner__check { display: flex; gap: 8px; align-items: center; }
+.day-planner input[type=checkbox], .planner-group-picker input[type=checkbox] { width: 16px; height: 16px; min-height: 16px; accent-color: var(--admin-velvet); flex-shrink: 0; }
+.day-planner__load-list { overflow: auto; min-height: 0; padding: 8px; }
+.day-planner__load-list summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 8px; font-weight: 800; cursor: pointer; position: sticky; top: 0; background: var(--admin-panel); z-index: 1; }
+.day-planner__load-list summary::before { content: "▸"; }
+.day-planner__load-list details[open] > summary::before { content: "▾"; }
+.day-planner__load-list summary small { font-size: 11px; font-weight: 500; }
+.day-planner__load { position: relative; border: 1px solid var(--admin-line); background: var(--admin-paper); margin: 8px 0; }
+.day-planner__load.is-complete { background: var(--admin-panel); }
+.day-planner__load.is-picked { outline: 2px solid var(--admin-velvet); outline-offset: -2px; }
+.day-planner__load-pick { display: grid; gap: 4px; width: 100%; border: 0; background: transparent; padding: 12px 36px 12px 12px; text-align: left; }
+.day-planner__load-pick strong { font-size: 13px; overflow-wrap: anywhere; }
+.day-planner__load-pick :where(span, small, b) { font-size: 12px; line-height: 18px; }
+.day-planner__load-pick small { color: var(--admin-muted); }
+.day-planner__gear { position: absolute; right: 2px; top: 2px; width: 32px; border: 0; background: var(--admin-panel); visibility: hidden; }
+.day-planner__load:hover .day-planner__gear, .day-planner__load:focus-within .day-planner__gear { visibility: visible; }
+.day-planner__schedule { display: flex; flex-direction: column; min-width: 0; min-height: 0; position: relative; }
+.day-planner__toolbar { padding: 8px; border-bottom: 1px solid var(--admin-line); }
+.day-planner__toolbar nav { display: flex; flex-wrap: wrap; gap: 4px; }
+.day-planner__toolbar button { flex: 1; padding: 8px; background: var(--admin-paper); border: 1px solid var(--admin-line); white-space: nowrap; }
+.day-planner__toolbar button[aria-pressed=true] { color: var(--admin-paper); background: var(--admin-velvet); border-color: var(--admin-velvet); }
+.day-planner__view-options { flex-shrink: 0; }
+.day-planner__view-options > summary { display: none; }
+.day-planner__view-filters { display: flex; gap: 8px; flex-wrap: wrap; padding: 8px 12px; border-bottom: 1px solid var(--admin-line); }
+.day-planner__view-filters label { flex: 1 1 100px; font-size: 12px; }
+.day-planner__table-wrap { overflow: auto; min-height: 0; flex: 1; }
+.day-planner__table { width: 100%; min-width: 640px; table-layout: fixed; border-collapse: separate; border-spacing: 0; font: inherit; }
+.day-planner__table caption { text-align: left; font: 700 16px/24px var(--admin-ui); padding: 12px; background: var(--admin-panel); }
+.day-planner__table :where(th,td) { border-right: 1px solid var(--admin-line); border-bottom: 1px solid var(--admin-line); padding: 4px; vertical-align: top; }
+.day-planner__table thead th { position: sticky; top: 0; z-index: 3; background: var(--admin-panel); padding: 8px 4px; text-align: center; font-size: 12px; }
+.day-planner__table th :where(strong,span,small) { display: block; overflow-wrap: anywhere; }
+.day-planner__table th small { font-size: 11px; color: var(--admin-muted); }
+.day-planner__table th:first-child { width: 112px; }
+.day-planner__table tbody th { position: sticky; left: 0; z-index: 2; padding: 12px 8px; background: var(--admin-panel); text-align: left; font-size: 13px; }
+.day-planner__table td { position: relative; height: 112px; background: var(--admin-paper); }
+.day-planner__cell { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 2px; min-height: 104px; padding-bottom: 24px; }
+.day-planner__event { min-width: 0; position: relative; grid-column: 1 / -1; border: 1px solid var(--admin-line-strong); border-left: 3px solid var(--admin-velvet); background: var(--admin-surface-soft); }
+.day-planner__event.week-odd { grid-column: 1; }
+.day-planner__event.week-even { grid-column: 2; }
+.day-planner__event.subgroup-0 { grid-row: 1 / span 2; }
+.day-planner__event.subgroup-1 { grid-row: 1; }
+.day-planner__event.subgroup-2 { grid-row: 2; }
+.day-planner__group-edit { margin-top: 6px; border: 1px solid var(--admin-line); background: var(--admin-panel); cursor: pointer; }
+.day-planner__event > button:first-child { display: grid; grid-template-rows: repeat(5, min-content); gap: 3px; padding: 6px; border: 0; background: transparent; text-align: left; width: 100%; min-width: 0; }
+.day-planner__event :where(strong,span,small,em) { overflow-wrap: anywhere; font: inherit; }
+.day-planner__event strong { font-weight: 800; font-size: 12px; }
+.day-planner__event :where(small,em) { font-size: 11px; line-height: 16px; }
+.day-planner__event em { color: var(--admin-velvet); font-style: normal; }
+.day-planner__event.is-selected { background: var(--admin-almond); outline: 2px solid var(--admin-velvet); outline-offset: -2px; }
+.day-planner__event.is-selected::before { content: "✓"; position: absolute; right: 3px; top: 1px; font-weight: 800; }
+.day-planner__event.is-cancelled { opacity: .55; text-decoration: line-through; }
+.day-planner__add { position: absolute; bottom: 0; right: 0; min-height: 24px !important; width: 28px; border: 1px solid var(--admin-line); color: var(--admin-velvet); background: var(--admin-paper); }
+.day-planner__fill { position: absolute; bottom: 0; right: 0; min-height: 20px !important; width: 22px; padding: 0; border: 0; background: transparent; color: var(--admin-velvet); cursor: crosshair !important; visibility: hidden; }
+.day-planner__event:hover .day-planner__fill, .day-planner__event:focus-within .day-planner__fill { visibility: visible; }
+.day-planner__table td::after { pointer-events: none; position: absolute; inset: 0; z-index: 4; }
+.day-planner__table td:is(.is-drop-odd,.is-drop-even,.is-drop-both,.is-fill-target)::after { content: ""; background: var(--admin-almond); opacity: .65; outline: 2px solid var(--admin-velvet); outline-offset: -2px; }
+.day-planner__table td.is-drop-odd::after { right: 50%; }
+.day-planner__table td.is-drop-even::after { left: 50%; }
+.day-planner__table td.is-stream-conflict { outline: 2px solid var(--admin-danger); outline-offset: -2px; }
+.day-planner__footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 8px; border-top: 1px solid var(--admin-line); }
+.day-planner__footer > div { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.day-planner__footer button { padding: 6px 8px; background: var(--admin-paper); border: 1px solid var(--admin-line-strong); }
+.day-planner__danger, .day-planner .is-conflict { color: var(--admin-danger); }
+.day-planner__hint, .day-planner__status { margin: 0; padding: 4px 12px; font-size: 12px; line-height: 18px; }
+.day-planner__hint { color: var(--admin-muted); }
+.day-planner__status { min-height: 26px; }
+.day-planner__trash { position: absolute; inset: auto 12px 12px; min-height: 80px !important; z-index: 5; border: 2px dashed var(--admin-danger); color: var(--admin-danger); background: color-mix(in srgb, var(--admin-danger) 14%, var(--admin-paper) 86%); opacity: .9; font-weight: 800 !important; }
+.day-planner__trash:hover { background: color-mix(in srgb, var(--admin-danger) 26%, var(--admin-paper) 74%); }
+.day-planner__editor { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(600px, 100%); max-width: 100%; height: 100dvh; max-height: 100dvh; padding: 0; border: 0; border-left: 1px solid var(--admin-line); background: var(--admin-paper); color: var(--admin-ink); font: 500 14px/20px var(--admin-ui); }
+.day-planner__editor::backdrop { background: color-mix(in srgb, var(--admin-ink) 20%, transparent); }
+.day-planner__editor > header { position: sticky; top: 0; z-index: 2; background: var(--admin-paper); display: flex; gap: 16px; align-items: center; justify-content: space-between; padding: 16px 24px; border-bottom: 1px solid var(--admin-line); }
+.day-planner__editor h2 { margin: 0; font: 700 16px/24px var(--admin-ui); }
+.day-planner__editor > header button { border: 0; background: transparent; width: 40px; font-size: 24px; }
+.day-planner__editor form { padding: 20px; }
+.day-planner__editor [data-editor-body] { display: grid; gap: 16px; }
+.day-planner__editor details { border: 1px solid var(--admin-line); padding: 12px; }
+.day-planner__editor details > :not(summary) { margin-top: 12px; }
+.day-planner__editor summary { font-weight: 800; cursor: pointer; }
+.day-planner__editor fieldset { max-height: 240px; overflow-y: auto; display: grid; gap: 8px; padding: 12px; border: 1px solid var(--admin-line); min-width: 0; }
+.day-planner__editor fieldset legend { font-weight: 700; }
+.day-planner__editor footer { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 12px; padding: 16px 0; background: var(--admin-paper); }
+.day-planner__editor [data-editor-error] { color: var(--admin-danger); }
+.planner-group-picker { display: grid; justify-items: start; gap: 16px; padding: 16px; width: 100%; }
+.planner-group-picker__tools { display: flex; justify-content: space-between; gap: 12px; }
+.planner-group-picker__list { max-height: 55dvh; overflow: auto; border: 1px solid var(--admin-line); }
+.planner-group-picker__faculty { display: grid; grid-template-columns: minmax(160px, 24%) minmax(0, 1fr); border-bottom: 1px solid var(--admin-line); }
+.planner-group-picker__faculty-name { padding: 16px; background: var(--admin-panel); align-items: start; }
+.planner-group-picker label { display: flex; gap: 8px; cursor: pointer; font: 500 13px/18px var(--admin-ui); }
+.planner-group-picker > label { display: grid; }
+.planner-group-picker__course { display: grid; grid-template-columns: 90px minmax(0, 1fr); border-bottom: 1px solid var(--admin-line); }
+.planner-group-picker__course > label { padding: 12px; }
+.planner-group-picker__course > div { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px; }
+.planner-group-picker__group { padding: 8px; border: 1px solid var(--admin-line); align-items: center; min-height: 40px; }
+.planner-group-picker__group:has(input:checked) { background: var(--admin-almond); border-color: var(--admin-velvet); }
+.planner-group-picker__group small { color: var(--admin-muted); }
+.planner-group-picker > button[type="submit"] { width: fit-content; max-width: 100%; min-height: 44px; padding-inline: 18px; }
+@media (max-width: 1100px) {
+  .admin-body .day-planner { grid-template-columns: 240px minmax(0, 1fr); height: max(540px, calc(100dvh - 250px)); }
+  .day-planner__table { min-width: 640px; }
+}
+@media (max-width: 980px) {
+  .admin-body .day-planner { display: flex; flex-direction: column; height: auto; }
+  .day-planner__view-options > summary { display: block; padding: 12px; cursor: pointer; border-bottom: 1px solid var(--admin-line); }
+  .admin-body:has(.day-planner) .schedule-topbar { min-height: 0; padding: 12px 16px; gap: 8px; }
+  .admin-body:has(.day-planner) .schedule-topbar h1 { font-size: 20px; line-height: 28px; }
+  .admin-body:has(.day-planner) .schedule-topbar__tools { margin: 0; gap: 8px; }
+  .day-planner__load-toggle { display: block; min-height: 44px !important; border: 0; border-bottom: 1px solid var(--admin-line); background: var(--admin-panel); text-align: left; padding: 12px; }
+  .day-planner__loads { display: none; }
+  .day-planner.show-loads .day-planner__loads { display: flex; }
+  .day-planner__loads { max-height: 380px; border-right: 0; border-bottom: 1px solid var(--admin-line); }
+  .day-planner__load-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .day-planner__schedule { min-height: 560px; }
+  .day-planner__table-wrap { max-height: 65dvh; }
+  .day-planner__toolbar button { flex: 1 1 28%; }
+  .day-planner__gear, .day-planner__fill { visibility: visible; }
+  .planner-group-picker { padding: 8px; }
+  .planner-group-picker > button[type="submit"] { width: 100%; }
+  .planner-group-picker__faculty { grid-template-columns: 1fr; }
+  .planner-group-picker__faculty-name { padding: 12px; }
+  .planner-group-picker__course { grid-template-columns: 80px minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .day-planner *, .planner-group-picker * { scroll-behavior: auto; } }
+.day-planner__event strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.day-planner__event :where(small,em) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

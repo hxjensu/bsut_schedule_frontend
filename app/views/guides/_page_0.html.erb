@@ -1,0 +1,30 @@
+<%# Leaflet 01 -- the contents page. The three menu rows mirror the home
+    screen's three floors, but they are a drawing of it, not links: nothing on
+    a leaflet navigates, so nothing here is an anchor or carries a pointer
+    cursor. The row marks are numbered from position, not from copy. %>
+<article class="leaflet-page leaflet-page--intro">
+  <header class="leaflet-page-head">
+    <span><%= page.number %></span>
+    <span><%= t(page.key(:section)) %></span>
+  </header>
+
+  <h1><%= t(page.key(:heading_1)) %><br><%= t(page.key(:heading_2)) %></h1>
+
+  <div class="leaflet-menu">
+    <% t(page.key(:menu)).each_with_index do |label, index| %>
+      <div>
+        <span class="menu-mark"><%= format("%02d", index + 1) %></span>
+        <b><%= label %></b>
+        <i aria-hidden="true"><%= public_icon(:forward) %></i>
+      </div>
+    <% end %>
+  </div>
+
+  <%# Purely decorative: a box, a card and a grid standing in for
+      "pick a lookup, pick a record, read a timetable". %>
+  <div class="leaflet-flow" aria-hidden="true">
+    <div class="flow-box"><span></span><span></span><span></span></div><i><%= public_icon(:forward) %></i>
+    <div class="flow-card"><span></span><span></span><span></span></div><i><%= public_icon(:forward) %></i>
+    <div class="flow-grid"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  </div>
+</article>

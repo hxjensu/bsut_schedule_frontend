@@ -1,0 +1,58 @@
+<aside class="admin-sidebar">
+  <nav class="admin-nav" aria-label="<%= t("admin.navigation") %>">
+    <% navigation = admin_navigation.index_by(&:key) %>
+    <% standalone = [navigation[:overview]].compact %>
+    <% groups = [
+      ["Кафедра", %i[schedule aggregate_schedule workload teachers notice]],
+      ["Факультеты", %i[resources calendar]],
+      ["Система", %i[excel_imports observability accounts]]
+    ] %>
+    <% render_item = lambda do |item| %>
+      <% if item.available %>
+        <%= link_to item.path, class: ["admin-nav__item", ("is-active" if admin_nav_active?(item))], title: item.label, aria: { label: item.label, current: ("page" if admin_nav_active?(item)) } do %>
+          <%= render "admin/shared/nav_icon", name: item.key %><%= item.label %>
+        <% end %>
+      <% else %>
+        <span class="admin-nav__item is-pending" title="<%= item.label %>" aria-label="<%= item.label %>" aria-disabled="true">
+          <%= render "admin/shared/nav_icon", name: item.key %><%= item.label %>
+        </span>
+      <% end %>
+    <% end %>
+    <% standalone.each { |item| render_item.call(item) } %>
+    <% groups.each do |label, keys| %>
+      <% items = keys.filter_map { |key| navigation[key] } %>
+      <% next if items.empty? %>
+      <% active = items.any? { |item| admin_nav_active?(item) } %>
+      <details class="admin-nav-group <%= "is-active" if active %>" <%= "open" if active %>>
+        <summary class="admin-nav-group__summary"><span><%= label %></span><span class="admin-nav-group__chevron" aria-hidden="true">⌄</span></summary>
+        <div class="admin-nav-group__items">
+          <% items.each { |item| render_item.call(item) } %>
+        </div>
+      </details>
+    <% end %>
+  </nav>
+  <% mobile_items = standalone + groups.flat_map { |_, keys| keys.filter_map { |key| navigation[key] } } %>
+  <nav class="admin-mobile-nav" aria-label="<%= t("admin.navigation") %>" data-controller="admin-mobile-nav">
+    <% mobile_items.each { |item| render_item.call(item) } %>
+  </nav>
+  <% if admin_monitoring_links.any? %>
+    <details class="admin-monitoring">
+      <summary id="admin-monitoring-title">Сервисы мониторинга</summary>
+      <div class="admin-monitoring__links">
+        <% admin_monitoring_links.each do |service| %>
+          <%= link_to service[:url], target: "_blank", rel: "noopener noreferrer", class: "admin-monitoring__link", aria: { label: "Открыть #{service[:label]} в новой вкладке" } do %>
+            <span aria-hidden="true">&#8599;</span><%= service[:label] %>
+          <% end %>
+        <% end %>
+      </div>
+    </details>
+  <% end %>
+  <%= link_to "Вернуться на главную", admin_return_path, class: "admin-nav__return" %>
+  <div class="admin-account">
+    <span class="admin-account__avatar" aria-hidden="true"><%= current_account.email.first.upcase %></span>
+    <span class="admin-account__copy"><strong><%= current_account.email %></strong><small><%= role_label(current_account.role) %></small></span>
+    <%= form_with url: session_path, method: :delete, data: { turbo: false } do %>
+      <button class="admin-account__logout" type="submit"><%= t("auth.sign_out") %></button>
+    <% end %>
+  </div>
+</aside>
