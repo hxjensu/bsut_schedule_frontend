@@ -15,7 +15,7 @@ gem "stimulus-rails"
 # outbound call non-blocking so one request never parks the reactor.
 gem "falcon", "~> 0.52"
 gem "async", "~> 2.42"
-gem "async-http", "~> 0.92"
+gem "async-http", "~> 0.105"
 gem "async-redis"
 
 # dry-rb. Mirrors apps/api_geteway so both Ruby services read the same way.
