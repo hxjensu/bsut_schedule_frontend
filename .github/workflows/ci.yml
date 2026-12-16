@@ -11,7 +11,7 @@ on:
 
 jobs:
   scan_ruby:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout code
@@ -29,7 +29,7 @@ jobs:
         run: bin/brakeman --no-pager --exit-on-warn
 
   scan_js:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout code
@@ -47,7 +47,7 @@ jobs:
         run: bin/importmap audit
 
   lint:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -64,7 +64,7 @@ jobs:
         run: bin/rubocop -f github
 
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -76,7 +76,7 @@ jobs:
       - run: bin/rails test
 
   static_security:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -113,7 +113,7 @@ jobs:
 
   sonar:
     if: ${{ vars.SONAR_HOST_URL != '' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -131,7 +131,7 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
   image_vulnerability_gate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -142,13 +142,13 @@ jobs:
           context: .
           load: true
           push: false
-          tags: xjensu/table-bsut-by:${{ github.sha }}
+          tags: hxjensu/bsut-schedule-frontend:${{ github.sha }}
       - name: Trivy image vulnerability inventory
         uses: aquasecurity/trivy-action@dc5a429b52fcf669ce959baa2c2dd26090d2a6c4 # v0.32.0
         with:
           version: v0.77.0
           scan-type: image
-          image-ref: xjensu/table-bsut-by:${{ github.sha }}
+          image-ref: hxjensu/bsut-schedule-frontend:${{ github.sha }}
           scanners: vuln
           severity: HIGH,CRITICAL
           exit-code: '0'
@@ -163,10 +163,31 @@ jobs:
           path: trivy-image.json
           if-no-files-found: ignore
 
+  required-checks:
+    name: Required checks
+    if: always()
+    needs: [scan_ruby, scan_js, lint, test, static_security, image_vulnerability_gate, sonar]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require all web validation jobs
+        env:
+          RUBY_RESULT: ${{ needs.scan_ruby.result }}
+          JS_RESULT: ${{ needs.scan_js.result }}
+          LINT_RESULT: ${{ needs.lint.result }}
+          TEST_RESULT: ${{ needs.test.result }}
+          SECURITY_RESULT: ${{ needs.static_security.result }}
+          IMAGE_RESULT: ${{ needs.image_vulnerability_gate.result }}
+          SONAR_RESULT: ${{ needs.sonar.result }}
+        run: |
+          for result in "$RUBY_RESULT" "$JS_RESULT" "$LINT_RESULT" "$TEST_RESULT" "$SECURITY_RESULT" "$IMAGE_RESULT"; do
+            test "$result" = success || exit 1
+          done
+          test "$SONAR_RESULT" = success || test "$SONAR_RESULT" = skipped
+
   publish-scan-deploy:
-    needs: [scan_ruby, scan_js, lint, test, sonar, static_security, image_vulnerability_gate]
-    if: ${{ always() && github.event_name == 'push' && vars.AUTO_DEPLOY == 'true' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/') && needs.scan_ruby.result == 'success' && needs.scan_js.result == 'success' && needs.lint.result == 'success' && needs.test.result == 'success' && needs.static_security.result == 'success' && needs.image_vulnerability_gate.result == 'success' && (needs.sonar.result == 'success' || needs.sonar.result == 'skipped') }}
-    runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.required-checks.result == 'success' }}
+    needs: [required-checks]
+    runs-on: ubuntu-24.04
     environment: production
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -182,13 +203,13 @@ jobs:
           context: .
           load: true
           push: false
-          tags: xjensu/table-bsut-by:sha-${{ github.sha }}
+          tags: hxjensu/bsut-schedule-frontend:sha-${{ github.sha }}
       - name: Trivy image vulnerability inventory
         uses: aquasecurity/trivy-action@dc5a429b52fcf669ce959baa2c2dd26090d2a6c4 # v0.32.0
         with:
           version: v0.77.0
           scan-type: image
-          image-ref: xjensu/table-bsut-by:sha-${{ github.sha }}
+          image-ref: hxjensu/bsut-schedule-frontend:sha-${{ github.sha }}
           scanners: vuln
           severity: HIGH,CRITICAL
           exit-code: '0'
@@ -200,7 +221,7 @@ jobs:
         uses: docker/scout-action@4bbf17a9da65a7b5497361bb407e88cc9548f69c # v1
         with:
           command: cves
-          image: local://xjensu/table-bsut-by:sha-${{ github.sha }}
+          image: local://hxjensu/bsut-schedule-frontend:sha-${{ github.sha }}
           only-severities: critical,high
           exit-code: false
           sarif-file: scout.sarif
@@ -217,8 +238,9 @@ jobs:
             trivy-image.json
           if-no-files-found: ignore
       - name: Publish scanned immutable image
-        run: docker push "xjensu/table-bsut-by:sha-${GITHUB_SHA}"
+        run: docker push "hxjensu/bsut-schedule-frontend:sha-${GITHUB_SHA}"
       - name: Deploy Rails web image
+        if: ${{ vars.AUTO_DEPLOY == 'true' }}
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
@@ -237,4 +259,4 @@ jobs:
           case "$DEPLOY_PATH" in /*) ;; *) echo 'DEPLOY_PATH must be absolute' >&2; exit 2 ;; esac
           case "$DEPLOY_PATH" in *[!A-Za-z0-9._/-]*) echo 'Invalid DEPLOY_PATH' >&2; exit 2 ;; esac
           case "$DEPLOY_PORT" in '' ) DEPLOY_PORT=22 ;; *[!0-9]*) echo 'Invalid DEPLOY_PORT' >&2; exit 2 ;; esac
-          ssh -i "$deploy_ssh_dir/deploy_key" -p "$DEPLOY_PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$deploy_ssh_dir/known_hosts" "$DEPLOY_USER@$DEPLOY_HOST" "cd $DEPLOY_PATH && MILK_REQUIRE_FILE_SECRETS=1 WEB_IMAGE=xjensu/table-bsut-by:sha-${GITHUB_SHA} ./deploy/bin/deploy-image.sh web"
+          ssh -i "$deploy_ssh_dir/deploy_key" -p "$DEPLOY_PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$deploy_ssh_dir/known_hosts" "$DEPLOY_USER@$DEPLOY_HOST" "cd $DEPLOY_PATH && MILK_REQUIRE_FILE_SECRETS=1 WEB_IMAGE=hxjensu/bsut-schedule-frontend:sha-${GITHUB_SHA} ./deploy/bin/deploy-image.sh web"
