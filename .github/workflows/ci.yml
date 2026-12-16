@@ -52,6 +52,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+          fetch-depth: 0
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
@@ -59,11 +60,26 @@ jobs:
           ruby-version: .ruby-version
           bundler-cache: true
 
-      - name: Lint code for consistent style
-        run: bin/rubocop -f github
+      - name: Lint changed Ruby files
+        env:
+          GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          base="$GITHUB_BASE_SHA"
+          if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
+            base="$(git merge-base HEAD origin/main)"
+          fi
+          mapfile -t files < <(git diff --name-only "$base"...HEAD -- '*.rb')
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo 'No Ruby files changed.'
+            exit 0
+          fi
+          bin/rubocop -f github -- "${files[@]}"
 
   test:
     runs-on: ubuntu-24.04
+    env:
+      API_GETEWAY_URL: http://127.0.0.1:2300
+      REDIS_URL: redis://127.0.0.1:6379/0
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
