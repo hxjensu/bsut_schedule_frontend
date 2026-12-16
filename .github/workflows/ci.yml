@@ -187,7 +187,7 @@ jobs:
           exit-code: false
           sarif-file: scout.sarif
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        if: ${{ always() && steps.sanitize_trivy.outcome == 'success' }}
+        if: ${{ always() && steps.sanitize_trivy.outcome != 'failure' }}
         with:
           name: trivy-web-${{ github.sha }}
           path: |
@@ -266,7 +266,7 @@ jobs:
         with:
           sarif_file: scout.sarif
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        if: ${{ always() && steps.sanitize_release_trivy.outcome == 'success' }}
+        if: ${{ always() && steps.sanitize_release_trivy.outcome != 'failure' }}
         with:
           name: rails-docker-scout
           path: |
