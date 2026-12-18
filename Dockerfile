@@ -46,6 +46,7 @@ RUN rm -rf /var/lib/apt/lists/* \
     && apt-get install -y --no-install-recommends \
       ca-certificates curl libyaml-0-2 tzdata \
     && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends --only-upgrade login.defs passwd \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=build /usr/local/bundle /usr/local/bundle
 RUN ruby -rfileutils -e 'Gem::Specification.default_stubs.select { |s| s.name == "json" && s.version < Gem::Version.new("2.19.9") }.each { |s| FileUtils.rm_rf(s.full_gem_path); FileUtils.rm_f(s.loaded_from) }'

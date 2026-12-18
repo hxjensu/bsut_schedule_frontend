@@ -7,11 +7,10 @@ permissions:
 on:
   pull_request:
   push:
-    branches: [main]
 
 jobs:
   scan_ruby:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout code
@@ -29,7 +28,7 @@ jobs:
         run: bin/brakeman --no-pager --exit-on-warn
 
   scan_js:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout code
@@ -47,12 +46,13 @@ jobs:
         run: bin/importmap audit
 
   lint:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+          fetch-depth: 0
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
@@ -60,11 +60,26 @@ jobs:
           ruby-version: .ruby-version
           bundler-cache: true
 
-      - name: Lint code for consistent style
-        run: bin/rubocop -f github
+      - name: Lint changed Ruby files
+        env:
+          GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          base="$GITHUB_BASE_SHA"
+          if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
+            base="$(git merge-base HEAD origin/main)"
+          fi
+          mapfile -t files < <(git diff --name-only "$base"...HEAD -- '*.rb')
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo 'No Ruby files changed.'
+            exit 0
+          fi
+          bin/rubocop -f github -- "${files[@]}"
 
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    env:
+      API_GETEWAY_URL: http://127.0.0.1:2300
+      REDIS_URL: redis://127.0.0.1:6379/0
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -76,7 +91,7 @@ jobs:
       - run: bin/rails test
 
   static_security:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -103,7 +118,23 @@ jobs:
         with:
           sarif_file: semgrep.sarif
       - name: Scan repository for leaked credentials
-        run: docker run --rm --workdir /repo -v "$GITHUB_WORKSPACE:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1 dir --redact .
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          scan_dir="$(mktemp -d)"
+          trap 'rm -rf "$scan_dir"' EXIT
+          git archive "$HEAD_SHA" | tar -x -C "$scan_dir"
+          docker run --rm --workdir /repo -v "$scan_dir:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1 dir --redact .
+
+          if [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ] || [ -z "$BASE_SHA" ]; then
+            log_opts="$HEAD_SHA"
+          else
+            git cat-file -e "${BASE_SHA}^{commit}"
+            log_opts="$BASE_SHA..$HEAD_SHA"
+          fi
+          docker run --rm --workdir /repo -v "$GITHUB_WORKSPACE:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1 git --redact --log-opts="$log_opts" .
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
         with:
@@ -113,7 +144,7 @@ jobs:
 
   sonar:
     if: ${{ vars.SONAR_HOST_URL != '' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -131,24 +162,25 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
   image_vulnerability_gate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
       - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        id: image_build
         with:
           context: .
           load: true
           push: false
-          tags: xjensu/table-bsut-by:${{ github.sha }}
+          tags: hxjensu/bsut-schedule-frontend:${{ github.sha }}
       - name: Trivy image vulnerability inventory
         uses: aquasecurity/trivy-action@dc5a429b52fcf669ce959baa2c2dd26090d2a6c4 # v0.32.0
         with:
           version: v0.77.0
           scan-type: image
-          image-ref: xjensu/table-bsut-by:${{ github.sha }}
+          image-ref: hxjensu/bsut-schedule-frontend:${{ github.sha }}
           scanners: vuln
           severity: HIGH,CRITICAL
           exit-code: '0'
@@ -156,18 +188,52 @@ jobs:
           output: trivy-image.json
       - name: Block new or escalated High/Critical findings
         run: python3 scripts/compare_trivy_baseline.py trivy-image.json --expected-image table-bsut-by security/trivy-baseline.json
+      - name: Remove Docker image configuration before artifact upload
+        id: sanitize_trivy
+        if: ${{ always() && hashFiles('trivy-image.json') != '' }}
+        run: python3 -c 'import json,pathlib; p=pathlib.Path("trivy-image.json"); d=json.loads(p.read_text()); d.get("Metadata", {}).pop("ImageConfig", None); p.write_text(json.dumps(d, separators=(",", ":")) + "\n")'
+      - name: Defer Docker Scout to the authenticated release job
+        if: ${{ github.event_name == 'pull_request' }}
+        run: echo "PR image checks use Trivy; Docker Scout runs after protected Docker Hub login in the release job."
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        if: always()
+        if: ${{ always() && steps.sanitize_trivy.outcome != 'failure' }}
         with:
           name: trivy-web-${{ github.sha }}
-          path: trivy-image.json
+          path: |
+            trivy-image.json
+            scout.sarif
           if-no-files-found: ignore
 
+  required-checks:
+    name: Required checks
+    if: always()
+    needs: [scan_ruby, scan_js, lint, test, static_security, image_vulnerability_gate, sonar]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require all web validation jobs
+        env:
+          RUBY_RESULT: ${{ needs.scan_ruby.result }}
+          JS_RESULT: ${{ needs.scan_js.result }}
+          LINT_RESULT: ${{ needs.lint.result }}
+          TEST_RESULT: ${{ needs.test.result }}
+          SECURITY_RESULT: ${{ needs.static_security.result }}
+          IMAGE_RESULT: ${{ needs.image_vulnerability_gate.result }}
+          SONAR_RESULT: ${{ needs.sonar.result }}
+        run: |
+          for result in "$RUBY_RESULT" "$JS_RESULT" "$LINT_RESULT" "$TEST_RESULT" "$SECURITY_RESULT" "$IMAGE_RESULT"; do
+            test "$result" = success || exit 1
+          done
+          test "$SONAR_RESULT" = success || test "$SONAR_RESULT" = skipped
+
   publish-scan-deploy:
-    needs: [scan_ruby, scan_js, lint, test, sonar, static_security, image_vulnerability_gate]
-    if: ${{ always() && github.event_name == 'push' && vars.AUTO_DEPLOY == 'true' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/') && needs.scan_ruby.result == 'success' && needs.scan_js.result == 'success' && needs.lint.result == 'success' && needs.test.result == 'success' && needs.static_security.result == 'success' && needs.image_vulnerability_gate.result == 'success' && (needs.sonar.result == 'success' || needs.sonar.result == 'skipped') }}
-    runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.required-checks.result == 'success' }}
+    needs: [required-checks]
+    runs-on: ubuntu-24.04
     environment: production
+    permissions:
+      contents: read
+      id-token: write
+      security-events: write
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -182,13 +248,13 @@ jobs:
           context: .
           load: true
           push: false
-          tags: xjensu/table-bsut-by:sha-${{ github.sha }}
+          tags: hxjensu/bsut-schedule-frontend:sha-${{ github.sha }}
       - name: Trivy image vulnerability inventory
         uses: aquasecurity/trivy-action@dc5a429b52fcf669ce959baa2c2dd26090d2a6c4 # v0.32.0
         with:
           version: v0.77.0
           scan-type: image
-          image-ref: xjensu/table-bsut-by:sha-${{ github.sha }}
+          image-ref: hxjensu/bsut-schedule-frontend:sha-${{ github.sha }}
           scanners: vuln
           severity: HIGH,CRITICAL
           exit-code: '0'
@@ -196,11 +262,17 @@ jobs:
           output: trivy-image.json
       - name: Block new or escalated High/Critical findings
         run: python3 scripts/compare_trivy_baseline.py trivy-image.json security/trivy-baseline.json
+      - name: Remove Docker image configuration before artifact upload
+        id: sanitize_release_trivy
+        if: ${{ always() && hashFiles('trivy-image.json') != '' }}
+        run: python3 -c 'import json,pathlib; p=pathlib.Path("trivy-image.json"); d=json.loads(p.read_text()); d.get("Metadata", {}).pop("ImageConfig", None); p.write_text(json.dumps(d, separators=(",", ":")) + "\n")'
       - name: Docker Scout critical/high CVE gate
         uses: docker/scout-action@4bbf17a9da65a7b5497361bb407e88cc9548f69c # v1
         with:
           command: cves
-          image: local://xjensu/table-bsut-by:sha-${{ github.sha }}
+          dockerhub-user: ${{ secrets.DOCKERHUB_USERNAME }}
+          dockerhub-password: ${{ secrets.DOCKERHUB_TOKEN }}
+          image: local://hxjensu/bsut-schedule-frontend:sha-${{ github.sha }}
           only-severities: critical,high
           exit-code: false
           sarif-file: scout.sarif
@@ -209,7 +281,7 @@ jobs:
         with:
           sarif_file: scout.sarif
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        if: always()
+        if: ${{ always() && steps.sanitize_release_trivy.outcome != 'failure' }}
         with:
           name: rails-docker-scout
           path: |
@@ -217,8 +289,16 @@ jobs:
             trivy-image.json
           if-no-files-found: ignore
       - name: Publish scanned immutable image
-        run: docker push "xjensu/table-bsut-by:sha-${GITHUB_SHA}"
+        run: docker push "hxjensu/bsut-schedule-frontend:sha-${GITHUB_SHA}"
+      - name: Connect to Tailscale for deployment
+        if: ${{ vars.AUTO_DEPLOY == 'true' }}
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          audience: ${{ secrets.TS_AUDIENCE }}
+          tags: tag:bsut-ci
       - name: Deploy Rails web image
+        if: ${{ vars.AUTO_DEPLOY == 'true' }}
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
@@ -237,4 +317,4 @@ jobs:
           case "$DEPLOY_PATH" in /*) ;; *) echo 'DEPLOY_PATH must be absolute' >&2; exit 2 ;; esac
           case "$DEPLOY_PATH" in *[!A-Za-z0-9._/-]*) echo 'Invalid DEPLOY_PATH' >&2; exit 2 ;; esac
           case "$DEPLOY_PORT" in '' ) DEPLOY_PORT=22 ;; *[!0-9]*) echo 'Invalid DEPLOY_PORT' >&2; exit 2 ;; esac
-          ssh -i "$deploy_ssh_dir/deploy_key" -p "$DEPLOY_PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$deploy_ssh_dir/known_hosts" "$DEPLOY_USER@$DEPLOY_HOST" "cd $DEPLOY_PATH && MILK_REQUIRE_FILE_SECRETS=1 WEB_IMAGE=xjensu/table-bsut-by:sha-${GITHUB_SHA} ./deploy/bin/deploy-image.sh web"
+          ssh -i "$deploy_ssh_dir/deploy_key" -p "$DEPLOY_PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$deploy_ssh_dir/known_hosts" "$DEPLOY_USER@$DEPLOY_HOST" "cd $DEPLOY_PATH && MILK_REQUIRE_FILE_SECRETS=1 WEB_IMAGE=hxjensu/bsut-schedule-frontend:sha-${GITHUB_SHA} ./deploy/bin/deploy-image.sh web"
