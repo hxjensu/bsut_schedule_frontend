@@ -178,9 +178,33 @@ jobs:
           path: trivy-image.json
           if-no-files-found: ignore
 
-  publish-scan-deploy:
+  required_checks:
+    name: Required checks
+    if: ${{ always() }}
     needs: [scan_ruby, scan_js, lint, test, sonar, static_security, image_vulnerability_gate]
-    if: ${{ always() && github.event_name == 'push' && vars.AUTO_DEPLOY == 'true' && github.ref == 'refs/heads/main' && needs.scan_ruby.result == 'success' && needs.scan_js.result == 'success' && needs.lint.result == 'success' && needs.test.result == 'success' && needs.static_security.result == 'success' && needs.image_vulnerability_gate.result == 'success' && (needs.sonar.result == 'success' || needs.sonar.result == 'skipped') }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require all mandatory checks (SonarQube is optional)
+        env:
+          SCAN_RUBY_RESULT: ${{ needs.scan_ruby.result }}
+          SCAN_JS_RESULT: ${{ needs.scan_js.result }}
+          LINT_RESULT: ${{ needs.lint.result }}
+          TEST_RESULT: ${{ needs.test.result }}
+          SONAR_RESULT: ${{ needs.sonar.result }}
+          STATIC_SECURITY_RESULT: ${{ needs.static_security.result }}
+          IMAGE_GATE_RESULT: ${{ needs.image_vulnerability_gate.result }}
+        run: |
+          test "$SCAN_RUBY_RESULT" = success
+          test "$SCAN_JS_RESULT" = success
+          test "$LINT_RESULT" = success
+          test "$TEST_RESULT" = success
+          test "$SONAR_RESULT" = success || test "$SONAR_RESULT" = skipped
+          test "$STATIC_SECURITY_RESULT" = success
+          test "$IMAGE_GATE_RESULT" = success
+
+  publish-scan-deploy:
+    needs: [scan_ruby, scan_js, lint, test, sonar, static_security, image_vulnerability_gate, required_checks]
+    if: ${{ always() && github.event_name == 'push' && vars.AUTO_DEPLOY == 'true' && github.ref == 'refs/heads/main' && needs.scan_ruby.result == 'success' && needs.scan_js.result == 'success' && needs.lint.result == 'success' && needs.test.result == 'success' && needs.static_security.result == 'success' && needs.image_vulnerability_gate.result == 'success' && needs.required_checks.result == 'success' && (needs.sonar.result == 'success' || needs.sonar.result == 'skipped') }}
     runs-on: ubuntu-24.04
     environment: production
     steps:
