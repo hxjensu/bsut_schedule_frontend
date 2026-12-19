@@ -10,7 +10,7 @@ class ToggleTeacherConstraintTest < ActiveSupport::TestCase
       raise "gateway must not be called for a forbidden account"
     end
 
-    def respond_to_missing?(*);
+    def respond_to_missing?(*)
       true
     end
   end

@@ -20,11 +20,11 @@ module Admin
           redirect_to admin_schedule_path(schedule_context), notice: t("admin.schedule.mutations.updated"), status: :see_other
         else
           message = case result.failure
-                    when :conflict then t("admin.schedule.mutations.conflict")
-                    when :hours_exceeded then "Недостаточно часов в нагрузке для выбранного типа недели."
-                    when :room_capacity then "Вместимость выбранных аудиторий меньше числа студентов."
-                    else t("admin.schedule.mutations.update_failed")
-                    end
+          when :conflict then t("admin.schedule.mutations.conflict")
+          when :hours_exceeded then "Недостаточно часов в нагрузке для выбранного типа недели."
+          when :room_capacity then "Вместимость выбранных аудиторий меньше числа студентов."
+          else t("admin.schedule.mutations.update_failed")
+          end
           redirect_to admin_schedule_path(schedule_context), flash: {
             alert: message,
             schedule_edit_draft: attributes.except("event_id")

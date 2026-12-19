@@ -92,13 +92,13 @@ module Admin
 
         flash = if result.success?
                   { notice: success_message }
-                elsif result.failure == :forbidden
+        elsif result.failure == :forbidden
                   { alert: "Недостаточно прав для изменения аудиторий." }
-                elsif result.failure == :conflict
+        elsif result.failure == :conflict
                   { alert: "Аудитория используется и не может быть изменена таким образом." }
-                else
+        else
                   { alert: "Не удалось изменить аудиторию." }
-                end
+        end
         redirect_to admin_rooms_path, **flash, status: :see_other
       end
 

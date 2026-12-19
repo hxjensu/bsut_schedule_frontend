@@ -53,10 +53,10 @@ module Admin
       return redirect_for_session if result.failure? && result.failure == :session_expired
 
       alert = case result.failure
-              when :forbidden then "Недостаточно прав для удаления группы."
-              when :conflict then "Группу нельзя удалить: к ней привязаны семестры, нагрузка или переносы."
-              else "Не удалось удалить группу. Проверьте связанные данные."
-              end
+      when :forbidden then "Недостаточно прав для удаления группы."
+      when :conflict then "Группу нельзя удалить: к ней привязаны семестры, нагрузка или переносы."
+      else "Не удалось удалить группу. Проверьте связанные данные."
+      end
       return redirect_to admin_student_groups_path(group_filter_params), notice: "Группа удалена.", status: :see_other if result.success?
 
       redirect_to admin_student_groups_path(group_filter_params), alert:, status: :see_other
@@ -229,13 +229,13 @@ module Admin
 
       flash = if result.success?
                 { notice: success_message }
-              elsif result.failure == :forbidden
+      elsif result.failure == :forbidden
                 { alert: "Недостаточно прав для создания группы." }
-              elsif result.failure == :conflict
+      elsif result.failure == :conflict
                 { alert: "Запись используется или уже существует." }
-              else
+      else
                 { alert: generic_failure_message }
-              end
+      end
       redirect_to admin_student_groups_path(group_filter_params), **flash, status: :see_other
     end
 

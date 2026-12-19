@@ -72,13 +72,13 @@ module Admin
 
         flash = if result.success?
                   { notice: success_message }
-                elsif result.failure == :forbidden
+        elsif result.failure == :forbidden
                   { alert: "Недостаточно прав для изменения зданий." }
-                elsif result.failure == :conflict
+        elsif result.failure == :conflict
                   { alert: "Здание используется и не может быть изменено таким образом." }
-                else
+        else
                   { alert: "Не удалось изменить здание." }
-                end
+        end
         redirect_to admin_buildings_path, **flash, status: :see_other
       end
 

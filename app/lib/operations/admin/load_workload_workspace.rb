@@ -21,10 +21,10 @@ module Operations
 
       def call(access_token:, mode:, faculty_id:, semester_id:, kafedra_id:, group_ids:, subject_query:, room_query:, requirement_id:, teacher_id: nil, teacher_query: nil)
         mode = case mode.to_s
-               when "department" then :department
-               when "teacher" then :teacher
-               else :faculty
-               end
+        when "department" then :department
+        when "teacher" then :teacher
+        else :faculty
+        end
         subject_query = subject_query.to_s.strip.first(120)
         room_query = room_query.to_s.strip.first(120)
         teacher_query = teacher_query.to_s.strip.first(120)
@@ -42,18 +42,18 @@ module Operations
         requested_kafedra_id = kafedra_id
         kafedra_id = if mode == :department
                        member_id(departments, requested_kafedra_id) || (requested_kafedra_id if requirement_id)
-                     end
+        end
         groups = faculty_id && semester_id ? @gateway.groups(access_token:, faculty_id: (mode == :department ? nil : faculty_id), semester_id:) : empty_result
         valid_group_ids = rows(groups).map { |row| row[:group_semester_id].to_i }.to_set
         group_ids = group_ids.select { |id| valid_group_ids.include?(id) }
         load_result = case mode
-                      when :teacher
+        when :teacher
                         teacher_id && semester_id ? @gateway.load(access_token:, mode:, faculty_id:, semester_id:, kafedra_id:, teacher_id:) : empty_plain_result
-                      when :department
+        when :department
                         semester_id && kafedra_id ? @gateway.load(access_token:, mode:, faculty_id:, semester_id:, kafedra_id:) : empty_plain_result
-                      else
+        else
                         faculty_id && semester_id ? @gateway.load(access_token:, mode:, faculty_id:, semester_id:, kafedra_id:) : empty_plain_result
-                      end
+        end
         valid_requirement_ids = plain_rows(load_result).map { |row| row[:id].to_i }.to_set
         requirement_id = nil unless valid_requirement_ids.include?(requirement_id)
         memberships = mode == :department && kafedra_id && requirement_id ? @gateway.memberships(access_token:, kafedra_id:) : empty_result

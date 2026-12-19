@@ -72,7 +72,7 @@ module Teacher
       @selected_date = @reservation_draft[:reserved_date].presence || Date.current.iso8601
       @occupancy = if @selected_room_id.positive? && Date.iso8601(@selected_date)
                      ScheduleWeb::Container["gateways.room_occupancy"].occupancy(room_ids: [@selected_room_id], date: @selected_date)
-                   end
+      end
     rescue ArgumentError
       @selected_date = Date.current.iso8601
     end

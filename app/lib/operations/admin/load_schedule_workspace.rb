@@ -31,11 +31,11 @@ module Operations
         failed = group_results.find { |_, result| result.failure? }
         groups = if failed
                    failed.last
-                 else
+        else
                    Success(Resilience::Outcome::Fresh.new(data: group_results.flat_map do |id, result|
                      success_data(result).map { |row| row.merge(faculty_id: id.to_i) }
                    end))
-                 end
+        end
         allowed_ids = success_data(groups).map { |row| row[:group_semester_id].to_i }.to_set
         selected = group_ids.select { |id| allowed_ids.include?(id) }
         planning = selected.each_slice(4).flat_map do |batch|
