@@ -26,13 +26,13 @@ module Admin
       return render json: { items: [] } if query.length < 3
 
       result = case params[:kind].to_s
-               when "teacher"
+      when "teacher"
                  ScheduleWeb::Container["gateways.admin.teachers_workspace"].search(access_token: token_store.access_token, query:)
-               when "department"
+      when "department"
                  ScheduleWeb::Container["gateways.admin.teachers_workspace"].search_departments(access_token: token_store.access_token, query:)
-               else
+      else
                  return render json: { message: "Неизвестный тип поиска." }, status: :bad_request
-               end
+      end
       if result.failure? && result.failure == :session_expired
         token_store.clear
         session[:return_to] = request.fullpath
@@ -43,9 +43,9 @@ module Admin
       items = Array(result.value!.data).map(&:deep_symbolize_keys).filter_map do |row|
         label = if params[:kind] == "teacher"
                   row[:name].presence || [row[:last_name], row[:first_name], row[:middle_name]].compact.join(" ").strip
-                else
+        else
                   row[:name].presence || row[:short_name]
-                end
+        end
         { id: row[:id].to_i, label: label.to_s.first(240) } if row[:id].to_i.positive? && label.present?
       end.first(12)
       render json: { items: }

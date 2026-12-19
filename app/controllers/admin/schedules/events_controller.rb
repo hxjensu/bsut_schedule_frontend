@@ -19,19 +19,19 @@ module Admin
         flash_key = result.success? ? :notice : :alert
         message = if result.success?
                     "Занятие создано."
-                  elsif result.failure == :conflict
+        elsif result.failure == :conflict
                     "Ячейка уже занята или это занятие уже создано. Изменения не сохранены."
-                  elsif result.failure == :forbidden
+        elsif result.failure == :forbidden
                     "Недостаточно прав для создания занятия в выбранной группе."
-                  elsif result.failure == :hours_exceeded
+        elsif result.failure == :hours_exceeded
                     "Недостаточно часов в нагрузке для выбранного типа недели."
-                  elsif result.failure == :subgroup_strategy
+        elsif result.failure == :subgroup_strategy
                     "Для этой нагрузки выберите подгруппу 1 или 2."
-                  elsif result.failure == :room_capacity
+        elsif result.failure == :room_capacity
                     "Вместимость выбранных аудиторий меньше числа студентов."
-                  else
+        else
                     "Занятие не создано. Проверьте нагрузку, преподавателя, аудиторию и ячейку."
-                  end
+        end
         flash = { flash_key => message }
         flash[:schedule_create_draft] = attributes.except("load_requirement_id") unless result.success?
         destination_context = result.success? ? schedule_context : schedule_context(selected_load: positive_integer(attributes["load_requirement_id"]))
@@ -51,10 +51,10 @@ module Admin
           redirect_to admin_schedule_path(schedule_context), notice: "Занятие удалено.", status: :see_other
         else
           message = case result.failure
-                    when :forbidden then "Недостаточно прав для удаления связанных групп."
-                    when :conflict then "Занятие уже изменено другим администратором. Обновите расписание."
-                    else "Не удалось удалить занятие."
-                    end
+          when :forbidden then "Недостаточно прав для удаления связанных групп."
+          when :conflict then "Занятие уже изменено другим администратором. Обновите расписание."
+          else "Не удалось удалить занятие."
+          end
           redirect_to admin_schedule_path(schedule_context), alert: message, status: :see_other
         end
       end
@@ -86,4 +86,3 @@ module Admin
     end
   end
 end
-

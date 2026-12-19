@@ -79,7 +79,7 @@ module Admin
         semester_label = if semester
                            start_year = semester[:start_year].to_i
                            "#{start_year}/#{start_year + 1} · #{semester[:number].to_i}-й семестр"
-                         end
+        end
         {
           id: file[:id].to_i, title: file[:title].to_s,
           originalFilename: file[:original_filename].to_s, status: file[:status].to_s,

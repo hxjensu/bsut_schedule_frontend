@@ -24,12 +24,12 @@ module Admin
 
         session[:admin_workload_wish_draft] = @wish_draft
         message = case result.failure
-                  when :forbidden then "У вас нет доступа к этой записи нагрузки."
-                  when :invalid_request then "Проверьте преподавателя и текст пожелания."
-                  when :assignment_invalid then "Преподаватель больше не назначен на эту запись. Обновите нагрузку и попробуйте снова."
-                  when :context_changed then "Нагрузка изменилась во время сохранения. Обновите страницу и проверьте пожелание."
-                  else "Не удалось сохранить пожелание. Текст остался в форме."
-                  end
+        when :forbidden then "У вас нет доступа к этой записи нагрузки."
+        when :invalid_request then "Проверьте преподавателя и текст пожелания."
+        when :assignment_invalid then "Преподаватель больше не назначен на эту запись. Обновите нагрузку и попробуйте снова."
+        when :context_changed then "Нагрузка изменилась во время сохранения. Обновите страницу и проверьте пожелание."
+        else "Не удалось сохранить пожелание. Текст остался в форме."
+        end
         redirect_to(admin_workload_path(workload_context.merge(wish_requirement: @wish_draft["load_requirement_id"])),
                     alert: message, status: :see_other)
       end

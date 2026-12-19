@@ -12,7 +12,6 @@ module ScheduleWeb
   # A capped pool of async-redis clients. Blocking Redis clients would park the
   # whole reactor on every round-trip, so every Redis access goes through here.
   module Redis
-
     LIMIT = Async::Semaphore.new(ScheduleWeb::Settings.config.redis_pool_size)
 
     module_function
