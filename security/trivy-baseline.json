@@ -563,6 +563,83 @@
       "risk": "A vulnerable package remains present. Exploitation depends on reachable code paths and attacker-controlled input; this is not treated as a false positive.",
       "severity": "HIGH",
       "vulnerability_id": "CVE-2026-9538"
+    },
+    {
+      "vulnerability_id": "CVE-2026-137717",
+      "package": "libgssapi-krb5-2",
+      "ecosystem": "debian",
+      "severity": "HIGH",
+      "installed_version": "1.21.3-5+deb13u2",
+      "rationale": "The Debian Trixie tracker marks this exact krb5 library build vulnerable; the runtime image has no krb5kdc/KDC service, and this application does not expose Kerberos authentication. This is a time-limited applicability exception, not a claim the package is fixed.",
+      "risk": "The vulnerable Debian library/package remains present in the image. The stated applicability limits may change if the application adds a KDC, SQLite/FTS5, or ImageMagick-backed decoding path.",
+      "remediation": "Review Debian Security Tracker and actual runtime package use by 2027-01-15; upgrade to a vendor-fixed Trixie package or remove the dependency, then delete this exact baseline entry after a passing control scan.",
+      "expires_on": "2027-01-15"
+    },
+    {
+      "vulnerability_id": "CVE-2026-137717",
+      "package": "libk5crypto3",
+      "ecosystem": "debian",
+      "severity": "HIGH",
+      "installed_version": "1.21.3-5+deb13u2",
+      "rationale": "The Debian Trixie tracker marks this exact krb5 library build vulnerable; the runtime image has no krb5kdc/KDC service, and this application does not expose Kerberos authentication. This is a time-limited applicability exception, not a claim the package is fixed.",
+      "risk": "The vulnerable Debian library/package remains present in the image. The stated applicability limits may change if the application adds a KDC, SQLite/FTS5, or ImageMagick-backed decoding path.",
+      "remediation": "Review Debian Security Tracker and actual runtime package use by 2027-01-15; upgrade to a vendor-fixed Trixie package or remove the dependency, then delete this exact baseline entry after a passing control scan.",
+      "expires_on": "2027-01-15"
+    },
+    {
+      "vulnerability_id": "CVE-2026-137717",
+      "package": "libkrb5-3",
+      "ecosystem": "debian",
+      "severity": "HIGH",
+      "installed_version": "1.21.3-5+deb13u2",
+      "rationale": "The Debian Trixie tracker marks this exact krb5 library build vulnerable; the runtime image has no krb5kdc/KDC service, and this application does not expose Kerberos authentication. This is a time-limited applicability exception, not a claim the package is fixed.",
+      "risk": "The vulnerable Debian library/package remains present in the image. The stated applicability limits may change if the application adds a KDC, SQLite/FTS5, or ImageMagick-backed decoding path.",
+      "remediation": "Review Debian Security Tracker and actual runtime package use by 2027-01-15; upgrade to a vendor-fixed Trixie package or remove the dependency, then delete this exact baseline entry after a passing control scan.",
+      "expires_on": "2027-01-15"
+    },
+    {
+      "vulnerability_id": "CVE-2026-137717",
+      "package": "libkrb5support0",
+      "ecosystem": "debian",
+      "severity": "HIGH",
+      "installed_version": "1.21.3-5+deb13u2",
+      "rationale": "The Debian Trixie tracker marks this exact krb5 library build vulnerable; the runtime image has no krb5kdc/KDC service, and this application does not expose Kerberos authentication. This is a time-limited applicability exception, not a claim the package is fixed.",
+      "risk": "The vulnerable Debian library/package remains present in the image. The stated applicability limits may change if the application adds a KDC, SQLite/FTS5, or ImageMagick-backed decoding path.",
+      "remediation": "Review Debian Security Tracker and actual runtime package use by 2027-01-15; upgrade to a vendor-fixed Trixie package or remove the dependency, then delete this exact baseline entry after a passing control scan.",
+      "expires_on": "2027-01-15"
+    },
+    {
+      "vulnerability_id": "CVE-2026-119586",
+      "package": "libsqlite3-0",
+      "ecosystem": "debian",
+      "severity": "HIGH",
+      "installed_version": "3.46.1-7+deb13u2",
+      "rationale": "Debian records the SQLite .recover command injection for this Trixie library build; the runtime has no sqlite3 CLI, and the application uses PostgreSQL rather than SQLite.",
+      "risk": "The vulnerable Debian library/package remains present in the image. The stated applicability limits may change if the application adds a KDC, SQLite/FTS5, or ImageMagick-backed decoding path.",
+      "remediation": "Review Debian Security Tracker and actual runtime package use by 2027-01-15; upgrade to a vendor-fixed Trixie package or remove the dependency, then delete this exact baseline entry after a passing control scan.",
+      "expires_on": "2027-01-15"
+    },
+    {
+      "vulnerability_id": "CVE-2026-154739",
+      "package": "libsqlite3-0",
+      "ecosystem": "debian",
+      "severity": "HIGH",
+      "installed_version": "3.46.1-7+deb13u2",
+      "rationale": "Debian records an SQLite FTS5 heap overflow for this Trixie library build; this application does not use SQLite or FTS5 and stores relational data in PostgreSQL.",
+      "risk": "The vulnerable Debian library/package remains present in the image. The stated applicability limits may change if the application adds a KDC, SQLite/FTS5, or ImageMagick-backed decoding path.",
+      "remediation": "Review Debian Security Tracker and actual runtime package use by 2027-01-15; upgrade to a vendor-fixed Trixie package or remove the dependency, then delete this exact baseline entry after a passing control scan.",
+      "expires_on": "2027-01-15"
+    },
+    {
+      "vulnerability_id": "CVE-2026-154740",
+      "package": "libsqlite3-0",
+      "ecosystem": "debian",
+      "severity": "HIGH",
+      "installed_version": "3.46.1-7+deb13u2",
+      "rationale": "Debian records an SQLite FTS5 heap overflow for this Trixie library build; this application does not use SQLite or FTS5 and stores relational data in PostgreSQL.",
+      "risk": "The vulnerable Debian library/package remains present in the image. The stated applicability limits may change if the application adds a KDC, SQLite/FTS5, or ImageMagick-backed decoding path.",
+      "remediation": "Review Debian Security Tracker and actual runtime package use by 2027-01-15; upgrade to a vendor-fixed Trixie package or remove the dependency, then delete this exact baseline entry after a passing control scan.",
+      "expires_on": "2027-01-15"
     }
   ],
   "expires_on": "2027-01-15",

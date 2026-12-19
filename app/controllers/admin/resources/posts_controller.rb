@@ -12,16 +12,16 @@ module Admin
         @query = params[:q].to_s.strip.first(120)
         @search_active = @resource_key == "subjects" && @query.length >= 3
         @result = case @resource_key
-                  when "academic_titles" then gateway.academic_titles(access_token: token_store.access_token, page: @page, per_page: @per_page)
-                  when "academic_degrees" then gateway.academic_degrees(access_token: token_store.access_token, page: @page, per_page: @per_page)
-                  when "activity_types" then gateway.activity_types(access_token: token_store.access_token, page: @page, per_page: @per_page)
-                  when "building_types" then gateway.building_types(access_token: token_store.access_token, page: @page, per_page: @per_page)
-                  when "subjects"
+        when "academic_titles" then gateway.academic_titles(access_token: token_store.access_token, page: @page, per_page: @per_page)
+        when "academic_degrees" then gateway.academic_degrees(access_token: token_store.access_token, page: @page, per_page: @per_page)
+        when "activity_types" then gateway.activity_types(access_token: token_store.access_token, page: @page, per_page: @per_page)
+        when "building_types" then gateway.building_types(access_token: token_store.access_token, page: @page, per_page: @per_page)
+        when "subjects"
                     @search_active ? gateway.search_subjects(access_token: token_store.access_token, query: @query) : gateway.subjects(access_token: token_store.access_token, page: @page, per_page: @per_page)
-                  when "time_slots" then gateway.time_slots_catalog(access_token: token_store.access_token, page: @page, per_page: @per_page)
-                  when "week_types" then gateway.week_types_catalog(access_token: token_store.access_token, page: @page, per_page: @per_page)
-                  else gateway.posts(access_token: token_store.access_token, page: @page, per_page: @per_page)
-                  end
+        when "time_slots" then gateway.time_slots_catalog(access_token: token_store.access_token, page: @page, per_page: @per_page)
+        when "week_types" then gateway.week_types_catalog(access_token: token_store.access_token, page: @page, per_page: @per_page)
+        else gateway.posts(access_token: token_store.access_token, page: @page, per_page: @per_page)
+        end
         return if handle_session_expiry
         @posts = @result.success? ? Array(@result.value!.data) : []
           @admin_react_bootstrap = react_admin_bootstrap
@@ -70,15 +70,15 @@ module Admin
       def react_admin_bootstrap
         fields = if @resource_config[:kind] == :time_slot
                    [[:call_number, "Номер пары", nil], [:start_time, "Начало", nil], [:end_time, "Окончание", nil]]
-                 elsif @resource_key == "week_types"
+        elsif @resource_key == "week_types"
                    [[:name, "Название", 20], [:code, "Код", 50]]
-                 else
+        else
                    name_limit = { "subjects" => 50, "activity_types" => 30, "building_types" => 30, "posts" => 255, "academic_titles" => 50, "academic_degrees" => 50 }.fetch(@resource_key, 50)
                    short_limit = { "subjects" => 50, "activity_types" => 10, "building_types" => 30, "posts" => 10, "academic_titles" => 50, "academic_degrees" => 50 }.fetch(@resource_key, 50)
                    values = [[:name, "Полное название", name_limit]]
                    values << [:short_name, "Короткое название", short_limit] unless @resource_config[:requires_short_name] == false
                    values
-                 end
+        end
         path = resource_path
         mount_react_reference_page(
           title: @resource_config.fetch(:title), singular: @resource_config.fetch(:singular),
@@ -169,13 +169,13 @@ module Admin
         end
 
         required_fields = case @resource_config[:kind]
-                          when :time_slot then { start_time: "Укажите время начала.", end_time: "Укажите время окончания." }
-                          when :week_type then { name: "Укажите полное название.", code: "Укажите код типа недели." }
-                          else
+        when :time_slot then { start_time: "Укажите время начала.", end_time: "Укажите время окончания." }
+        when :week_type then { name: "Укажите полное название.", code: "Укажите код типа недели." }
+        else
                             fields = { name: "Укажите полное название." }
                             fields[:short_name] = "Укажите короткое название." if @resource_config.fetch(:requires_short_name, true)
                             fields
-                          end
+        end
         required_fields.find { |field, _| attributes[field].blank? }&.last
       end
 
@@ -194,9 +194,9 @@ module Admin
 
       def post_attributes
         fields = case @resource_config[:kind]
-                 when :time_slot then %i[call_number start_time end_time]
-                 else %i[name short_name code]
-                 end
+        when :time_slot then %i[call_number start_time end_time]
+        else %i[name short_name code]
+        end
         params.require(@resource_config.fetch(:param, "post")).permit(*fields).to_h.symbolize_keys
       end
 
@@ -217,14 +217,14 @@ module Admin
 
         flash = if result.success?
                   { notice: success_message }
-                elsif result.failure == :forbidden
+        elsif result.failure == :forbidden
                   { alert: "Недостаточно прав для изменения #{@resource_config[:plural]}." }
-                elsif result.failure == :conflict
+        elsif result.failure == :conflict
                   { alert: conflict_message(operation) }
-                else
+        else
                   verb = operation == :delete ? "удалить" : operation == :create ? "создать" : "изменить"
                   { alert: "Не удалось #{verb} #{@resource_config[:singular].downcase}." }
-                end
+        end
         redirect_to resource_return_path, **flash, status: :see_other
       end
 

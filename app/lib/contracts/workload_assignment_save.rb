@@ -14,6 +14,5 @@ module Contracts
       optional(:teacher_on_kafedra_ids).array(:integer).each(gt?: 0)
       optional(:room_ids).array(:integer).each(gt?: 0)
     end
-
   end
 end

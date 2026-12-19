@@ -29,14 +29,14 @@ module Policies
 
       items = LABELS.filter_map do |key, label|
         allowed = case key
-                  when :overview, :accounts, :observability, :excel_imports then role.call("super_admin")
-                  when :resources then account.manage_references?
-                  when :schedule, :aggregate_schedule then role.call("super_admin", "faculty_admin", "scheduler") || account.has_permission?("schedule.publish")
-                  when :workload, :teachers then role.call("super_admin", "faculty_admin", "kafedra_admin", "scheduler")
-                  when :calendar then role.call("super_admin", "faculty_admin", "scheduler")
-                  when :notice then role.call("super_admin", "scheduler")
-                  else role.call("super_admin", "faculty_admin", "kafedra_admin", "scheduler")
-                  end
+        when :overview, :accounts, :observability, :excel_imports then role.call("super_admin")
+        when :resources then account.manage_references?
+        when :schedule, :aggregate_schedule then role.call("super_admin", "faculty_admin", "scheduler") || account.has_permission?("schedule.publish")
+        when :workload, :teachers then role.call("super_admin", "faculty_admin", "kafedra_admin", "scheduler")
+        when :calendar then role.call("super_admin", "faculty_admin", "scheduler")
+        when :notice then role.call("super_admin", "scheduler")
+        else role.call("super_admin", "faculty_admin", "kafedra_admin", "scheduler")
+        end
         next unless allowed
 
         path = {

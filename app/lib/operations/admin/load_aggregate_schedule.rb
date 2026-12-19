@@ -33,9 +33,9 @@ module Operations
                          access_token:, semester_id:,
                          faculty_id: scope == "university" ? nil : faculty_id
                        )
-                     else
+          else
                        empty_result
-                     end
+          end
           week_grid = if semester_id
                         if scope == "university"
                           @catalog_gateway.aggregate_university_grid(access_token:, semester_id:)
@@ -44,28 +44,28 @@ module Operations
                         else
                           @catalog_gateway.aggregate_faculty_grid(access_token:, faculty_id: scope_id, semester_id:)
                         end
-                      else
+          else
                         Failure(:not_found)
-                      end
+          end
           week_roster = if semester_id
                           @catalog_gateway.aggregate_group_roster(
                             access_token:, semester_id:,
                             faculty_id: scope == "faculty" ? scope_id : nil,
                             kafedra_id: scope == "kafedra" ? scope_id : nil
                           )
-                        else
+          else
                           Failure(:not_found)
-                        end
+          end
           Result.new(schedule: empty_result, week_grid:, week_roster:, semesters:, time_slots:, week_types:, analysis:,
                      scope:, scope_id: scope_id.to_i, date:, view:, semester_id:, faculties:, departments:)
         else
           schedule = if scope == "university"
                        @gateway.university(access_token:, date: date.iso8601)
-                     elsif scope == "kafedra"
+          elsif scope == "kafedra"
                        @gateway.kafedra(access_token:, kafedra_id: scope_id, date: date.iso8601)
-                     else
+          else
                        @gateway.faculty(access_token:, faculty_id: scope_id, date: date.iso8601)
-                     end
+          end
           Result.new(schedule:, week_grid: empty_result, week_roster: empty_result, semesters: empty_result, time_slots: empty_result,
                      analysis: empty_result,
                      week_types: empty_result, scope:, scope_id: scope_id.to_i, date:, view:, semester_id: nil,

@@ -96,10 +96,10 @@ module Admin
 
       def render_export_problem(reason)
         message = case reason
-                  when :forbidden then "У вас нет доступа к этому экспорту."
-                  when :not_found then "Экспорт не найден или срок его хранения истёк."
-                  else "Не удалось проверить состояние экспорта."
-                  end
+        when :forbidden then "У вас нет доступа к этому экспорту."
+        when :not_found then "Экспорт не найден или срок его хранения истёк."
+        else "Не удалось проверить состояние экспорта."
+        end
         redirect_to(export_return_path, alert: message, status: :see_other)
       end
 

@@ -158,11 +158,11 @@ module Presenters
       def creation_group_selected?(group_id)
         selected = if editor_draft[:group_ids_present].to_s == "1"
                      Array(editor_draft[:group_ids]).filter_map { |id| Integer(id, exception: false) }
-                   elsif retry_group_ids.any?
+        elsif retry_group_ids.any?
                      retry_group_ids
-                   else
+        else
                      group_ids
-                   end
+        end
         selected.include?(group_id.to_i)
       end
 

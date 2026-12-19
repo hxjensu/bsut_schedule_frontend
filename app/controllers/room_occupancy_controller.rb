@@ -12,7 +12,7 @@ class RoomOccupancyController < ApplicationController
     @rooms_page = Presenters::RoomSearch.new(query: params[:query], page: safe_page, per_page: PER_PAGE)
     result = if @selected_room_ids.any?
                Operations::PublicRoomOccupancy.new.call(room_ids: @selected_room_ids, date: @date.iso8601)
-             end
+    end
     @occupancy = Presenters::RoomOccupancy.new(result:, date: @date, room_ids: @selected_room_ids) if result
   end
 

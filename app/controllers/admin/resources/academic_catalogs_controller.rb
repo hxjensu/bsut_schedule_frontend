@@ -119,13 +119,13 @@ module Admin
 
         flash = if result.success?
                   { notice: success_message }
-                elsif result.failure == :forbidden
+        elsif result.failure == :forbidden
                   { alert: "Недостаточно прав для изменения справочника." }
-                elsif result.failure == :conflict
+        elsif result.failure == :conflict
                   { alert: dependency_conflict_message }
-                else
+        else
                   { alert: "Не удалось изменить справочник." }
-                end
+        end
         redirect_to resource_path, **flash, status: :see_other
       end
 

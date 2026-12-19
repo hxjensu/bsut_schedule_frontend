@@ -36,9 +36,9 @@ module Presenters
       @events ||= begin
         in_range = if day_mode? && selected_date
                       [selected_date.iso8601].to_set
-                    else
+        else
                       week.weekdays.map(&:iso8601).to_set
-                    end
+        end
         Array(data).map { |row| Entities::ScheduleEvent.from_row(row) }.select { |event| in_range.include?(event.date) }
       end
     end
